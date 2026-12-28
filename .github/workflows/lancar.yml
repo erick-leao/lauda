@@ -1,19 +1,24 @@
 # Cria um release em rascunho quando uma tag de versão é enviada (por exemplo v0.1.0). Quem publica é uma pessoa.
+# Rodado à mão, só monta os arquivos e deixa na página da execução, sem criar release.
 name: Lançar
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
   rascunho:
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     steps:
       - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "Lauda ${GITHUB_REF_NAME#v}" --generate-notes
         env: { GH_TOKEN: '${{ github.token }}' }
   app:
     needs: rascunho
+    if: ${{ !cancelled() && needs.rascunho.result != 'failure' }}
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-22.04, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -36,6 +41,12 @@ jobs:
       - name: Mac, um .dmg para Apple e Intel
         if: runner.os == 'macOS'
         run: rustup target add x86_64-apple-darwin aarch64-apple-darwin && npm run tauri -- build --target universal-apple-darwin --bundles app,dmg && mkdir saida && cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg saida/Lauda-mac.dmg
-      - shell: bash
+      - uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
+        with:
+          name: pronto-${{ runner.os }}
+          path: saida
+      - if: github.ref_type == 'tag'
+        shell: bash
         run: gh release upload "$GITHUB_REF_NAME" saida/* -R "$GITHUB_REPOSITORY" --clobber
         env: { GH_TOKEN: '${{ github.token }}' }

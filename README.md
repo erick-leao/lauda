@@ -10,6 +10,7 @@
 
 - Edita o texto já formatado, direto no código ou com os dois lado a lado.
 - Abre uma pasta inteira, com links entre os documentos, busca, sumário e "citado em".
+- O nome da pasta abre a página dela: `pasta/index.md`, `pasta/pasta.md` ou `pasta.md` ao lado.
 - Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
 - Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
