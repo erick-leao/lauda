@@ -15,10 +15,17 @@ async function abre() {
   execFileSync('open', ['-n', '-F', '--env', 'LAUDA_TESTE=' + porta, APP]);
   for (let i = 0; i < 60 && !j; i++) { await espera(500); j = await rq({ faz: 'frente' }).catch(() => null); }
   if (!j) throw new Error('o app não abriu');
-  return {
+  // O mouse vem do sistema, como o de uma pessoa, quando a máquina deixa; se não, vai direto para a janela.
+  const real = L => execFileSync('osascript', ['-l', 'JavaScript', '-e', "ObjC.import('CoreGraphics'); function run(a) { const T = { move: 5, desce: 1, sobe: 2, arrasta: 6 }; JSON.parse(a[0]).forEach(([t, x, y, ms]) => { $.CGEventPost(0, $.CGEventCreateMouseEvent($(), T[t], $.CGPointMake(x, y), 0)); delay(Math.max(ms, 12) / 1000); }); }", JSON.stringify(L.map(([t, x, y, ms]) => [t, x + j.canto[0], y + j.canto[1], ms]))], { stdio: ['ignore', 'ignore', 'inherit'] });
+  const canal = {
+    pronto: async ex => {
+      real([['move', 300, 300, 50], ['move', 320, 310, 200]]); const e = await ex(() => __ev.ultimo || null); console.log('mouse do sistema:', JSON.stringify(e));
+      if (e && Math.abs(e[1] - 320) < 3 && Math.abs(e[2] - 310) < 3) canal.passos = async L => { j = await rq({ faz: 'janela' }); real(L); await espera(60); };
+    },
     rq, APP, js: js => rq({ js }), mouse: (tipo, x, y) => rq({ faz: 'mouse', tipo, x, y }), texto: t => rq({ faz: 'texto', t }),
     tecla: (k, m) => { const [car, cod, s = 0] = TECLA[k] || [k, ...COD[k]]; return rq({ faz: 'tecla', car, cod, mods: m.reduce((a, x) => a | MODS[x], s) }); },
     foto: async f => { execFileSync('screencapture', ['-x', '-l' + j.num, f], { stdio: 'inherit' }); }, fecha: () => rq({ faz: 'sair' }),
   };
+  return canal;
 }
 module.exports = (nome, fn) => require('./conversa.js')(nome, abre, fn);

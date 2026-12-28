@@ -24,7 +24,7 @@ class App extends Principal {
     window.addEventListener('mousedown', e => { if (e.button === 0 && DR(e)) { e.preventDefault(); e.detail === 2 ? WIN.toggleMaximize() : WIN.startDragging(); } });
     WIN.onCloseRequested(async e => { if (this.raiz && (this.fila.size || this.ocupado)) { e.preventDefault(); await this.descarregar(); if (!this.fila.size) WIN.destroy(); } });
     const pedido = () => inv('pedido').then(p => p && this.abrir(p)); NT.event.listen('pedido', pedido); pedido();
-    if (MAC) { NT.event.listen('menu', e => this.menu(e.payload)); const cheia = () => WIN.isFullscreen().then(f => document.documentElement.classList.toggle('cheia', f)); window.addEventListener('resize', cheia); cheia(); }
+    if (MAC) { NT.event.listen('menu', e => this.menu(e.payload)); const cheia = () => WIN.isFullscreen().then(f => document.documentElement.classList.toggle('cheia', f)); window.addEventListener('resize', () => [0, 400, 1200].forEach(t => setTimeout(cheia, t))); cheia(); } // a janela só diz que saiu da tela cheia depois da animação
   }
   componentDidUpdate(...a) {
     super.componentDidUpdate(...a); if (!NT) return; const s = this.state;

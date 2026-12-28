@@ -130,5 +130,6 @@ fn faz(app: &AppHandle, p: &Value) -> Value {
         let f = b.convertRect_toView(b.bounds(), None);
         Some(json!([f.origin.x, alto - f.origin.y - f.size.height, f.size.width, f.size.height]))
     }).collect();
-    json!({ "num": w.windowNumber(), "chave": w.isKeyWindow(), "ativo": ns.isActive(), "botoes": botoes })
+    let (f, tela) = (w.frame(), NSScreen::screens(mtm).objectAtIndex(0).frame());
+    json!({ "num": w.windowNumber(), "canto": [f.origin.x, tela.size.height - f.origin.y - f.size.height], "chave": w.isKeyWindow(), "ativo": ns.isActive(), "botoes": botoes })
 }
