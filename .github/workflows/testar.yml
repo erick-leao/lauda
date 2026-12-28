@@ -42,6 +42,11 @@ jobs:
         run: npm run teste:app
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: fotos-${{ matrix.nome }}, path: testes/app/fotos, if-no-files-found: ignore }
+        with:
+          name: fotos-${{ matrix.nome }}
+          path: testes/app/fotos
+          if-no-files-found: ignore
       - uses: actions/upload-artifact@v4
-        with: { name: lauda-${{ matrix.nome }}, path: src-tauri/target/release/${{ matrix.bin }} }
+        with:
+          name: lauda-${{ matrix.nome }}
+          path: src-tauri/target/release/${{ matrix.bin }}
