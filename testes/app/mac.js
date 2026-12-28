@@ -3,7 +3,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), { execFile
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = p => fs.readFileSync(path.join(D, p), 'utf8');
 fs.writeFileSync(D + '/Início.md'.normalize('NFD'), '# Início\n\nVeja [a ação](Ação.md).\n'); fs.writeFileSync(D + '/Ação.md'.normalize('NFD'), '# Ação\n\nTexto\n'); fs.writeFileSync(D + '/outro.md', '# Outro\n\nFim\n');
 module.exports = () => require('./driver-mac.js')('mac', async t => {
-  const { ex, w, click, type, key, foto, ok, rq, APP } = t;
+  const { ex, w, click, type, key, foto, ok, canal: { rq, APP } } = t;
   const st = () => ex(() => ({ home: __app.state.home, cur: __app.path(), docs: __app.state.docs.map(d => d.p), busca: !!__app.state.finding, note: __app.state.note })), menu = async item => { const m = await rq({ faz: 'menu', item }); await w(400); return m.menus; };
   const fim = () => ex(() => { const v = __app.viz; v.focus(); const p = [...v.querySelectorAll(':scope>p')].pop(); getSelection().selectAllChildren(p); getSelection().collapseToEnd(); });
   const j = await rq({ faz: 'janela' }), meio = j.botoes.map(([x, y, l, a]) => [x, Math.round(y + a / 2)]);

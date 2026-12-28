@@ -1,0 +1,29 @@
+// Roda os testes no app já aberto. Cada sistema entrega um canal com as mesmas ações:
+// js(texto), mouse(tipo, x, y), tecla(k, [Ctrl|Shift|Alt]), texto(t), foto(arquivo), fecha().
+// No Mac, Ctrl vira ⌘.
+const fs = require('fs'), path = require('path'), espera = t => new Promise(r => setTimeout(r, t));
+const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
+
+module.exports = async (nome, abre, fn) => {
+  let ruim = 0, n = 0, c; const ok = (t, x, g) => { n++; if (!x) ruim++; console.log(x ? 'ok    ' : 'FALHA ', nome + ': ' + t, x ? '' : JSON.stringify(g ?? null).slice(0, 600)); };
+  const foto = async f => { if (c) try { fs.mkdirSync(FOTOS, { recursive: true }); await c.foto(path.join(FOTOS, nome + '-' + f + '.png')); } catch (e) { console.log(nome + ': sem foto, ' + e.message.split('\n')[0]); } };
+  try {
+    c = await abre();
+    const ex = async (f, ...a) => { const r = JSON.parse(await c.js(`JSON.stringify((()=>{try{return{v:(${f}).apply(null,${JSON.stringify(a)})}}catch(e){return{e:String(e)}}})())`)); if (r.e) throw new Error(r.e); return r.v; };
+    for (let i = 0; i < 40 && !(await ex(() => !!window.__app).catch(() => false)); i++) await espera(250); await espera(800); console.log(nome + ': ' + await ex(() => navigator.userAgent));
+    let baixo = false, onde = [0, 0];
+    const at = (x, y, d = 0) => ({ t: 'move', x: Math.round(x), y: Math.round(y), d }), dn = { t: 'desce' }, up = { t: 'sobe' };
+    const ptr = async l => {
+      for (const a of l) {
+        if (a.t !== 'move') { baixo = a.t === 'desce'; await c.mouse(a.t, ...onde); await espera(20); continue; }
+        const [x0, y0] = onde, k = a.d ? 6 : 1; for (let i = 1; i <= k; i++) { onde = [x0 + (a.x - x0) * i / k, y0 + (a.y - y0) * i / k]; await c.mouse(baixo ? 'arrasta' : 'move', ...onde); await espera(a.d / k); }
+      }
+    };
+    const box = q => ex(q => { const e = document.querySelector(q); if (!e) throw new Error('não achei ' + q); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
+    const click = async q => { const [x, y] = await box(q); await ptr([at(x, y), dn, up]); await espera(250); }, hover = async q => { const [x, y] = await box(q); await ptr([at(x - 3, y), at(x, y, 60)]); await espera(250); };
+    const type = async t => { for (const k of t) { if (k === '\n') await c.tecla('Enter', []); else if (/[ -~]/.test(k)) await c.tecla(k, []); else await c.texto(k); await espera(8); } await espera(150); };
+    const key = async (...k) => { const q = k.pop(); await c.tecla(q, k); await espera(200); };
+    await foto('janela'); await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok, canal: c });
+  } catch (e) { ok('chegar ao fim', false, e.stack); await foto('erro'); } finally { if (c) await c.fecha().catch(() => { }); await espera(1500); }
+  console.log(`${nome}: ${ruim} falhas de ${n}`); return ruim;
+};

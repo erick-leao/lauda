@@ -1,7 +1,7 @@
 //! Só para os testes (feature "teste", nunca nas versões que saem): deixa os testes usarem o teclado e o mouse do
 //! app no Mac, onde não existe WebDriver para o WKWebView. Os eventos são os mesmos que o sistema manda para a janela.
 use objc2::{msg_send, runtime::AnyObject, MainThreadMarker};
-use objc2_app_kit::{NSApplication, NSEvent, NSEventModifierFlags, NSEventType, NSWindow, NSWindowButton};
+use objc2_app_kit::{NSApplication, NSEvent, NSEventModifierFlags, NSEventType, NSScreen, NSWindow, NSWindowButton};
 use objc2_foundation::{NSPoint, NSProcessInfo, NSRange, NSString};
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Read, Write};
@@ -9,6 +9,10 @@ use std::net::{TcpListener, TcpStream};
 use std::sync::mpsc::channel;
 use std::time::Duration;
 use tauri::{AppHandle, Manager};
+
+// O cursor de verdade precisa estar no mesmo lugar, ou o sistema avisa a página que o mouse saiu dela.
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" { fn CGWarpMouseCursorPosition(p: NSPoint) -> i32; }
 
 pub fn liga(app: AppHandle) {
     let Some(porta) = std::env::var("LAUDA_TESTE").ok().and_then(|p| p.parse::<u16>().ok()) else { return };
@@ -77,6 +81,9 @@ fn faz(app: &AppHandle, p: &Value) -> Value {
                 _ => NSEventType::MouseMoved,
             };
             let onde = NSPoint::new(n("x"), alto - n("y"));
+            let (f, tela) = (w.frame(), NSScreen::screens(mtm).objectAtIndex(0).frame());
+            // SAFETY: função simples do sistema, só recebe um ponto.
+            unsafe { CGWarpMouseCursorPosition(NSPoint::new(f.origin.x + n("x"), tela.size.height - f.origin.y - f.size.height + n("y"))) };
             let e = NSEvent::mouseEventWithType_location_modifierFlags_timestamp_windowNumber_context_eventNumber_clickCount_pressure(
                 t, onde, mods, agora, w.windowNumber(), None, 0, 1, if t == NSEventType::LeftMouseDown { 1.0 } else { 0.0 });
             let Some(e) = e else { return json!({ "erro": "evento" }) };
