@@ -15,7 +15,7 @@ jobs:
     needs: rascunho
     strategy:
       matrix:
-        os: [windows-latest, ubuntu-22.04]
+        os: [windows-latest, ubuntu-22.04, macos-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -33,6 +33,9 @@ jobs:
       - name: Linux, AppImage e .deb
         if: runner.os == 'Linux'
         run: npm run tauri -- build --bundles appimage,deb --config '{"bundle":{"active":true}}' && mkdir saida && cp src-tauri/target/release/bundle/appimage/*.AppImage saida/Lauda-linux.AppImage && cp src-tauri/target/release/bundle/deb/*.deb saida/Lauda-linux.deb
+      - name: Mac, um .dmg para Apple e Intel
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin && npm run tauri -- build --target universal-apple-darwin --bundles app,dmg && mkdir saida && cp src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg saida/Lauda-mac.dmg
       - shell: bash
         run: gh release upload "$GITHUB_REF_NAME" saida/* -R "$GITHUB_REPOSITORY" --clobber
         env: { GH_TOKEN: '${{ github.token }}' }

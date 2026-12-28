@@ -1,6 +1,6 @@
 <p align="center"><img src="src-tauri/icons/icon.png" width="112" alt=""></p>
 <h1 align="center">Lauda</h1>
-<p align="center">Editor de Markdown para Windows e Linux, leve e sem instalação.</p>
+<p align="center">Editor de Markdown para Windows, Mac e Linux, leve e sem instalação.</p>
 
 > **Em desenvolvimento.** Ainda não há versão estável para baixar. Faça uma cópia da sua pasta antes de testar.
 
@@ -26,7 +26,7 @@ npm install
 npm run tauri -- build --no-bundle
 ```
 
-O programa sai em `src-tauri/target/release/`. No Linux ele usa o WebKitGTK 4.1 do sistema; no Windows, o WebView2.
+O programa sai em `src-tauri/target/release/`. No Mac, troque `--no-bundle` por `--bundles app` para montar o `Lauda.app`. Ele usa o navegador que já vem no sistema: WebView2 no Windows, WebKit no Mac (macOS 13 ou mais novo) e WebKitGTK 4.1 no Linux.
 
 ## Testes
 
@@ -36,7 +36,7 @@ npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # leitura e 
 npm run teste:app                                    # abre o app e usa de verdade
 ```
 
-No Linux, o último precisa de `webkit2gtk-driver` e `xvfb`.
+O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-driver` e `xvfb`. No Mac, monte antes com `npm run tauri -- build --bundles app --features teste`; no Windows, com `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Essas montagens são só para teste.
 
 ## Como o código está dividido
 
@@ -45,7 +45,7 @@ No Linux, o último precisa de `webkit2gtk-driver` e `xvfb`.
 | `interface/telas` | A marcação das telas |
 | `interface/js` | `principal.js` (editor), `diagrama.js` (editor de diagramas), `markdown.js` (lê e escreve Markdown), `juntar.js` (muda só o trecho editado), `app.js` (arquivos e janela) |
 | `interface/estilos` | Os estilos |
-| `src-tauri` | A parte nativa: abre, lista e grava os arquivos |
+| `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `ferramentas/montar.js` | Junta a interface em `dist/` |
 
 ## Bibliotecas
