@@ -55,4 +55,4 @@ O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-
 
 ## Licença
 
-Copyright © 2026 [erick-leao](https://github.com/erick-leao). O Lauda é software livre, sob a [GPL 3.0](LICENSE): você pode usar, estudar, modificar e distribuir. Quem distribuir uma versão modificada precisa entregar o código dela com a mesma licença. O programa vem sem garantia.
+Copyright © 2026 [Erick Leão](https://github.com/erick-leao). O Lauda é software livre, sob a [GPL 3.0](LICENSE): você pode usar, estudar, modificar e distribuir. Quem distribuir uma versão modificada precisa entregar o código dela com a mesma licença. O programa vem sem garantia.
