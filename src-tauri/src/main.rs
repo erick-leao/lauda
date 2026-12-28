@@ -1,5 +1,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod arquivos;
+#[cfg(target_os = "macos")]
+mod mac;
+#[cfg(all(target_os = "macos", feature = "teste"))]
+mod teste_mac;
 use arquivos::{Doc, Lista};
 use serde::Serialize;
 use std::path::PathBuf;
@@ -92,18 +96,38 @@ fn gravar_imagem(raiz: State<Raiz>, p: String, dados: Vec<u8>) -> Result<String,
 fn criar_pasta(raiz: State<Raiz>, p: String) -> Result<(), String> {
     std::fs::create_dir_all(arquivos::dentro(&raiz.pega()?, &p)?).map_err(|e| e.to_string())
 }
-/// Arquivo ou pasta passado ao abrir o app, como em "Abrir com".
+/// Arquivo ou pasta pedido de fora: ao abrir o app, como em "Abrir com", ou pelo Finder com ele já aberto.
+#[derive(Default)]
+struct Pedido(Mutex<Option<PathBuf>>);
 #[tauri::command]
-fn pedido() -> Option<String> {
-    std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()).map(|p| p.to_string_lossy().into_owned())
+fn pedido(p: State<Pedido>) -> Option<String> {
+    p.0.lock().unwrap().take().map(|p| p.to_string_lossy().into_owned())
 }
 
 fn main() {
-    tauri::Builder::default()
+    #[cfg(target_os = "macos")]
+    mac::digitacao();
+    let b = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Raiz::default())
-        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido])
-        .run(tauri::generate_context!())
-        .expect("erro ao abrir o Lauda");
+        .manage(Pedido(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()))))
+        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido]);
+    #[cfg(target_os = "macos")]
+    let b = b.menu(mac::menu).on_menu_event(mac::escolha);
+    #[cfg(all(target_os = "macos", feature = "teste"))]
+    let b = b.setup(|app| {
+        teste_mac::liga(app.handle().clone());
+        Ok(())
+    });
+    b.build(tauri::generate_context!()).expect("erro ao abrir o Lauda").run(|_app, _e| {
+        #[cfg(target_os = "macos")]
+        if let tauri::RunEvent::Opened { urls } = _e {
+            use tauri::Emitter;
+            if let Some(p) = urls.iter().find_map(|u| u.to_file_path().ok()) {
+                *_app.state::<Pedido>().0.lock().unwrap() = Some(p);
+                let _ = _app.emit("pedido", ());
+            }
+        }
+    });
 }

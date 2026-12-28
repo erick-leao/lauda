@@ -1,0 +1,35 @@
+// O que só existe no Mac: botões do sistema, barra de menus, ⌘, nomes com acento do Finder, abrir pelo Finder e encerrar.
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
+const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = p => fs.readFileSync(path.join(D, p), 'utf8');
+fs.writeFileSync(D + '/Início.md'.normalize('NFD'), '# Início\n\nVeja [a ação](Ação.md).\n'); fs.writeFileSync(D + '/Ação.md'.normalize('NFD'), '# Ação\n\nTexto\n'); fs.writeFileSync(D + '/outro.md', '# Outro\n\nFim\n');
+module.exports = () => require('./driver-mac.js')('mac', async t => {
+  const { ex, w, click, type, key, foto, ok, rq, APP } = t;
+  const st = () => ex(() => ({ home: __app.state.home, cur: __app.path(), docs: __app.state.docs.map(d => d.p), busca: !!__app.state.finding, note: __app.state.note })), menu = async item => { const m = await rq({ faz: 'menu', item }); await w(400); return m.menus; };
+  const fim = () => ex(() => { const v = __app.viz; v.focus(); const p = [...v.querySelectorAll(':scope>p')].pop(); getSelection().selectAllChildren(p); getSelection().collapseToEnd(); });
+  const j = await rq({ faz: 'janela' }), meio = j.botoes.map(([x, y, l, a]) => [x, Math.round(y + a / 2)]);
+  ok('botões do sistema no meio do topo', j.botoes.length === 3 && meio.every(b => Math.abs(b[1] - 26) <= 1.5) && Math.abs(meio[0][0] - 18) <= 1, j.botoes);
+  ok('sem os botões do Windows', await ex(() => getComputedStyle(document.querySelector('.jans')).display) === 'none');
+  const m = await menu(); ok('barra de menus em português', m.map(x => x[0]).join() === 'Lauda,Arquivo,Editar,Visualizar,Janela', m);
+  await ex(d => { __app.abrir(d); }, D); await w(800); let s = await st();
+  ok('nomes com acento', s.docs.join() === 'Ação.md,Início.md,outro.md' && s.cur === 'Início.md', s);
+  await foto('1'); await click('.doc a'); await w(400); s = await st();
+  ok('link com acento', s.cur === 'Ação.md', s);
+  await fim(); await type(' "um" -- dois çã'); await w(900);
+  ok('aspas e traços ficam como digitados', rd('Ação.md') === '# Ação\n\nTexto "um" -- dois çã\n', rd('Ação.md'));
+  ok('não cria arquivo repetido', fs.readdirSync(D).length === 3, fs.readdirSync(D));
+  await key('Ctrl', 'b'); await type('forte'); await key('Ctrl', 'b'); let t0 = await ex(() => __app.md()); ok('⌘B', /\*\*forte\*\*/.test(t0), t0);
+  await key('Ctrl', 'z'); let t1 = await ex(() => __app.md()); ok('⌘Z', t1 !== t0, t1);
+  await menu('Refazer'); let t2 = await ex(() => __app.md()); await menu('Desfazer'); const t3 = await ex(() => __app.md()); ok('desfazer e refazer pelo menu', t2 === t0 && t3 === t1, [t0, t1, t2, t3]);
+  await key('Alt', 'Left'); s = await st(); ok('⌥ com seta não troca de documento', s.cur === 'Ação.md', s);
+  await key('Ctrl', '['); await w(300); s = await st(); ok('⌘[ volta', s.cur === 'Início.md', s);
+  await key('Ctrl', 'k'); s = await st(); ok('⌘K', s.busca, s); await foto('2'); await key('Esc');
+  await menu('Buscar…'); s = await st(); ok('buscar pelo menu', s.busca, s); await key('Esc');
+  await menu('Tela Inicial'); s = await st(); ok('tela inicial pelo menu', s.home, s); await foto('3'); await key('Esc');
+  execFileSync('open', ['-a', APP, D + '/outro.md']); await w(2000); s = await st(); ok('abrir pelo Finder', !s.home && s.cur === 'outro.md', s);
+  await menu('Tela Cheia'); await w(2500); ok('tela cheia tira o espaço dos botões', await ex(() => document.documentElement.classList.contains('cheia'))); await foto('4');
+  await menu('Tela Cheia'); await w(2500); ok('volta da tela cheia', !await ex(() => document.documentElement.classList.contains('cheia')));
+  const k = (await rq({ faz: 'janela' })).botoes; ok('botões continuam no lugar', Math.abs(k[0][1] + k[0][3] / 2 - 26) <= 1.5, k);
+  await rq({ faz: 'frente' }); await fim(); await type(' agora'); await key('Ctrl', 'q'); await w(1500);
+  ok('⌘Q salva antes de sair', /Fim agora/.test(rd('outro.md')), rd('outro.md')); ok('⌘Q encerra', await rq({ faz: 'janela' }).then(() => false, () => true));
+});
+if (require.main === module) module.exports().then(r => process.exit(r ? 1 : 0));

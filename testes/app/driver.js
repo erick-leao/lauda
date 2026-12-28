@@ -1,4 +1,5 @@
 // Abre o app de verdade e conversa com ele por WebDriver: WebKitGTK no Linux, WebView2 no Windows.
+// No Mac não existe WebDriver para o WKWebView; lá a conversa é com src-tauri/src/teste_mac.rs (ver driver-mac.js).
 const { spawn, spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 const WIN = process.platform === 'win32', espera = t => new Promise(r => setTimeout(r, t));
 const APP = process.env.LAUDA || path.join(__dirname, '../../src-tauri/target/release', WIN ? 'lauda.exe' : 'lauda');
@@ -9,7 +10,7 @@ const TECLA = { Enter: '\uE007', Tab: '\uE004', Back: '\uE003', Ctrl: '\uE009', 
 // foto da área de trabalho inteira, com a janela de verdade (só no Windows)
 const area = arq => { fs.mkdirSync(FOTOS, { recursive: true }); spawnSync('powershell', ['-NoProfile', '-Command', `Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('${path.join(FOTOS, arq + '.png')}')`], { stdio: 'inherit' }); };
 
-module.exports = async (nome, fn) => {
+module.exports = process.platform === 'darwin' ? require('./driver-mac.js') : async (nome, fn) => {
   const tela = f => { if (WIN) area(nome + '-' + f); };
   let xv, ruim = 0, n = 0, s; const env = { ...process.env, TAURI_AUTOMATION: 'true', TAURI_WEBVIEW_AUTOMATION: 'true' };
   if (!WIN) env.XDG_DATA_HOME = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lauda-dados-')); // começa sem recentes
@@ -19,7 +20,7 @@ module.exports = async (nome, fn) => {
     env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=' + (porta + 1000); env.WEBVIEW2_USER_DATA_FOLDER = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lauda-dados-'));
     app = spawn(APP, [], { env, stdio: 'inherit' }); app.on('exit', c => { console.log(nome + ': o app fechou com código ' + c); app = null; });
     let viu = null; for (let i = 0; i < 40 && !viu; i++) { await espera(500); viu = await fetch('http://127.0.0.1:' + (porta + 1000) + '/json/version').then(r => r.json()).catch(() => null); }
-    if (!viu) console.log(nome + ': o WebView2 não respondeu na porta de depuração; app ' + (app ? 'aberto' : 'fechado')); tela('sem-resposta');
+    if (!viu) { console.log(nome + ': o WebView2 não respondeu na porta de depuração; app ' + (app ? 'aberto' : 'fechado')); tela('sem-resposta'); spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'webview2|lauda' } | ForEach-Object { $_.CommandLine }"], { stdio: 'inherit' }); }
   }
   const dr = spawn(DRIVER, ['--port=' + porta], { env, stdio: 'ignore' }); dr.on('error', e => console.log('driver: ' + e.message)); await espera(1200);
   const rq = async (m, p, b) => { const r = await fetch('http://127.0.0.1:' + porta + p, { method: m, body: b ? JSON.stringify(b) : undefined }), j = await r.json(); if (j.value && j.value.error) throw new Error(j.value.error + ': ' + j.value.message.slice(0, 400)); return j.value; };

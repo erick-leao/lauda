@@ -1,0 +1,4 @@
+{ "app": { "windows": [ { "title": "Lauda", "width": 1360, "height": 860, "minWidth": 420, "minHeight": 480, "decorations": true, "titleBarStyle": "Overlay", "hiddenTitle": true, "trafficLightPosition": { "x": 18, "y": 26 }, "dragDropEnabled": false } ] },
+  "bundle": { "active": true, "targets": ["app", "dmg"], "category": "Productivity", "icon": ["icons/icon.icns"],
+    "fileAssociations": [ { "ext": ["md", "markdown"], "contentTypes": ["net.daringfireball.markdown"], "name": "Markdown", "role": "Editor", "rank": "Alternate" } ],
+    "macOS": { "minimumSystemVersion": "13.0", "signingIdentity": "-" } } }

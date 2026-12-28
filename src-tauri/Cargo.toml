@@ -1,7 +1,7 @@
 [package]
 name = "lauda"
 version = "0.1.0"
-description = "Editor de Markdown leve para Windows e Linux"
+description = "Editor de Markdown leve para Windows, Mac e Linux"
 edition = "2021"
 
 [build-dependencies]
@@ -13,6 +13,16 @@ tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
 dunce = "1"
 serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = { version = "0.3", features = ["NSDictionary", "NSGeometry", "NSProcessInfo", "NSRange", "NSString", "NSUserDefaults", "NSValue"] }
+objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSButton", "NSControl", "NSEvent", "NSGraphicsContext", "NSMenu", "NSMenuItem", "NSResponder", "NSView", "NSWindow"] }
+serde_json = { version = "1", optional = true }
+
+[features]
+# comandos para os testes no Mac; nunca ligar nas versões que saem
+teste = ["dep:serde_json"]
 
 [profile.release]
 codegen-units = 1

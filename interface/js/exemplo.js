@@ -61,7 +61,7 @@ function ola(nome, vezes = 1) {
 
 ---
 
-Pressione Ctrl K para buscar em todos os documentos.
+Pressione ${TC('K')} para buscar em todos os documentos.
 ` },
 { p: 'Notas/Mais do Markdown.md', m: `# Mais do Markdown
 
@@ -77,7 +77,7 @@ Tudo aqui está no botão de três pontos da barra. Clique em qualquer parte par
 
 ## Texto
 
-Um <mark>trecho em destaque</mark>, H<sub>2</sub>O, 10 m<sup>2</sup> e um atalho: <kbd>Ctrl</kbd> + <kbd>K</kbd>. A nota de rodapé[^1] fica no fim do documento.
+Um <mark>trecho em destaque</mark>, H<sub>2</sub>O, 10 m<sup>2</sup> e um atalho: <kbd>${MAC ? '⌘' : 'Ctrl'}</kbd> + <kbd>K</kbd>. A nota de rodapé[^1] fica no fim do documento.
 
 ## Fórmulas
 

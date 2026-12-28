@@ -16,3 +16,7 @@ const carrega = src => new Promise((ok, no) => {
   document.head.append(s);
 });
 const hush = e => { e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); };
+// No Mac os atalhos usam ⌘ e as setas do histórico são outras.
+const MAC = /^Mac/.test(navigator.platform), mod = e => e.metaKey || !MAC && e.ctrlKey, TC = k => MAC ? '⌘' + k : 'Ctrl ' + k, REFAZ = MAC ? '⇧⌘Z' : 'Ctrl Y';
+if (MAC) document.documentElement.classList.add('mac');
+if (!Object.groupBy) Object.groupBy = (l, f) => { const o = Object.create(null); let i = 0; for (const x of l) (o[f(x, i++)] ||= []).push(x); return o; }; // WebKit antigo; o Mermaid usa

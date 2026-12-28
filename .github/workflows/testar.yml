@@ -17,6 +17,7 @@ jobs:
         include:
           - { os: windows-latest, nome: windows, bin: lauda.exe }
           - { os: ubuntu-22.04, nome: linux, bin: lauda }
+          - { os: macos-latest, nome: mac, bin: bundle/Lauda-mac.zip }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -38,7 +39,12 @@ jobs:
       - run: npm run teste
       - name: Testes dos arquivos
         run: npm run montar && cargo test --manifest-path src-tauri/Cargo.toml
-      - run: npm run tauri -- build --no-bundle
+      - name: Montar
+        if: matrix.nome != 'mac'
+        run: npm run tauri -- build --no-bundle
+      - name: Montar para o Mac
+        if: matrix.nome == 'mac'
+        run: npm run tauri -- build --bundles app && ditto -c -k --keepParent src-tauri/target/release/bundle/macos/Lauda.app src-tauri/target/release/bundle/Lauda-mac.zip
       - uses: actions/upload-artifact@v4
         with:
           name: lauda-${{ matrix.nome }}
@@ -51,6 +57,9 @@ jobs:
             ~/.cargo/git
             src-tauri/target
           key: ${{ matrix.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - name: Montar o app de teste do Mac, que aceita teclado e mouse dos testes
+        if: matrix.nome == 'mac'
+        run: npm run tauri -- build --bundles app --features teste
       - name: Testes no app aberto
         run: npm run teste:app
       - uses: actions/upload-artifact@v4
@@ -59,3 +68,6 @@ jobs:
           name: fotos-${{ matrix.nome }}
           path: testes/app/fotos
           if-no-files-found: ignore
+      - name: Fotos no log
+        if: always() && startsWith(github.ref_name, 'testes-')
+        run: node testes/app/fotos-no-log.js

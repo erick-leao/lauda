@@ -4,3 +4,13 @@ html,body{height:100%;margin:0;overflow:hidden}
 .app .jan.fe:hover{background:#d92d20;color:#fff}
 .app .app header{padding-right:134px!important}
 .home .erro{margin:20px 0 -14px;font-size:14px;line-height:1.45;color:var(--ink);background:color-mix(in srgb,var(--red) 10%,transparent);padding:10px 14px;border-radius:12px;text-align:left}
+/* Mac: os botões da janela são os do sistema, à esquerda, dentro do nosso topo */
+.mac{--sem:84px}.mac.cheia{--sem:10px}
+.mac .jans{display:none}
+.mac .vao{width:10px!important}
+.mac .app .app header{padding-left:var(--sem)!important;padding-right:12px!important}
+.mac main>header{padding-left:var(--sem)!important}
+.mac nav:not([style*="absolute"])~main>header{padding-left:10px!important}
+.mac .topo{height:auto!important;flex-wrap:wrap;padding:8px 10px 4px 11px!important;row-gap:6px!important}
+.mac .topo::before{content:"";flex:1 0 calc(100% - 82px)}
+.mac .topo>button:first-child,.mac .topo>strong{order:1}

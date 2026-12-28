@@ -4,6 +4,7 @@ const pref = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('lau
 const NOMEF = p => p.split(/[\\/]/).filter(Boolean).pop() || p, SEPF = p => (p.includes('\\') ? '\\' : '/');
 const PASTA = 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15zM2.500 8.500h15';
 const FOLHA = 'M11.500 2.500H6A1.500 1.500 0 0 0 4.500 4v12A1.500 1.500 0 0 0 6 17.500h8a1.500 1.500 0 0 0 1.500-1.500V6.500zM11.500 2.500v4h4M7.500 10.500h5M7.500 13.500h3.500';
+const nfc = p => MAC && p ? p.normalize('NFC') : p; // o Finder grava "é" como e + acento; os dois nomes levam ao mesmo arquivo
 const ordem = (a, b) => a.p.localeCompare(b.p, 'pt-BR', { numeric: true });
 
 class App extends Principal {
@@ -16,19 +17,26 @@ class App extends Principal {
     super.componentDidMount(); if (!NT) return;
     window.addEventListener('focus', () => this.reler()); window.addEventListener('blur', () => this.descarregar());
     window.addEventListener('keydown', e => {
-      const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (k === 'f5' || c && k === 'r') { e.preventDefault(); return; } if (!c || e.altKey) return;
+      const k = e.key.toLowerCase(), c = mod(e); if (k === 'f5' || c && k === 'r') { e.preventDefault(); return; } if (!c || e.altKey) return;
       if (k === 's') { e.preventDefault(); this.descarregar(); } else if (k === 'o') { e.preventDefault(); this.pedir(e.shiftKey ? 'arquivo' : 'pasta'); } else if (k === 'n') { e.preventDefault(); this.novo(); }
     }, true);
     const DR = e => e.target.closest('header,.home,.lado') && !e.target.closest('button,input,textarea,a,[role=menu],[role=dialog]:not(.home),.pop,.doc') && !(e.target.closest('.home') && e.clientY > 52);
     window.addEventListener('mousedown', e => { if (e.button === 0 && DR(e)) { e.preventDefault(); e.detail === 2 ? WIN.toggleMaximize() : WIN.startDragging(); } });
     WIN.onCloseRequested(async e => { if (this.raiz && (this.fila.size || this.ocupado)) { e.preventDefault(); await this.descarregar(); if (!this.fila.size) WIN.destroy(); } });
-    inv('pedido').then(p => p && this.abrir(p));
+    const pedido = () => inv('pedido').then(p => p && this.abrir(p)); NT.event.listen('pedido', pedido); pedido();
+    if (MAC) { NT.event.listen('menu', e => this.menu(e.payload)); const cheia = () => WIN.isFullscreen().then(f => document.documentElement.classList.toggle('cheia', f)); window.addEventListener('resize', cheia); cheia(); }
   }
   componentDidUpdate(...a) {
     super.componentDidUpdate(...a); if (!NT) return; const s = this.state;
     if (s.look !== this.lk0) { this.lk0 = s.look; pref.set('look', s.look); } if (s.theme !== this.th0) { this.th0 = s.theme; pref.set('theme', s.theme); }
     const t = s.home ? 'Lauda' : nameOf(this.path()) + ' · Lauda'; if (t !== this.tt) { this.tt = t; WIN.setTitle(t); }
     if (this.raiz && !s.home && this.path() !== this.ult) { this.ult = this.path(); this.lembrar({ c: this.raiz + SEPF(this.raiz) + this.ult.replace(/\//g, SEPF(this.raiz)), k: 'doc', n: nameOf(this.ult), s: [s.root, ...dirOf(this.ult).split('/').filter(Boolean)].join(' / ') }); }
+  }
+  menu(id) { // escolhas da barra de menus do Mac; os atalhos com ⌘ chegam antes à página
+    const s = this.state, a = document.activeElement, campo = a && /^(INPUT|TEXTAREA)$/.test(a.nodeName);
+    const tecla = (key, shiftKey) => (a && a !== document.body ? a : this.viz || this.ta || document.querySelector('.app')).dispatchEvent(new KeyboardEvent('keydown', { key, shiftKey, metaKey: true, bubbles: true, cancelable: true }));
+    if (id === 'novo') this.novo(); else if (id === 'pasta' || id === 'arquivo') this.pedir(id); else if (id === 'salvar') this.descarregar(); else if (id === 'inicio') { if (!s.dg) this.renderVals().goHome(); } else if (id === 'buscar') { if (!s.home) tecla('k'); }
+    else if ((id === 'desfazer' || id === 'refazer') && tecla('z', id === 'refazer')) { if (campo) document.execCommand(id === 'desfazer' ? 'undo' : 'redo'); else if (!s.home && !s.dg) this.undo(id === 'desfazer'); }
   }
   aviso(t) { this.setState({ note: t }); }
   // ---- abrir
@@ -40,15 +48,16 @@ class App extends Principal {
     if (!r.docs.length) { this.raiz = null; this.base = r; this.setState({ home: true, erro: 'A pasta “' + r.nome + '” ainda não tem documentos. “Novo documento” cria o primeiro nela.' }); return; }
     this.usar(r); if (!r.sel) this.lembrar({ c: r.raiz, k: 'dir', n: r.nome, s: r.docs.length + (r.docs.length === 1 ? ' documento' : ' documentos') });
   }
-  entra(d) { let m = d.m; const bom = m[0] === '\ufeff', eol = /\r\n/.test(m) ? '\r\n' : '\n'; m = m.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'); this.info.set(d.p, { mt: d.mt, bom, eol, ro: d.ro }); return { p: d.p, m }; }
+  entra(d) { d.p = nfc(d.p); let m = d.m; const bom = m[0] === '\ufeff', eol = /\r\n/.test(m) ? '\r\n' : '\n'; m = m.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'); this.info.set(d.p, { mt: d.mt, bom, eol, ro: d.ro }); return { p: d.p, m }; }
   usar(r) {
     this.raiz = r.raiz; this.base = null; this.info = new Map(); this.fila.clear(); this.ult = null; const docs = r.docs.map(d => this.entra(d)).sort(ordem);
-    let cur = r.sel ? docs.findIndex(d => d.p === r.sel) : docs.findIndex(d => /^(início|inicio|index|readme|home)\.md$/i.test(d.p)); if (cur < 0) cur = Math.max(0, docs.findIndex(d => !d.p.includes('/')));
+    let cur = r.sel ? docs.findIndex(d => d.p === nfc(r.sel)) : docs.findIndex(d => /^(início|inicio|index|readme|home)\.md$/i.test(d.p)); if (cur < 0) cur = Math.max(0, docs.findIndex(d => !d.p.includes('/')));
     const closed = {}; if (docs.length > 60) docs.forEach(d => { const k = dirOf(d.p); if (k) closed[k] = true; }); let k = dirOf(docs[cur].p); while (k) { delete closed[k]; k = dirOf(k); }
     this.imagens(r.imagens); this.un = {}; this.pos = {}; this.lc = {}; this.lv = null; this.cur_ = -1; if (this.viz) this.viz._i = -1; if (this.vb) this.vb.scrollTop = 0;
-    this.setState({ docs, cur, hist: [cur], hi: 0, closed, dirs: r.vazias, mk: null, fresh: null, root: r.nome, head: 0, ask: null, home: false, erro: null, dg: null, note: r.cortado ? 'Pasta muito grande: mostrei só uma parte dos arquivos.' : null });
+    this.setState({ docs, cur, hist: [cur], hi: 0, closed, dirs: r.vazias.map(nfc), mk: null, fresh: null, root: r.nome, head: 0, ask: null, home: false, erro: null, dg: null, note: r.cortado ? 'Pasta muito grande: mostrei só uma parte dos arquivos.' : null });
   }
-  imagens(L) { const b = this.raiz + SEPF(this.raiz); this.assets = {}; L.forEach(p => { this.assets[p] = NT.core.convertFileSrc(b + p.replace(/\//g, SEPF(b))); }); }
+  lista(L) { L.docs.forEach(d => { d.p = nfc(d.p); }); L.vazias = L.vazias.map(nfc); return L; }
+  imagens(L) { const b = this.raiz + SEPF(this.raiz); this.assets = {}; L.forEach(p => { this.assets[nfc(p)] = NT.core.convertFileSrc(b + p.replace(/\//g, SEPF(b))); }); }
   load(l) { return NT ? undefined : super.load(l); }
   lembrar(x) { pref.set('rec', [x, ...(pref.get('rec') || []).filter(y => y.c !== x.c)].slice(0, 12)); }
   recents() {
@@ -94,7 +103,7 @@ class App extends Principal {
   async reler() { // ao voltar para a janela, traz o que mudou no disco
     if (!this.raiz || this.fila.size || this.ocupado || this.lendo) return; this.lendo = true;
     try {
-      const r = this.raiz, L = await inv('listar'), tem = new Map(this.state.docs.map(d => [d.p, d])), muda = L.docs.filter(x => { const f = this.info.get(x.p); return !tem.has(x.p) || !f || f.mt !== x.mt; });
+      const r = this.raiz, L = this.lista(await inv('listar')), tem = new Map(this.state.docs.map(d => [d.p, d])), muda = L.docs.filter(x => { const f = this.info.get(x.p); return !tem.has(x.p) || !f || f.mt !== x.mt; });
       const lido = new Map(); for (const x of muda) { try { lido.set(x.p, await inv('ler', { p: x.p })); } catch (e) { } }
       const ok = new Set(L.docs.map(x => x.p)); let foi = this.state.docs.filter(d => !ok.has(d.p)); if (L.cortado || foi.length === this.state.docs.length) foi = [];
       if (this.raiz !== r || this.fila.size || this.ocupado) return; this.imagens(L.imagens);
