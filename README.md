@@ -1,58 +1,96 @@
 <p align="center"><img src="src-tauri/icons/icon.png" width="112" alt=""></p>
 <h1 align="center">Lauda</h1>
-<p align="center">Editor de Markdown para Windows, Mac e Linux, leve e sem instalação.</p>
+<p align="center">A light, elegant Markdown editor for Windows, Mac and Linux. No installation needed.</p>
+<p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
-> **Em desenvolvimento.** Ainda não há versão estável para baixar. Faça uma cópia da sua pasta antes de testar.
+> **Work in progress.** There is no stable version to download yet, and the interface is only in Portuguese for now. Make a copy of your folder before trying it.
 
-![Editor de diagramas do Lauda](docs/diagrama.png)
+<img src="docs/en/geral.webp" alt="Lauda with a folder open: file list on the left, the formatted document in the middle, and the outline and links on the right">
 
-## O que já faz
+## What it looks like
 
-- Edita o texto já formatado, direto no código ou com os dois lado a lado.
-- Abre uma pasta inteira, com links entre os documentos, busca, sumário e "citado em".
-- O nome da pasta abre a página dela: `pasta/index.md`, `pasta/pasta.md` ou `pasta.md` ao lado.
-- Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
-- Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
-- Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
-- Tema claro e escuro e três estilos de leitura.
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/en/tabela.webp" alt="Tables"><br><b>Tables</b><br>Hover a table to insert or remove rows and columns.</td>
+<td width="50%" valign="top"><img src="docs/en/tarefas.webp" alt="Task lists"><br><b>Task lists</b><br>Click a box to check it, right in the text.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/en/codigo.webp" alt="Code blocks"><br><b>Code blocks</b><br>Colors by language, and a button to copy.</td>
+<td width="50%" valign="top"><img src="docs/en/imagem.webp" alt="Images"><br><b>Images</b><br>Paste or drop a picture and it is saved in your folder.</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="docs/en/desenho.webp" alt="Mermaid diagrams"><br><b>Mermaid diagrams</b><br>Drawn inside the document. Click one to edit it.</td>
+<td width="50%" valign="top"><img src="docs/en/formulas.webp" alt="Formulas and more"><br><b>Formulas and more</b><br>LaTeX, highlights, keys, footnotes, callouts and collapsible sections.</td>
+</tr>
+</table>
 
-Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto.
+### Text and code side by side
 
-## Rodar a partir do código
+Edit the formatted text, the Markdown code, or both at once.
 
-Precisa de [Node 22](https://nodejs.org), [Rust](https://rustup.rs) e dos [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/).
+<img src="docs/en/dividido.webp" alt="Text and code side by side">
+
+### Diagrams edited on the drawing itself
+
+Drag to connect, change shapes, group objects. The result is plain Mermaid code in your file.
+
+<img src="docs/en/diagrama.webp" alt="Diagrams edited on the drawing itself">
+
+### Dark theme
+
+Light and dark, with three reading styles.
+
+<img src="docs/en/escuro.webp" alt="Dark theme">
+
+## What it does
+
+- Edits the text already formatted, straight in the code, or with both side by side.
+- Opens a whole folder, with links between documents, search, outline and backlinks.
+- A folder's name opens its page: `folder/index.md`, `folder/folder.md` or `folder.md` next to it.
+- Saves by itself and changes only the part of the file you edited. If the file was changed by another program, it keeps both versions.
+- Tables, images, task lists, callouts, footnotes, LaTeX formulas and collapsible sections.
+- Mermaid diagrams edited on the drawing itself: drag to connect, change shapes, group.
+- Light and dark themes and three reading styles.
+
+Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text.
+
+## Running from source
+
+You need [Node 22](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```sh
 npm install
 npm run tauri -- build --no-bundle
 ```
 
-O programa sai em `src-tauri/target/release/`. No Mac, troque `--no-bundle` por `--bundles app` para montar o `Lauda.app`. Ele usa o navegador que já vem no sistema: WebView2 no Windows, WebKit no Mac (macOS 13 ou mais novo) e WebKitGTK 4.1 no Linux.
+The program is written to `src-tauri/target/release/`. On a Mac, replace `--no-bundle` with `--bundles app` to build `Lauda.app`. It uses the browser engine that comes with the system: WebView2 on Windows, WebKit on Mac (macOS 13 or newer) and WebKitGTK 4.1 on Linux.
 
-## Testes
+## Tests
 
 ```sh
-npm run teste                                        # junção das edições com o arquivo original
-npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # leitura e gravação
-npm run teste:app                                    # abre o app e usa de verdade
+npm run teste                                        # merging edits into the original file
+npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # reading and writing files
+npm run teste:app                                    # opens the app and really uses it
 ```
 
-O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-driver` e `xvfb`. No Mac, monte antes com `npm run tauri -- build --bundles app --features teste`; no Windows, com `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Essas montagens são só para teste.
+The last one opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing.
 
-## Como o código está dividido
+## How the code is organized
 
-| Pasta | O que tem |
+The code and its comments are in Portuguese.
+
+| Folder | What is in it |
 | --- | --- |
-| `interface/telas` | A marcação das telas |
-| `interface/js` | `principal.js` (editor), `diagrama.js` (editor de diagramas), `markdown.js` (lê e escreve Markdown), `juntar.js` (muda só o trecho editado), `app.js` (arquivos e janela) |
-| `interface/estilos` | Os estilos |
-| `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
-| `ferramentas/montar.js` | Junta a interface em `dist/` |
+| `interface/telas` | The markup of the screens |
+| `interface/js` | `principal.js` (editor), `diagrama.js` (diagram editor), `markdown.js` (reads and writes Markdown), `juntar.js` (changes only the edited part), `app.js` (files and window) |
+| `interface/estilos` | The styles |
+| `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
+| `ferramentas` | `montar.js` puts the interface together in `dist/`; `fotos.js` takes the pictures on this page |
 
-## Bibliotecas
+## Libraries
 
-[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org) e [Preact](https://preactjs.com). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org) and [Preact](https://preactjs.com). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
-## Licença
+## License
 
-Copyright © 2026 [Erick Leão](https://github.com/erick-leao). O Lauda é software livre, sob a [GPL 3.0](LICENSE): você pode usar, estudar, modificar e distribuir. Quem distribuir uma versão modificada precisa entregar o código dela com a mesma licença. O programa vem sem garantia.
+Copyright © 2026 [Erick Leão](https://github.com/erick-leao). Lauda is free software under the [GPL 3.0](LICENSE): you can use, study, change and share it. Anyone who distributes a modified version must provide its source code under the same license. The program comes with no warranty.

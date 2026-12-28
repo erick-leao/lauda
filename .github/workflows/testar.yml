@@ -2,7 +2,7 @@ name: Testar
 on:
   push:
     branches: [main, 'testes-*']
-    paths-ignore: ['**.md', 'docs/**', 'marca/**', LICENSE, '.github/workflows/lancar.yml'] # nada disso entra no app
+    paths-ignore: ['**.md', 'docs/**', 'ferramentas/fotos.js', 'ferramentas/caderno-en/**', 'marca/**', LICENSE, '.github/workflows/lancar.yml'] # nada disso entra no app
   pull_request:
   workflow_dispatch:
 permissions:
