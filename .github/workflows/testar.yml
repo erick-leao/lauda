@@ -60,6 +60,11 @@ jobs:
       - name: Montar o app de teste do Mac, que aceita teclado e mouse dos testes
         if: matrix.nome == 'mac'
         run: npm run tauri -- build --bundles app --features teste
+      # o WebView2 não aceita mais a porta de depuração por variável de ambiente quando roda como administrador
+      - name: Montar o app de teste do Windows, com a porta de depuração
+        if: matrix.nome == 'windows'
+        shell: bash
+        run: cp src-tauri/target/release/lauda.exe lauda-final.exe && npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json && echo "LAUDA_FINAL=$PWD/lauda-final.exe" | sed 's#=/\([a-z]\)/#=\1:/#' >> "$GITHUB_ENV"
       - name: Testes no app aberto
         run: npm run teste:app
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,2 @@
+{ "app": { "windows": [ { "title": "Lauda", "width": 1360, "height": 860, "minWidth": 420, "minHeight": 480, "decorations": false, "dragDropEnabled": false,
+  "additionalBrowserArgs": "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9333" } ] } }

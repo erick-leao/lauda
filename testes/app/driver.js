@@ -3,6 +3,7 @@
 const { spawn, spawnSync } = require('child_process'), fs = require('fs'), path = require('path');
 const WIN = process.platform === 'win32', espera = t => new Promise(r => setTimeout(r, t));
 const APP = process.env.LAUDA || path.join(__dirname, '../../src-tauri/target/release', WIN ? 'lauda.exe' : 'lauda');
+const DEPURA = 9333;
 const DRIVER = process.env.DRIVER || (WIN ? path.join(process.env.EDGEWEBDRIVER || '', 'msedgedriver.exe') : '/usr/bin/WebKitWebDriver');
 const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
 const TECLA = { Enter: '\uE007', Tab: '\uE004', Back: '\uE003', Ctrl: '\uE009', Shift: '\uE008', End: '\uE010', Esc: '\uE00C' };
@@ -16,17 +17,16 @@ module.exports = process.platform === 'darwin' ? require('./driver-mac.js') : as
   if (!WIN) env.XDG_DATA_HOME = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lauda-dados-')); // começa sem recentes
   if (!WIN && !env.DISPLAY) { env.DISPLAY = ':' + (80 + Math.floor(Math.random() * 100)); xv = spawn('Xvfb', [env.DISPLAY, '-screen', '0', '1400x900x24'], { stdio: 'ignore' }); await espera(900); }
   const porta = 4700 + Math.floor(Math.random() * 200); let app;
-  if (WIN) { // o app abre primeiro, com a porta de depuração do WebView2, e o driver se liga a ele
-    env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=' + (porta + 1000); env.WEBVIEW2_USER_DATA_FOLDER = fs.mkdtempSync(path.join(require('os').tmpdir(), 'lauda-dados-'));
-    app = spawn(APP, [], { env, stdio: 'inherit' }); app.on('exit', c => { console.log(nome + ': o app fechou com código ' + c); app = null; });
-    let viu = null; for (let i = 0; i < 40 && !viu; i++) { await espera(500); viu = await fetch('http://127.0.0.1:' + (porta + 1000) + '/json/version').then(r => r.json()).catch(() => null); }
-    if (!viu) { console.log(nome + ': o WebView2 não respondeu na porta de depuração; app ' + (app ? 'aberto' : 'fechado')); tela('sem-resposta'); spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'webview2|lauda' } | ForEach-Object { $_.CommandLine }"], { stdio: 'inherit' }); }
+  if (WIN) { // o app de teste abre primeiro, com a porta de depuração do WebView2 (tauri.teste-windows.json), e o driver se liga a ele
+    app = spawn(APP, [], { env, stdio: 'inherit' }); app.on('exit', () => { app = null; });
+    let viu = null; for (let i = 0; i < 40 && !viu; i++) { await espera(500); viu = await fetch('http://127.0.0.1:' + DEPURA + '/json/version').then(r => r.json()).catch(() => null); }
+    if (!viu) { console.log(nome + ': o WebView2 não respondeu na porta de depuração; app ' + (app ? 'aberto' : 'fechado')); tela('sem-resposta'); }
   }
   const dr = spawn(DRIVER, ['--port=' + porta], { env, stdio: 'ignore' }); dr.on('error', e => console.log('driver: ' + e.message)); await espera(1200);
   const rq = async (m, p, b) => { const r = await fetch('http://127.0.0.1:' + porta + p, { method: m, body: b ? JSON.stringify(b) : undefined }), j = await r.json(); if (j.value && j.value.error) throw new Error(j.value.error + ': ' + j.value.message.slice(0, 400)); return j.value; };
   const ok = (t, x, g) => { n++; if (!x) ruim++; console.log(x ? 'ok    ' : 'FALHA ', nome + ': ' + t, x ? '' : JSON.stringify(g ?? null).slice(0, 600)); };
   try {
-    const v = await rq('POST', '/session', { capabilities: { alwaysMatch: WIN ? { browserName: 'webview2', 'ms:edgeOptions': { debuggerAddress: '127.0.0.1:' + (porta + 1000) } } : { 'webkitgtk:browserOptions': { binary: APP, args: [] } } } });
+    const v = await rq('POST', '/session', { capabilities: { alwaysMatch: WIN ? { browserName: 'webview2', 'ms:edgeOptions': { debuggerAddress: '127.0.0.1:' + DEPURA } } : { 'webkitgtk:browserOptions': { binary: APP, args: [] } } } });
     s = '/session/' + v.sessionId; console.log(nome + ': ' + v.capabilities.browserName + ' ' + v.capabilities.browserVersion);
     const ex = (f, ...a) => rq('POST', s + '/execute/sync', { script: 'return (' + f + ').apply(null,arguments)', args: a });
     const act = a => rq('POST', s + '/actions', { actions: a }), ptr = l => act([{ type: 'pointer', id: 'm', parameters: { pointerType: 'mouse' }, actions: l }]);
@@ -38,6 +38,6 @@ module.exports = process.platform === 'darwin' ? require('./driver-mac.js') : as
     const foto = async f => { fs.mkdirSync(FOTOS, { recursive: true }); fs.writeFileSync(path.join(FOTOS, nome + '-' + f + '.png'), Buffer.from(await rq('GET', s + '/screenshot'), 'base64')); };
     for (let i = 0; i < 40 && !(await ex(() => !!window.__app).catch(() => false)); i++) await espera(250); await espera(800);
     tela('janela'); await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok });
-  } catch (e) { ok('chegar ao fim', false, e.stack); } finally { try { if (s) await rq('DELETE', s); } catch (e) { } dr.kill(); if (app) app.kill(); if (xv) xv.kill(); }
+  } catch (e) { ok('chegar ao fim', false, e.stack); } finally { try { if (s) await rq('DELETE', s); } catch (e) { } dr.kill(); if (app) { app.kill(); await espera(2500); } if (xv) xv.kill(); }
   console.log(`${nome}: ${ruim} falhas de ${n}`); return ruim;
 };
