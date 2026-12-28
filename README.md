@@ -52,3 +52,7 @@ O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-
 ## Bibliotecas
 
 [Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org) e [Preact](https://preactjs.com). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+
+## Licença
+
+Copyright © 2026 [erick-leao](https://github.com/erick-leao). O Lauda é software livre, sob a [GPL 3.0](LICENSE): você pode usar, estudar, modificar e distribuir. Quem distribuir uma versão modificada precisa entregar o código dela com a mesma licença. O programa vem sem garantia.
