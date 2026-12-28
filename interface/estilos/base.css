@@ -1,0 +1,6 @@
+body{margin:0}.app *{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--sub) 45%,transparent) transparent}
+.app{--bg:#fff;--side:#f5f5f7;--ink:#1d1d1f;--sub:#65656a;--line:#e3e3e7;--fill:#ebebee;--pop:#fffffff2;--seg:#fff;--soft:color-mix(in srgb,var(--ac) 12%,transparent);--act:var(--ac);--red:#b3261e;--warn:#7d4e00;--card:#fff;--dl:#8a8f9b;--cv:#f7f7f9;--dot:#d3d5db;--sh:0 0 0 1px #0000000f,0 12px 36px #00000024;color-scheme:light}
+.app[data-theme=dark]{--bg:#1c1c1e;--side:#262628;--ink:#f5f5f7;--sub:#a5a5ab;--line:#38383b;--fill:#363639;--pop:#303033f2;--seg:#5a5a5f;--soft:color-mix(in srgb,var(--ac) 32%,transparent);--act:color-mix(in srgb,var(--ac) 50%,#fff);--red:#ff9a92;--warn:#ffc978;--card:#2c2c2f;--dl:#8b8b93;--nt:24%;--cv:#19191b;--dot:#3a3a3e;--sh:0 0 0 1px #ffffff1a,0 12px 36px #0000008c;color-scheme:dark}
+.app button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:default}.app button:hover{background:var(--fill)}
+.app :focus-visible{outline:2px solid var(--act);outline-offset:1px}.app .doc:focus,.app textarea:focus,.app .q:focus{outline:0}
+.app button.on,.app button.on:hover{background:var(--soft);color:var(--act)}.app button.seg.on,.app button.seg.on:hover{background:var(--seg);color:var(--ink);box-shadow:0 1px 3px #0000002e}.app button.seg:hover{background:none}

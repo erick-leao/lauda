@@ -1,0 +1,38 @@
+# Cria um release em rascunho quando uma tag de versão é enviada (por exemplo v0.1.0). Quem publica é uma pessoa.
+name: Lançar
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  rascunho:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --draft --title "Lauda ${GITHUB_REF_NAME#v}" --generate-notes
+        env: { GH_TOKEN: '${{ github.token }}' }
+  app:
+    needs: rascunho
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Bibliotecas do Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev patchelf file
+      - run: npm ci
+      - name: Windows, um arquivo só
+        if: runner.os == 'Windows'
+        shell: bash
+        run: npm run tauri -- build --no-bundle && mkdir saida && cp src-tauri/target/release/lauda.exe saida/Lauda-windows.exe
+      - name: Linux, AppImage e .deb
+        if: runner.os == 'Linux'
+        run: npm run tauri -- build --bundles appimage,deb --config '{"bundle":{"active":true}}' && mkdir saida && cp src-tauri/target/release/bundle/appimage/*.AppImage saida/Lauda-linux.AppImage && cp src-tauri/target/release/bundle/deb/*.deb saida/Lauda-linux.deb
+      - shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" saida/* -R "$GITHUB_REPOSITORY" --clobber
+        env: { GH_TOKEN: '${{ github.token }}' }

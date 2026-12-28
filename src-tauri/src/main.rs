@@ -1,0 +1,109 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod arquivos;
+use arquivos::{Doc, Lista};
+use serde::Serialize;
+use std::path::PathBuf;
+use std::sync::Mutex;
+use tauri::{AppHandle, Manager, State};
+use tauri_plugin_dialog::DialogExt;
+
+#[derive(Default)]
+struct Raiz(Mutex<Option<PathBuf>>);
+impl Raiz {
+    fn pega(&self) -> Result<PathBuf, String> {
+        self.0.lock().unwrap().clone().ok_or_else(|| "nenhuma pasta aberta".into())
+    }
+}
+
+#[derive(Serialize)]
+struct Aberta {
+    raiz: String,
+    nome: String,
+    sel: Option<String>,
+    docs: Vec<Doc>,
+    imagens: Vec<String>,
+    vazias: Vec<String>,
+    cortado: bool,
+}
+
+#[tauri::command(async)]
+fn escolher(app: AppHandle, tipo: String) -> Option<String> {
+    let d = app.dialog().file();
+    let md = |d: tauri_plugin_dialog::FileDialogBuilder<_>| d.add_filter("Markdown", &["md", "markdown"]);
+    let p = match tipo.as_str() {
+        "pasta" => d.set_title("Abrir pasta").blocking_pick_folder(),
+        "arquivo" => md(d).set_title("Abrir arquivo").blocking_pick_file(),
+        _ => md(d).set_title("Novo documento").set_file_name("Sem título.md").blocking_save_file(),
+    }?;
+    Some(p.into_path().ok()?.to_string_lossy().into_owned())
+}
+
+/// Abre uma pasta, ou a pasta de um arquivo já com ele escolhido.
+#[tauri::command(async)]
+fn abrir(app: AppHandle, raiz: State<Raiz>, caminho: String, novo: bool) -> Result<Aberta, String> {
+    let p = PathBuf::from(&caminho);
+    if novo && !p.exists() {
+        let (d, n) = (p.parent().ok_or("caminho inválido")?, p.file_name().ok_or("caminho inválido")?.to_string_lossy().into_owned());
+        let n = if arquivos::eh_md(&n) { n } else { format!("{n}.md") };
+        let t = n.rsplit_once('.').map(|x| x.0.to_string()).unwrap_or_default();
+        arquivos::gravar(d, &n, format!("# {t}\n").as_bytes(), None)?;
+        return abrir(app, raiz, d.join(n).to_string_lossy().into_owned(), false);
+    }
+    let p = dunce::canonicalize(p).map_err(|_| "sumiu".to_string())?;
+    let (d, sel) = if p.is_dir() { (p, None) } else {
+        let n = p.file_name().map(|x| x.to_string_lossy().into_owned());
+        (p.parent().ok_or("caminho inválido")?.to_path_buf(), n)
+    };
+    let l = arquivos::listar(&d);
+    let mut nomes: Vec<String> = l.docs.into_iter().map(|x| x.p).collect();
+    if let Some(s) = &sel {
+        if !nomes.contains(s) { nomes.push(s.clone()); }
+    }
+    let docs = nomes.iter().filter_map(|n| arquivos::ler(&d, n).ok()).collect();
+    app.asset_protocol_scope().allow_directory(&d, true).map_err(|e| e.to_string())?;
+    *raiz.0.lock().unwrap() = Some(d.clone());
+    let texto = d.to_string_lossy().into_owned();
+    Ok(Aberta {
+        nome: d.file_name().map(|x| x.to_string_lossy().into_owned()).unwrap_or_else(|| texto.clone()),
+        raiz: texto, sel, docs, imagens: l.imagens, vazias: l.vazias, cortado: l.cortado,
+    })
+}
+#[tauri::command(async)]
+fn listar(raiz: State<Raiz>) -> Result<Lista, String> {
+    Ok(arquivos::listar(&raiz.pega()?))
+}
+#[tauri::command(async)]
+fn ler(raiz: State<Raiz>, p: String) -> Result<Doc, String> {
+    arquivos::ler(&raiz.pega()?, &p)
+}
+#[tauri::command(async)]
+fn gravar(raiz: State<Raiz>, base: String, p: String, m: String, visto: Option<String>) -> Result<String, String> {
+    let r = raiz.pega()?;
+    // a pasta pode ter sido trocada enquanto a gravação esperava
+    if r.to_string_lossy() != base { return Err("outra pasta".into()); }
+    if !arquivos::eh_md(&p) { return Err("só arquivos .md".into()); }
+    arquivos::gravar(&r, &p, m.as_bytes(), visto.as_deref())
+}
+#[tauri::command(async)]
+fn gravar_imagem(raiz: State<Raiz>, p: String, dados: Vec<u8>) -> Result<String, String> {
+    arquivos::gravar(&raiz.pega()?, &p, &dados, None)
+}
+#[tauri::command(async)]
+fn criar_pasta(raiz: State<Raiz>, p: String) -> Result<(), String> {
+    std::fs::create_dir_all(arquivos::dentro(&raiz.pega()?, &p)?).map_err(|e| e.to_string())
+}
+/// Arquivo ou pasta passado ao abrir o app, como em "Abrir com".
+#[tauri::command]
+fn pedido() -> Option<String> {
+    std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()).map(|p| p.to_string_lossy().into_owned())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(Raiz::default())
+        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido])
+        .run(tauri::generate_context!())
+        .expect("erro ao abrir o Lauda");
+}

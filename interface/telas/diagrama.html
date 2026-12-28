@@ -1,0 +1,217 @@
+<div class="app" ref="{{ rootRef }}" tabindex="-1" data-theme="{{ theme }}" onKeyDown="{{ onKey }}" style="{{ rootStyle }}">
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 12px 0 10px; border-bottom: 1px solid var(--line); position: relative; z-index: 6">
+<div style="flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 4px">
+<se teste="{{ canClose }}">
+<button aria-label="Voltar ao documento" title="Voltar ao documento" onClick="{{ close }}" style="width: 32px; height: 36px; border-radius: 8px; display: grid; place-items: center; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4L6 9l5 5"></path></svg></button>
+</se>
+<se teste="{{ wide }}">
+<div style="padding: 0 6px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{name}}</div>
+</se>
+</div>
+<button class="{{ kindCls }}" aria-haspopup="true" aria-expanded="{{ kindOpen }}" title="Tipo de diagrama" onClick="{{ toggleKind }}" style="height: 36px; padding: 0 12px; border-radius: 10px; background: var(--fill); display: flex; align-items: center; gap: 9px; font-weight: 600; flex: none"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--act)" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="{{ kindD }}"></path></svg><span>{{kindName}}</span><svg aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 3.500L5 7l3.500-3.500"></path></svg></button>
+<div style="flex: 1 1 0; display: flex; align-items: center; justify-content: flex-end; gap: 2px">
+<cada lista="{{ heads }}" item="b">
+<button class="{{ b.cls }}" aria-label="{{ b.label }}" title="{{ b.label }}" disabled="{{ b.off }}" onClick="{{ b.run }}" style="width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; opacity: {{b.op}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="{{ b.d }}"></path></svg></button>
+</cada>
+<se teste="{{ canClose }}">
+<button class="go" onClick="{{ close }}" style="height: 34px; padding: 0 16px; margin-left: 6px; border-radius: 9px; font-weight: 600; flex: none">Concluir</button>
+</se>
+</div>
+</header>
+<div style="flex: 1; min-height: 0; display: flex; position: relative">
+<div ref="{{ cvRef }}" class="{{ cvCls }}" onPointerDown="{{ onDown }}" onPointerMove="{{ onMove }}" onPointerUp="{{ onUp }}" onPointerCancel="{{ onCancel }}" onPointerLeave="{{ onLeave }}" onDoubleClick="{{ onDbl }}" style="{{ cvStyle }}">
+<div style="{{ stageStyle }}"><div ref="{{ hostRef }}" style="position: absolute; left: 0; top: 0; width: 1600px"></div></div>
+<svg aria-hidden="true" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden"><path d="{{ guideD }}" fill="none" stroke="#FF3B6B" stroke-width="1"></path><path d="{{ ghostD }}" fill="none" stroke="var(--act)" stroke-width="2" stroke-linecap="round" stroke-dasharray="{{ ghostDash }}"></path><path d="{{ tipD }}" fill="var(--act)"></path></svg>
+<cada lista="{{ rings }}" item="r">
+<div style="{{ r.style }}"></div>
+</cada>
+<cada lista="{{ knobs }}" item="k">
+<button class="kn" aria-label="{{ k.label }}" title="{{ k.label }}" tabindex="-1" onPointerDown="{{ k.down }}" style="{{ k.style }}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{k.rot}}deg)"><path d="{{ k.d }}"></path></svg></button>
+</cada>
+<se teste="{{ celled }}">
+<div style="{{ slotStyle }}"></div><div style="{{ carryStyle }}"></div>
+</se>
+<se teste="{{ areaOn }}">
+<div style="{{ areaStyle }}"></div>
+</se>
+<se teste="{{ dropping }}">
+<div class="fl" style="{{ dropStyle }}"><svg aria-hidden="true" width="26" height="22" viewBox="0 0 24 20" fill="none" stroke="var(--act)" stroke-width="1.500" stroke-linejoin="round"><path d="{{ dropD }}"></path></svg></div>
+</se>
+<se teste="{{ editing }}">
+<textarea class="q fl" ref="{{ editRef }}" aria-label="Texto do objeto" rows="{{ editRows }}" spellCheck="{{ false }}" onInput="{{ editInput }}" onKeyDown="{{ editKey }}" onBlur="{{ editDone }}" style="{{ editStyle }}"></textarea>
+</se>
+<se teste="{{ bar }}">
+<div class="fl" ref="{{ barRef }}" role="toolbar" aria-label="{{ bar.label }}" style="{{ bar.style }}">
+<cada lista="{{ bar.items }}" item="b">
+<button class="{{ b.cls }}" aria-label="{{ b.label }}" title="{{ b.label }}" onClick="{{ b.run }}" style="{{ b.style }}">
+<se teste="{{ b.dot }}">
+<span style="width: 18px; height: 18px; border-radius: 50%; background: {{b.dot}}; box-shadow: inset 0 0 0 1.5px {{b.ring}}"></span>
+</se>
+<se teste="{{ b.d }}">
+<svg aria-hidden="true" width="22" height="18" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="{{ b.d }}"></path></svg>
+</se>
+<se teste="{{ b.txt }}">
+<span>{{b.txt}}</span>
+</se>
+<se teste="{{ b.more }}">
+<svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 3.500L5 7l3.500-3.500"></path></svg>
+</se>
+</button>
+</cada>
+</div>
+</se>
+<se teste="{{ pick }}">
+<div class="fl" ref="{{ pickRef }}" role="dialog" aria-label="{{ pick.title }}" style="{{ pick.style }}">
+<se teste="{{ pick.title }}">
+<div style="font-size: 13px; font-weight: 600; color: var(--sub); padding: 2px 8px 8px">{{pick.title}}</div>
+</se>
+<se teste="{{ pick.fields }}">
+<textarea ref="{{ fieldRef }}" aria-label="{{ pick.title }}" rows="6" spellCheck="{{ false }}" style="width: 260px; box-sizing: border-box; display: block; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 13px/1.6 'JetBrains Mono', Consolas, monospace; resize: vertical"></textarea><p style="margin: 8px 4px 10px; font-size: 13px; line-height: 1.4; color: var(--sub); max-width: 250px">{{pick.help}}</p><button class="go" onClick="{{ pick.save }}" style="width: 100%; height: 36px; border-radius: 9px; font-weight: 600">Aplicar</button>
+</se>
+<se teste="{{ pick.link }}">
+<div style="width: 308px; box-sizing: border-box; padding: 0 6px 6px; display: flex; flex-direction: column; gap: 6px">
+<label style="font-size: 13px; font-weight: 550; padding-left: 2px">Dica ao passar o mouse<input ref="{{ tipRef }}" placeholder="Explique em uma frase" onKeyDown="{{ linkKey }}" style="width: 100%; height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 14px Inter, sans-serif; margin-top: 5px"></label>
+<label style="font-size: 13px; font-weight: 550; padding-left: 2px; margin-top: 6px">Abrir ao clicar<input ref="{{ urlRef }}" placeholder="Endereço ou documento da pasta" spellCheck="{{ false }}" onFocus="{{ urlType }}" onInput="{{ urlType }}" onKeyDown="{{ linkKey }}" style="width: 100%; height: 38px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--ink); font: 14px Inter, sans-serif; margin-top: 5px"></label>
+<div style="display: flex; flex-direction: column">
+<cada lista="{{ pick.link.docs }}" item="d">
+<button onClick="{{ d.run }}" style="min-height: 34px; padding: 4px 10px; border-radius: 8px; display: flex; align-items: baseline; gap: 8px; text-align: left"><span style="font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.name}}</span><span style="font-size: 12.5px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{d.sub}}</span></button>
+</cada>
+</div>
+<button role="switch" aria-checked="{{ pick.link.blank }}" class="{{ pick.link.blankCls }}" onClick="{{ pick.link.toggle }}" style="height: 36px; padding: 0 10px; border-radius: 9px; display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 500; text-align: left"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.600" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H4v12h12v-4M11.500 3.500h5v5M16 4l-6.500 6.500"></path></svg><span>Abrir em outra janela</span></button>
+<div style="display: flex; gap: 6px; margin-top: 4px"><button class="go" onClick="{{ pick.save }}" style="flex: 1; height: 36px; border-radius: 9px; font-weight: 600">Aplicar</button>
+<se teste="{{ pick.link.has }}">
+<button onClick="{{ pick.link.drop }}" style="height: 36px; padding: 0 14px; border-radius: 9px; font-weight: 600; color: var(--red)">Remover</button>
+</se>
+</div>
+</div>
+</se>
+<cada lista="{{ pick.secs }}" item="c">
+<se teste="{{ c.t }}">
+<div style="font-size: 13px; font-weight: 600; color: var(--sub); padding: 8px 8px 6px; display: flex; justify-content: space-between; gap: 12px"><span>{{c.t}}</span><span style="font-weight: 500; color: var(--ink)">{{c.v}}</span></div>
+</se>
+<div style="{{ c.grid }}">
+<cada lista="{{ c.items }}" item="o">
+<button class="{{ o.cls }}" aria-label="{{ o.label }}" title="{{ o.label }}" onClick="{{ o.run }}" style="{{ o.style }}">
+<se teste="{{ o.dot }}">
+<span style="width: 24px; height: 24px; border-radius: 50%; background: {{o.dot}}; box-shadow: inset 0 0 0 1.5px {{o.ring}}"></span>
+</se>
+<se teste="{{ o.d }}">
+<svg aria-hidden="true" width="26" height="22" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ o.d }}"></path></svg>
+</se>
+<se teste="{{ o.txt }}">
+<span>{{o.txt}}</span>
+</se>
+<se teste="{{ o.tag }}">
+<span title="Versão do Mermaid" style="margin-left: auto; font-size: 11.5px; font-weight: 500; color: var(--sub)">{{o.tag}}</span>
+</se>
+</button>
+</cada>
+</div>
+</cada>
+<se teste="{{ pick.step }}">
+<div style="display: flex; align-items: center; gap: 4px; margin: 6px 4px 2px; padding: 3px; border-radius: 10px; background: var(--fill)"><button aria-label="Passo anterior" disabled="{{ pick.step.off }}" onClick="{{ pick.step.less }}" style="width: 36px; height: 34px; border-radius: 8px; font-size: 18px">−</button><span style="flex: 1; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums">{{pick.step.n}}</span><button aria-label="Próximo passo" onClick="{{ pick.step.more }}" style="width: 36px; height: 34px; border-radius: 8px; font-size: 18px">+</button></div>
+</se>
+<se teste="{{ pick.foot }}">
+<p style="margin: 8px 8px 4px; max-width: 240px; font-size: 13px; line-height: 1.42; color: var(--sub)">{{pick.foot}}</p>
+</se>
+</div>
+</se>
+<se teste="{{ hasPal }}">
+<div class="fl" aria-label="Objetos" style="{{ palStyle }}">
+<se teste="{{ wide }}">
+<div style="font-size: 13px; font-weight: 600; color: var(--sub); padding: 6px 10px 6px">{{palTitle}}</div>
+</se>
+<cada lista="{{ pal }}" item="p">
+<button class="{{ p.cls }}" aria-label="{{ p.label }}" title="{{ p.tip }}" onPointerDown="{{ p.down }}" onClick="{{ p.run }}" style="{{ p.style }}"><svg aria-hidden="true" width="24" height="20" viewBox="0 0 24 20" fill="none" stroke="{{ p.c }}" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ p.d }}"></path></svg>
+<se teste="{{ wide }}">
+<span style="white-space: nowrap">{{p.label}}</span>
+</se>
+</button>
+</cada>
+</div>
+</se>
+<se teste="{{ gal }}">
+<div class="fl" role="dialog" aria-label="Todos os formatos" style="{{ gal.style }}">
+<div style="display: flex; align-items: center; padding: 0 2px 2px 8px"><span style="flex: 1; font-weight: 600">Todos os formatos</span><button aria-label="Fechar" title="Fechar" onClick="{{ gal.close }}" style="width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"><path d="M3 3l8 8M11 3l-8 8"></path></svg></button></div>
+<cada lista="{{ gal.secs }}" item="c">
+<div style="font-size: 13px; font-weight: 600; color: var(--sub); padding: 10px 8px 4px">{{c.t}}</div><div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 2px">
+<cada lista="{{ c.items }}" item="p">
+<button aria-label="{{ p.label }}" title="{{ p.tip }}" onPointerDown="{{ p.down }}" onClick="{{ p.run }}" style="height: 40px; padding: 0 9px; border-radius: 9px; display: flex; align-items: center; gap: 10px; font-weight: 500; text-align: left; touch-action: none"><svg aria-hidden="true" width="26" height="22" viewBox="0 0 24 20" fill="none" stroke="{{ p.c }}" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ p.d }}"></path></svg><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.label}}</span>
+<se teste="{{ p.tag }}">
+<span style="margin-left: auto; font-size: 11.5px; color: var(--sub)">{{p.tag}}</span>
+</se>
+</button>
+</cada>
+</div>
+</cada>
+<p style="margin: 10px 8px 0; font-size: 13px; line-height: 1.45; color: var(--sub)">Clique ou arraste para o desenho. O número ao lado é a versão do Mermaid que o leitor precisa ter.</p>
+</div>
+</se>
+<div class="fl" style="position: absolute; right: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px">
+<se teste="{{ hasLay }}">
+<button aria-label="{{ modeLabel }}" title="{{ modeLabel }}" aria-haspopup="true" aria-expanded="{{ modeOpen }}" onClick="{{ toggleMode }}" style="height: 34px; padding: 0 10px; border-radius: 8px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 550"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="{{ modeD }}"></path></svg>
+<se teste="{{ wide }}">
+<span>{{modeName}}</span>
+</se>
+<se teste="{{ modeDot }}">
+<span style="padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 600; background: color-mix(in srgb, #D98A00 16%, transparent); color: var(--warn)">só neste app</span>
+</se>
+<svg aria-hidden="true" width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round"><path d="M1.500 6.500L5 3l3.500 3.500"></path></svg></button>
+</se>
+<cada lista="{{ lay }}" item="b">
+<button aria-label="{{ b.label }}" title="{{ b.label }}" onClick="{{ b.run }}" style="height: 34px; padding: 0 11px; border-radius: 8px; display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 550"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"><path d="{{ b.d }}"></path></svg>
+<se teste="{{ wide }}">
+<span>{{b.txt}}</span>
+</se>
+</button>
+</cada>
+<se teste="{{ hasLay }}">
+<span style="width: 1px; height: 20px; background: var(--line); margin: 0 4px"></span>
+</se>
+<button aria-label="Diminuir zoom" title="Diminuir zoom" onClick="{{ zoomOut }}" style="width: 34px; height: 34px; border-radius: 8px; font-size: 18px">−</button>
+<button aria-label="Voltar para 100%" title="Voltar para 100%" onClick="{{ zoom1 }}" style="min-width: 54px; height: 34px; border-radius: 8px; font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums">{{zoom}}</button>
+<button aria-label="Aumentar zoom" title="Aumentar zoom" onClick="{{ zoomIn }}" style="width: 34px; height: 34px; border-radius: 8px; font-size: 18px">+</button>
+<button title="Mostrar o diagrama inteiro" onClick="{{ fit }}" style="height: 34px; padding: 0 11px; border-radius: 8px; font-size: 13px; font-weight: 550">Ajustar</button>
+</div>
+<div class="fl" ref="{{ miniRef }}" title="Visão geral" onPointerDown="{{ miniDown }}" onPointerMove="{{ miniMove }}" style="{{ miniStyle }}"><div ref="{{ miniHost }}" style="pointer-events: none; position: absolute; inset: 8px"></div><div style="{{ miniBox }}"></div></div>
+<se teste="{{ modeOpen }}">
+<div class="fl" role="dialog" aria-label="Posição dos objetos" style="position: absolute; z-index: 5; right: 16px; bottom: 66px; width: min(372px, calc(100% - 32px)); box-sizing: border-box; padding: 8px; border-radius: 16px">
+<div style="font-size: 13px; font-weight: 600; color: var(--sub); padding: 4px 10px 6px">Posição dos objetos</div>
+<cada lista="{{ modes }}" item="m">
+<button class="{{ m.cls }}" aria-pressed="{{ m.on }}" onClick="{{ m.run }}" style="width: 100%; padding: 10px; border-radius: 11px; display: flex; align-items: flex-start; gap: 12px; text-align: left"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="var(--act)" stroke-width="1.400" stroke-linecap="round" stroke-linejoin="round" style="flex: none; margin-top: 1px"><path d="{{ m.d }}"></path></svg><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 600; color: var(--ink)">{{m.name}}</span><span style="font-size: 13px; line-height: 1.42; color: var(--sub)">{{m.sub}}</span></span></button>
+</cada>
+</div>
+</se>
+<se teste="{{ warn }}">
+<div class="fl" role="status" style="position: absolute; z-index: 5; right: 16px; bottom: 66px; width: min(372px, calc(100% - 32px)); box-sizing: border-box; padding: 16px; border-radius: 16px"><div style="font-weight: 600">Esta posição só aparece neste app</div><p style="margin: 5px 0 12px; font-size: 13.5px; line-height: 1.45; color: var(--sub)">O Mermaid não guarda posições livres. No GitHub e em outros leitores, este diagrama vai se organizar sozinho. Com a grade, ele mantém linhas e colunas em quem usa o Mermaid 12.3 ou mais novo.</p><div style="display: flex; gap: 6px; flex-wrap: wrap"><button class="go" onClick="{{ warnGrid }}" style="height: 34px; padding: 0 14px; border-radius: 9px; font-weight: 600">Usar grade</button><button onClick="{{ warnOk }}" style="height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600; background: var(--fill)">Manter livre</button><button onClick="{{ warnAuto }}" style="height: 34px; padding: 0 12px; border-radius: 9px; font-weight: 600">Automática</button></div></div>
+</se>
+<se teste="{{ note }}">
+<div class="fl" role="status" style="{{ noteStyle }}"><span>{{note}}</span>
+<se teste="{{ noteUndo }}">
+<button onClick="{{ undo }}" style="height: 30px; padding: 0 10px; border-radius: 8px; font-weight: 600; color: var(--act)">Desfazer</button>
+</se>
+</div>
+</se>
+</div>
+<se teste="{{ code }}">
+<aside aria-label="Código do diagrama" style="{{ codeStyle }}">
+<div style="padding: 14px 18px 10px; font-size: 13px; font-weight: 600; color: var(--sub)">Código Mermaid</div>
+<textarea ref="{{ taRef }}" aria-label="Código do diagrama" spellCheck="{{ false }}" onInput="{{ onCode }}" onKeyDown="{{ codeKey }}" style="flex: 1; min-height: 0; padding: 4px 18px 18px; border: 0; resize: none; background: none; color: var(--ink); caret-color: var(--act); font: 13.5px/1.7 'JetBrains Mono', Consolas, monospace; tab-size: 2"></textarea>
+<se teste="{{ err }}">
+<p role="status" style="margin: 0; padding: 12px 18px 16px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.45; color: var(--red)">{{err}}</p>
+</se>
+</aside>
+</se>
+<se teste="{{ kindOpen }}">
+<button aria-label="Fechar" tabindex="-1" onClick="{{ toggleKind }}" style="position: absolute; inset: 0; z-index: 6; background: none; cursor: default"></button>
+<div class="fl" role="dialog" aria-label="Tipo de diagrama" style="position: absolute; z-index: 7; top: 8px; left: 50%; transform: translateX(-50%); width: min(640px, calc(100% - 24px)); max-height: calc(100% - 16px); overflow-y: auto; box-sizing: border-box; padding: 12px; border-radius: 18px">
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px">
+<cada lista="{{ kinds }}" item="k">
+<button class="{{ k.cls }}" aria-pressed="{{ k.on }}" onClick="{{ k.run }}" style="min-height: 58px; padding: 9px 12px; border-radius: 11px; display: flex; align-items: center; gap: 12px; text-align: left"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--act)" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="{{ k.d }}"></path></svg><span style="display: flex; flex-direction: column"><span style="font-weight: 600; color: var(--ink)">{{k.name}}</span><span style="font-size: 13px; line-height: 1.3; color: var(--sub)">{{k.sub}}</span></span></button>
+</cada>
+</div>
+<p style="margin: 10px 6px 2px; font-size: 13px; line-height: 1.45; color: var(--sub)">Trocar o tipo aproveita os nomes e as ligações que já existem. Dá para desfazer.</p>
+</div>
+</se>
+</div>
+</div>

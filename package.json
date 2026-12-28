@@ -1,0 +1,24 @@
+{
+  "name": "lauda",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Editor de Markdown leve para Windows e Linux",
+  "scripts": {
+    "montar": "node ferramentas/montar.js",
+    "teste": "node --test \"testes/unidade/*.test.js\"",
+    "teste:app": "node testes/app/tudo.js",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/newsreader": "6.0.2",
+    "@fontsource/stix-two-math": "6.0.0",
+    "katex": "0.19.4",
+    "mermaid": "12.4.1",
+    "preact": "11.3.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

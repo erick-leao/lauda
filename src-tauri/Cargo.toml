@@ -1,0 +1,22 @@
+[package]
+name = "lauda"
+version = "0.1.0"
+description = "Editor de Markdown leve para Windows e Linux"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[dependencies]
+tauri = { version = "2.13", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+dunce = "1"
+serde = { version = "1", features = ["derive"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
