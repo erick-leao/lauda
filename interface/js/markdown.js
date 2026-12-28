@@ -1,7 +1,7 @@
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const dec = s => { try { return decodeURIComponent(s); } catch (e) { return s; } };
 const safe = u => /^(https?:|mailto:|#)/i.test(u) || !/^[^/?#]*:/.test(u) ? u : '#';
-const nameOf = p => p.split('/').pop().replace(/\.(md|markdown)$/i, ''), dirOf = p => p.split('/').slice(0, -1).join('/');
+const nameOf = p => p.split('/').pop().replace(/\.(md|markdown)$/i, ''), dirOf = p => p.split('/').slice(0, -1).join('/'), titulo = p => /^index$/i.test(nameOf(p)) && dirOf(p) ? dirOf(p).split('/').pop() : nameOf(p);
 const join = (d, p) => { const o = p[0] === '/' ? [] : d.split('/').filter(Boolean); for (const s of p.split('/')) { if (s === '..') o.pop(); else if (s && s !== '.') o.push(s); } return o.join('/'); };
 const relTo = (d, p) => { const a = d.split('/').filter(Boolean), b = p.split('/'); while (a.length && b.length > 1 && a[0] === b[0]) { a.shift(); b.shift(); } return encodeURI('../'.repeat(a.length) + b.join('/')); };
 const slug = s => s.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').trim().replace(/\s+/g, '-');

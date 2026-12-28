@@ -69,7 +69,7 @@ const face = FONTES.map(([f, pac, arq, estilo, peso, uni]) => { fs.copyFileSync(
 
 // ---- saída
 const pre = le(NM, 'preact/dist/preact.mjs').replace(/\/\/# source.*$/m, '').replace(/export\s*\{([^}]*)\};?/, (m, x) => 'return {' + x.split(',').map(y => { const [a, b] = y.trim().split(/\s+as\s+/); return (b || a) + ':' + a; }) + '};');
-const js = [`const preact=(()=>{${pre}})();`, le(UI, 'js/base.js'), tela('Diagrama', ['mermaid-texto', 'mermaid-desenho', 'diagrama']), tela('Principal', ['exemplo', 'mermaid-texto', 'mermaid-desenho', 'markdown', 'juntar', 'principal'], 'Component.util={dirOf,nameOf,toHtml,toMd,DOCS};'), le(UI, 'js/app.js'), "render($h(App,Object.fromEntries(new URLSearchParams(location.search))),document.getElementById('raiz'));"].join('\n');
+const js = [`const preact=(()=>{${pre}})();`, le(UI, 'js/base.js'), tela('Diagrama', ['mermaid-texto', 'mermaid-desenho', 'diagrama']), tela('Principal', ['exemplo', 'mermaid-texto', 'mermaid-desenho', 'markdown', 'juntar', 'principal'], 'Component.util={dirOf,nameOf,titulo,toHtml,toMd,DOCS};'), le(UI, 'js/app.js'), "render($h(App,Object.fromEntries(new URLSearchParams(location.search))),document.getElementById('raiz'));"].join('\n');
 new Function(js); // confere a sintaxe antes de gravar
 fs.writeFileSync(path.join(DIST, 'app.js'), js);
 fs.writeFileSync(path.join(DIST, 'app.css'), [...face, ...['base', 'documento', 'desenho', 'codigo', 'editor', 'app'].map(f => le(UI, 'estilos', f + '.css'))].join('\n'));

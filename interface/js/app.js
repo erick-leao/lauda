@@ -1,5 +1,5 @@
 // Liga a interface (Principal) aos arquivos do computador.
-const { dirOf, nameOf } = Principal.util, NT = window.__TAURI__, inv = NT && NT.core.invoke, WIN = NT && NT.window.getCurrentWindow();
+const { dirOf, nameOf, titulo } = Principal.util, NT = window.__TAURI__, inv = NT && NT.core.invoke, WIN = NT && NT.window.getCurrentWindow();
 const pref = (() => { let v = {}; try { v = JSON.parse(localStorage.getItem('lauda') || '{}'); } catch (e) { } return { get: k => v[k], set: (k, x) => { v[k] = x; try { localStorage.setItem('lauda', JSON.stringify(v)); } catch (e) { } } }; })();
 const NOMEF = p => p.split(/[\\/]/).filter(Boolean).pop() || p, SEPF = p => (p.includes('\\') ? '\\' : '/');
 const PASTA = 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15zM2.500 8.500h15';
@@ -29,8 +29,8 @@ class App extends Principal {
   componentDidUpdate(...a) {
     super.componentDidUpdate(...a); if (!NT) return; const s = this.state;
     if (s.look !== this.lk0) { this.lk0 = s.look; pref.set('look', s.look); } if (s.theme !== this.th0) { this.th0 = s.theme; pref.set('theme', s.theme); }
-    const t = s.home ? 'Lauda' : nameOf(this.path()) + ' · Lauda'; if (t !== this.tt) { this.tt = t; WIN.setTitle(t); }
-    if (this.raiz && !s.home && this.path() !== this.ult) { this.ult = this.path(); this.lembrar({ c: this.raiz + SEPF(this.raiz) + this.ult.replace(/\//g, SEPF(this.raiz)), k: 'doc', n: nameOf(this.ult), s: [s.root, ...dirOf(this.ult).split('/').filter(Boolean)].join(' / ') }); }
+    const t = s.home ? 'Lauda' : this.rot(this.path()) + ' · Lauda'; if (t !== this.tt) { this.tt = t; WIN.setTitle(t); }
+    if (this.raiz && !s.home && this.path() !== this.ult) { this.ult = this.path(); this.lembrar({ c: this.raiz + SEPF(this.raiz) + this.ult.replace(/\//g, SEPF(this.raiz)), k: 'doc', n: this.rot(this.ult), s: [s.root, ...this.onde(this.ult).split('/').filter(Boolean)].join(' / ') }); }
   }
   menu(id) { // escolhas da barra de menus do Mac; os atalhos com ⌘ chegam antes à página
     const s = this.state, a = document.activeElement, campo = a && /^(INPUT|TEXTAREA)$/.test(a.nodeName);
@@ -70,7 +70,7 @@ class App extends Principal {
     if (f && f.ro) { this.lv = null; if (this.viz) this.viz._md = null; this.setState({ note: 'Este arquivo não está em UTF-8. Abri só para leitura, para não estragar os acentos.' }); return; }
     super.put(i, m, cb); if (NT && this.raiz) this.sujar(d.p, m);
   }
-  create(p) { super.create(p); if (NT && this.raiz) { this.info.set(p, { mt: null, eol: '\n' }); this.sujar(p, '# ' + nameOf(p) + '\n'); } }
+  create(p) { super.create(p); if (NT && this.raiz) { this.info.set(p, { mt: null, eol: '\n' }); this.sujar(p, '# ' + titulo(p) + '\n'); } }
   made(ok) {
     const m = this.state.mk, n = this.state.dirs.length; super.made(ok);
     if (NT && this.raiz && ok && m && m.kind === 'dir') this.setState({}, () => { const D = this.state.dirs; if (D.length > n) inv('criar_pasta', { p: D[D.length - 1] }).catch(e => this.aviso('Não consegui criar a pasta: ' + e)); });

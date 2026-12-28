@@ -150,12 +150,25 @@ class Component extends Tela {
     if (v._b === null) { const d = document.createElement('div'); d.innerHTML = toHtml(v._a); v._b = toMd(d); }
     const m = junta(v._a, v._b, toMd(v)); v._md = m; this.save(m, hard);
   }
+  // ---- página da pasta: pasta.md ao lado dela, ou index.md ou pasta.md dentro. A de dentro some da lista e abre pelo nome da pasta
+  capas() {
+    const D = this.state.docs; if (this.cp && this.cp.D === D) return this.cp;
+    const sem = p => p.replace(/\.(md|markdown)$/i, ''), junto = new Map(D.map((d, i) => [sem(d.p), i])), solto = new Map(D.map((d, i) => [sem(d.p).toLowerCase(), i])), de = new Map(), pasta = new Map();
+    D.forEach(d => {
+      let q = dirOf(d.p);
+      for (; q && !de.has(q); q = dirOf(q)) { const i = junto.get(q) ?? solto.get((q + '/index').toLowerCase()) ?? solto.get((q + '/' + q.split('/').pop()).toLowerCase()) ?? -1; de.set(q, i); if (i >= 0 && !junto.has(q)) pasta.set(D[i].p, q); }
+    });
+    return this.cp = { D, de, pasta };
+  }
+  rot(p) { const q = this.capas().pasta.get(p); return q ? q.split('/').pop() : nameOf(p); }
+  onde(p) { return dirOf(this.capas().pasta.get(p) || p); }
   // ---- navegação entre arquivos
   find(l, from) {
     const docs = this.state.docs, base = from ?? this.path();
-    if (l.w) { const n = l.w.split('#'), i = docs.findIndex(d => nameOf(d.p).toLowerCase() === n[0].trim().toLowerCase()); return i < 0 ? null : { i, a: n[1] }; }
+    if (l.w) { const n = l.w.split('#'), w = n[0].trim().toLowerCase(); let i = docs.findIndex(d => nameOf(d.p).toLowerCase() === w); if (i < 0) i = docs.findIndex(d => this.rot(d.p).toLowerCase() === w); return i < 0 ? null : { i, a: n[1] }; }
     const [u, a] = (l.u || '').split('#'); if (!u) return { i: docs.findIndex(d => d.p === base), a: a && dec(a) };
-    const p = join(dirOf(base), dec(u)).toLowerCase(), i = docs.findIndex(d => { const q = d.p.toLowerCase(); return q === p || q === p + '.md'; });
+    const p = join(dirOf(base), dec(u)).toLowerCase(), f = p.replace(/\/+$/, ''); let i = docs.findIndex(d => { const q = d.p.toLowerCase(); return q === p || q === p + '.md'; });
+    if (i < 0 && f) for (const [q, k] of this.capas().de) if (k >= 0 && q.toLowerCase() === f) i = k; // link para a pasta abre a página dela
     return i < 0 ? null : { i, a: a && dec(a) };
   }
   follow(l) {
@@ -163,7 +176,7 @@ class Component extends Tela {
     const r = this.find(l); if (r) { this.open(r.i, null, r.a); return; }
     const p = l.w ? join(dirOf(this.path()), l.w + '.md') : join(dirOf(this.path()), dec(l.u.split('#')[0])); this.setState({ ask: /\.(md|markdown)$/i.test(p) ? p : p + '.md' });
   }
-  create(p) { const n = nameOf(p); this.setState(s => ({ docs: [...s.docs, { p, m: '# ' + n + '\n' }], ask: null }), () => this.open(this.state.docs.length - 1)); }
+  create(p) { const n = titulo(p); this.setState(s => ({ docs: [...s.docs, { p, m: '# ' + n + '\n' }], ask: null }), () => this.open(this.state.docs.length - 1)); }
   // ---- criar dentro de: dir é a pasta que recebe; filho de um documento fica na pasta com o mesmo nome dele
   making(kind, dir) {
     const closed = { ...this.state.closed }; let d = dir; while (d) { delete closed[d]; d = dirOf(d); }
@@ -206,19 +219,19 @@ class Component extends Tela {
   recents() {
     const s = this.state, D = 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15zM2.500 8.500h15', F = 'M11.500 2.500H6A1.500 1.500 0 0 0 4.500 4v12A1.500 1.500 0 0 0 6 17.500h8a1.500 1.500 0 0 0 1.500-1.500V6.500zM11.500 2.500v4h4M7.500 10.500h5M7.500 13.500h3.500';
     const was = [...s.hist].reverse(), more = ['Viagens/Roteiro/Dia 2.md', 'Notas/Lista de leitura.md', 'Notas/Mais do Markdown.md', 'Início.md'].map(p => s.docs.findIndex(d => d.p === p)), n = s.docs.length;
-    return [{ d: D, name: s.root, sub: n + (n === 1 ? ' documento' : ' documentos'), run: () => this.setState({ home: false }) }, ...[...new Set([...was, ...more])].filter(i => s.docs[i]).slice(0, 5).map(i => ({ d: F, name: nameOf(s.docs[i].p), sub: [s.root, ...dirOf(s.docs[i].p).split('/').filter(Boolean)].join(' / '), run: () => this.open(i) }))];
+    return [{ d: D, name: s.root, sub: n + (n === 1 ? ' documento' : ' documentos'), run: () => this.setState({ home: false }) }, ...[...new Set([...was, ...more])].filter(i => s.docs[i]).slice(0, 5).map(i => ({ d: F, name: this.rot(s.docs[i].p), sub: [s.root, ...this.onde(s.docs[i].p).split('/').filter(Boolean)].join(' / '), run: () => this.open(i) }))];
   }
   rows() {
-    const s = this.state, out = [], node = () => ({ d: {}, f: [] }), root = node(), at = d => { let n = root; d.split('/').filter(Boolean).forEach(x => { n = n.d[x] || (n.d[x] = node()); }); return n; }, m = s.mk;
-    s.docs.forEach((d, i) => at(dirOf(d.p)).f.push(i)); s.dirs.forEach(at); if (m) at(m.dir);
+    const s = this.state, C = this.capas(), out = [], node = () => ({ d: {}, f: [] }), root = node(), at = d => { let n = root; d.split('/').filter(Boolean).forEach(x => { n = n.d[x] || (n.d[x] = node()); }); return n; }, m = s.mk;
+    s.docs.forEach((d, i) => { const n = at(dirOf(d.p)); if (!C.pasta.has(d.p)) n.f.push(i); }); s.dirs.forEach(at); if (m) at(m.dir);
     const flip = p => () => this.setState({ closed: { ...s.closed, [p]: !s.closed[p] } });
-    const row = o => out.push({ row: true, inp: false, turn: o.shut ? 'none' : 'rotate(90deg)', chev: o.dir || o.kids, exp: o.dir || o.kids ? !o.shut : undefined, chevLabel: (o.shut ? 'Mostrar ' : 'Esconder ') + 'o que está em ' + o.name, addLabel: 'Criar dentro de ' + o.name, ...o, cls: 'rw' + (o.dir ? ' dir' : '') + (o.on ? ' on' : '') + (o.p === s.fresh ? ' fr' : ''), adCls: 'ad pop' + (this.pop() === 'new' && s.nw && s.nw.dir === o.p && o.dir ? ' op' : ''), style: { marginTop: o.dir && !o.lv ? 10 : 0, minHeight: o.dir ? 30 : 34, paddingLeft: o.lv * 16 + (o.dir || o.kids ? 0 : 24) } });
+    const row = o => out.push({ row: true, inp: false, turn: o.shut ? 'none' : 'rotate(90deg)', chev: !o.so && (o.dir || o.kids), exp: !o.so && (o.dir || o.kids) ? !o.shut : undefined, chevLabel: (o.shut ? 'Mostrar ' : 'Esconder ') + 'o que está em ' + o.name, addLabel: 'Criar dentro de ' + o.name, ...o, cls: 'rw' + (o.dir ? ' dir' : '') + (o.pg ? ' pg' : '') + (o.on ? ' on' : '') + (o.p === s.fresh ? ' fr' : ''), adCls: 'ad pop' + (this.pop() === 'new' && s.nw && s.nw.dir === o.p && o.dir ? ' op' : ''), style: { marginTop: o.dir && !o.lv ? 10 : 0, minHeight: o.dir ? 30 : 34, paddingLeft: o.lv * 16 + (!o.so && (o.dir || o.kids) ? 0 : 24) } });
     const input = (k, lv) => out.push({ row: false, inp: true, hint: k === 'dir' ? 'Nome da pasta' : 'Nome do documento', style: { marginLeft: 16 + lv * 16, marginTop: 2, marginBottom: 2 } });
     const walk = (n, pre, lv) => {
       const here = m && m.dir === pre.slice(0, -1), mine = {};
       n.f.forEach(i => { const name = nameOf(s.docs[i].p), p = pre + name, sub = mine[name] ? null : n.d[name], on = i === s.cur, shut = !!s.closed[p]; mine[name] = 1; row({ name, p, lv, on, kids: !!sub, shut, cur: on ? 'page' : undefined, run: () => this.open(i), flip: flip(p), add: () => this.making('doc', p) }); if (sub && !shut) walk(sub, p + '/', lv + 1); });
       if (here && m.kind === 'doc') input('doc', lv);
-      Object.keys(n.d).filter(k => !mine[k]).forEach(k => { const p = pre + k, shut = !!s.closed[p]; row({ dir: true, name: k, p, lv, shut, run: flip(p), flip: flip(p), add: e => this.menuNew(e, p) }); if (!shut) walk(n.d[k], p + '/', lv + 1); });
+      Object.keys(n.d).filter(k => !mine[k]).forEach(k => { const p = pre + k, i = C.de.get(p) ?? -1, pg = i >= 0, on = pg && i === s.cur, so = pg && !n.d[k].f.length && !Object.keys(n.d[k].d).length && !(m && m.dir === p), shut = !so && !!s.closed[p]; row({ dir: true, pg, so, on, cur: on ? 'page' : undefined, name: k, p, lv, shut, run: pg ? () => this.open(i) : flip(p), flip: flip(p), add: e => this.menuNew(e, p) }); if (!shut) walk(n.d[k], p + '/', lv + 1); });
       if (here && m.kind === 'dir') input('dir', lv);
     }; walk(root, '', 0); return out;
   }
@@ -491,7 +504,7 @@ class Component extends Tela {
   hits() {
     const q = this.state.q.trim().toLowerCase(), r = [];
     this.state.docs.forEach((d, i) => {
-      const n = nameOf(d.p), nm = d.p.toLowerCase().includes(q); if (nm) r.push({ name: n, sub: dirOf(d.p).replace(/\//g, ' / ') || this.state.root, i });
+      const n = this.rot(d.p), nm = d.p.toLowerCase().includes(q); if (nm) r.push({ name: n, sub: this.onde(d.p).replace(/\//g, ' / ') || this.state.root, i });
       if (!q || r.length > 40) return;
       const hs = headings(d.m); let fence = false;
       d.m.split('\n').forEach((l, k) => { if (/^```/.test(l)) fence = !fence; if (fence || SEP.test(l) || !l.toLowerCase().includes(q)) return; const t = plain(l).replace(/^(#+|>|[-*+](\s\[.\])?|\d+\.)\s*/, '').replace(/^\|\s*|\s*\|$/g, '').replace(/\s*\|\s*/g, ', '); if (t.toLowerCase().includes(q) && !(k === 0 && nm)) { const h = hs.filter(x => x.line <= k).pop(); r.push({ name: t, sub: n + (h && h.line !== k && h.lv > 1 ? ', ' + h.text : ''), i, line: h ? h.line : null }); } });
@@ -512,32 +525,32 @@ class Component extends Tela {
     };
   }
   renderVals() {
-    const s = this.state, mode = this.mode(), wide = s.w >= 820, side = s.side ?? wide, md = this.md(), hs = headings(md), theme = this.theme(), pop = this.pop(), P = this.path();
+    const s = this.state, mode = this.mode(), wide = s.w >= 820, side = s.side ?? wide, md = this.md(), hs = headings(md), theme = this.theme(), pop = this.pop(), P = this.path(), Q = this.onde(P);
     const finding = s.finding ?? this.props.finding ?? false, code = mode !== 'visual', viz = mode !== 'codigo', split = mode === 'dividido';
     const outline = wide && (s.out ?? (s.w >= 1120 && !split)), hits = finding ? this.hits() : [], words = (plain(md).match(/[\p{L}\d]+(?:[-'][\p{L}\d]+)*/gu) || []).length;
     const look = s.look || { st: this.props.look || 'editorial', size: 2, w: 'm' }, mw = { n: 580, m: 680, l: 840 }[look.w];
     const T = (k, label, d, txt) => ({ k, label, d, txt, cls: s.fmt[k] || pop === k ? 'on' : '', run: e => this.run(k, e) });
     const uniq = L => { const seen = {}; return L.filter(x => x.key !== undefined && !seen[x.key] && (seen[x.key] = 1)); };
-    const outs = outline ? uniq(this.links(s.cur).map(l => { const r = this.find(l); return r ? { key: r.i === s.cur ? undefined : 'd' + r.i, name: nameOf(s.docs[r.i].p), color: 'inherit', go: () => this.open(r.i, null, r.a) } : { key: 'x' + (l.w || l.u), name: nameOf(dec(l.w || l.u)) + ' (não existe)', color: 'var(--sub)', go: () => this.follow(l) }; })) : [];
-    const backs = outline ? s.docs.map((d, i) => i !== s.cur && this.links(i).some(l => { const r = this.find(l, d.p); return r && r.i === s.cur; }) ? { name: nameOf(d.p), go: () => this.open(i) } : null).filter(Boolean) : [];
-    const linkDocs = s.linking && !/^https?:/i.test(s.lq || '') ? s.docs.map((d, i) => ({ d, i })).filter(({ d, i }) => i !== s.cur && d.p.toLowerCase().includes((s.lq || '').trim().toLowerCase())).slice(0, 5).map(({ d }) => ({ name: nameOf(d.p), sub: dirOf(d.p).replace(/\//g, ' / ') || s.root, run: () => this.applyLink(relTo(dirOf(P), d.p).replace(/[()]/g, c => c === '(' ? '%28' : '%29')) })) : [];
+    const outs = outline ? uniq(this.links(s.cur).map(l => { const r = this.find(l); return r ? { key: r.i === s.cur ? undefined : 'd' + r.i, name: this.rot(s.docs[r.i].p), color: 'inherit', go: () => this.open(r.i, null, r.a) } : { key: 'x' + (l.w || l.u), name: nameOf(dec(l.w || l.u)) + ' (não existe)', color: 'var(--sub)', go: () => this.follow(l) }; })) : [];
+    const backs = outline ? s.docs.map((d, i) => i !== s.cur && this.links(i).some(l => { const r = this.find(l, d.p); return r && r.i === s.cur; }) ? { name: this.rot(d.p), go: () => this.open(i) } : null).filter(Boolean) : [];
+    const linkDocs = s.linking && !/^https?:/i.test(s.lq || '') ? s.docs.map((d, i) => ({ d, i })).filter(({ d, i }) => i !== s.cur && d.p.toLowerCase().includes((s.lq || '').trim().toLowerCase())).slice(0, 5).map(({ d }) => ({ name: this.rot(d.p), sub: this.onde(d.p).replace(/\//g, ' / ') || s.root, run: () => this.applyLink(relTo(dirOf(P), d.p).replace(/[()]/g, c => c === '(' ? '%28' : '%29')) })) : [];
     const inCode = pop === 'table' && this.lnkCode ? this.codeAt() : null, here = pop === 'table' && viz && !this.lnkCode ? s.fmt.table ? this.here() || this.at : s.demo ? this.at : null : null; if (here) this.at = here;
     const act = (d, h, k) => { if (inCode) { this.codeOp(d); return; } if (this.viz.contains(h.t)) this.tableOp(d.op, h.t, h.r + (d.r || 0), h.c + (d.c || 0)); this.at = d.op === 'del' ? null : this.here(); if (d.op === 'del') this.setState({ pop: null }); this.aim(k, this.at); };
     const tool = k => this.tool(k, () => inCode ? { r: inCode.r, c: inCode.c } : this.at, act);
     return {
-      ...this.refs_, theme, accent: this.props.accent ?? '#0A63D8', wide, side, scrim: side && !wide, title: nameOf(P), crumb: dirOf(P) ? dirOf(P).split('/').join(' / ') + ' / ' : '', root: s.root, showCode: code, showViz: viz, outline, finding, query: s.q,
+      ...this.refs_, theme, accent: this.props.accent ?? '#0A63D8', wide, side, scrim: side && !wide, title: this.rot(P), crumb: Q ? Q.split('/').join(' / ') + ' / ' : '', root: s.root, showCode: code, showViz: viz, outline, finding, query: s.q,
       sideCls: '', outCls: outline ? 'on' : '',
       sideStyle: { width: 248, flex: 'none', background: 'var(--side)', display: 'flex', flexDirection: 'column', borderRight: '1px solid var(--line)', boxSizing: 'border-box', ...(wide ? {} : { position: 'absolute', top: 0, bottom: 0, left: 0, zIndex: 5, boxShadow: 'var(--sh)' }) },
       rightStyle: { flex: wide ? '1 1 0' : 'none', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 2, minWidth: wide ? 200 : 0 },
       panesStyle: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: wide ? 'row' : 'column' },
       codeStyle: { isolation: 'isolate', flex: '1 1 0', minWidth: 0, minHeight: 0, overflowY: 'auto', background: split ? 'var(--side)' : 'var(--bg)', [wide ? 'borderRight' : 'borderBottom']: split ? '1px solid var(--line)' : '0' },
-      wrapStyle: { position: 'relative', maxWidth: mw, margin: '0 auto', padding: wide ? '44px 40px 140px' : '26px 24px 130px', '--fs': [15, 16, 17, 18.5, 20, 22][look.size] + 'px' }, look: look.st, eyebrow: (dirOf(P) ? dirOf(P).split('/').join(' / ') + '  ·  ' : '') + Math.max(1, Math.round(words / 200)) + ' min de leitura',
+      wrapStyle: { position: 'relative', maxWidth: mw, margin: '0 auto', padding: wide ? '44px 40px 140px' : '26px 24px 130px', '--fs': [15, 16, 17, 18.5, 20, 22][look.size] + 'px' }, look: look.st, eyebrow: (Q ? Q.split('/').join(' / ') + '  ·  ' : '') + Math.max(1, Math.round(words / 200)) + ' min de leitura',
       teclaBusca: TC('K'), headStyle: { height: 52, flex: 'none', display: 'flex', alignItems: 'center', gap: 2, padding: '0 0 0 10px', boxShadow: s.down && viz && !code || code ? '0 1px 0 var(--line)' : 'none', transition: 'box-shadow .2s', position: 'relative', zIndex: 3 },
       popLook: pop === 'look', lookCls: pop === 'look' ? 'pop on' : 'pop', toggleLook: () => this.setState({ pop: pop === 'look' ? null : 'look' }), sizeLabel: Math.round([15, 16, 17, 18.5, 20, 22][look.size] / 17 * 100) + '%', smaller: () => this.setState({ look: { ...look, size: Math.max(0, look.size - 1) } }), bigger: () => this.setState({ look: { ...look, size: Math.min(5, look.size + 1) } }),
       looks: [['editorial', 'Editorial', "500 30px Newsreader, Georgia, serif"], ['moderno', 'Moderno', "700 27px Inter, sans-serif"], ['livro', 'Livro', "italic 500 30px Newsreader, Georgia, serif"]].map(([id, label, font]) => ({ label, on: look.st === id, cls: look.st === id ? 'on' : '', run: () => this.setState({ look: { ...look, st: id } }), aa: { font, height: 38, lineHeight: '38px' } })),
       widths: [['n', 'Estreita'], ['m', 'Média'], ['l', 'Larga']].map(([id, label]) => ({ label, on: look.w === id, cls: 'seg' + (look.w === id ? ' on' : ''), run: () => this.setState({ look: { ...look, w: id } }) })),
       popMm: pop === 'mm', kinds: pop === 'mm' ? KINDS.map(k => ({ ...k, run: () => this.newDg(k.tpl) })) : [],
-      dgOpen: !!s.dg, dgSrc: s.dg ? s.dg.src : '', dgName: nameOf(P), dgDocs: s.dg ? s.docs.filter((d, i) => i !== s.cur).map(d => ({ name: nameOf(d.p), sub: dirOf(d.p).replace(/\//g, ' / '), url: relTo(dirOf(P), d.p) })) : null, dgChange: x => this.setDg(x), dgClose: () => this.closeDg(),
+      dgOpen: !!s.dg, dgSrc: s.dg ? s.dg.src : '', dgName: this.rot(P), dgDocs: s.dg ? s.docs.filter((d, i) => i !== s.cur).map(d => ({ name: this.rot(d.p), sub: this.onde(d.p).replace(/\//g, ' / '), url: relTo(dirOf(P), d.p) })) : null, dgChange: x => this.setDg(x), dgClose: () => this.closeDg(),
       home: s.home ?? !!this.props.home, goHome: () => { this.unhover(); this.setState({ home: true, pop: null, ask: null, note: null, side: wide ? s.side : false }); }, pickFile: () => this.mdf && this.mdf.click(),
       homeNew: () => { this.setState({ home: false, side: wide && s.side !== false ? s.side : true }); this.making('doc', ''); }, recents: (s.home ?? this.props.home) ? this.recents() : [],
       rows: this.rows(), pickDir: () => this.dir && this.dir.click(), onDir: e => { this.load(e.target.files); e.target.value = ''; },
