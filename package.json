@@ -5,8 +5,9 @@
   "license": "GPL-3.0-only",
   "description": "Light Markdown editor for Windows, Mac and Linux",
   "scripts": {
-    "montar": "node ferramentas/montar.js",
-    "teste": "node --test \"testes/unidade/*.test.js\"",
+    "montar": "vue-tsc --noEmit && vite build",
+    "teste": "vitest run",
+    "formatar": "prettier --write src",
     "teste:app": "node testes/app/tudo.js",
     "tauri": "tauri"
   },
@@ -17,9 +18,21 @@
     "@fontsource/stix-two-math": "6.0.0",
     "katex": "0.19.4",
     "mermaid": "12.4.1",
-    "preact": "11.3.0"
+    "pinia": "4.1.1",
+    "vue": "3.5.48"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.13.1"
+    "@tailwindcss/vite": "4.3.5",
+    "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/cli": "2.13.1",
+    "@types/node": "22.20.8",
+    "@vitejs/plugin-vue": "6.1.2",
+    "happy-dom": "21.0.4",
+    "prettier": "3.10.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "vite": "8.4.6",
+    "vitest": "5.1.2",
+    "vue-tsc": "3.4.5"
   }
 }

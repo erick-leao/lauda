@@ -3,8 +3,6 @@ module.exports = () => require('./driver.js')('edicao', async t => {
   const { ex, w, click, hover, type, key, foto, ptr, at, dn, up, ok } = t;
 const md=()=>ex(()=>__app.md());const nd=()=>ex(()=>{const c=__app;let k=1;while(c.state.docs.some(x=>x.p==='T'+k+'.md'))k++;c.create('T'+k+'.md')});
 const end=()=>ex(()=>{const v=__app.viz;v.focus();let q=v.lastElementChild;if(q.nodeName!=='P'){q=document.createElement('p');q.innerHTML='<br>';v.append(q)}getSelection().collapse(q,0);__app.sync()});
-const RT=await ex(()=>{const{toHtml,toMd,DOCS}=Principal.util;return DOCS.filter(d=>{const e=document.createElement('div');e.innerHTML=toHtml(d.m);return toMd(e)!==d.m}).map(d=>d.p)});
-  ok('ida e volta dos documentos de exemplo',!RT.length,RT);
   await click('.home .hi');
 await nd();
   await w(300);
@@ -70,7 +68,9 @@ await ex(()=>{const c=__app;c.open(c.state.docs.findIndex(d=>/Exemplos de/.test(
   await w(2500);
   await hover('.doc figure');
   await click('.fb [data-a=open]');
-  await w(2000);
+  await w(700);
+  await ex(()=>[...document.querySelectorAll('header button')].find(b=>b.textContent.trim()==='Editar').click());
+  await w(1300);
 const nb=await ex(()=>{const g=[...document.querySelectorAll('.cv g.nd')];return g.map(e=>[e.id,...(r=>[r.x+r.width/2,r.y+r.height/2,r.width])(e.getBoundingClientRect())])});
   ok('editor abriu',nb.length>4,nb);
 const a=nb[0];

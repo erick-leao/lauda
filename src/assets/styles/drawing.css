@@ -1,0 +1,261 @@
+.dgv {
+  font-family: Inter, 'Segoe UI', sans-serif;
+  overflow: visible;
+}
+.dgv .nd {
+  filter: drop-shadow(0 1px 1px rgba(20, 30, 60, 0.05)) drop-shadow(0 5px 12px rgba(20, 30, 60, 0.09));
+  --nf: color-mix(in srgb, var(--nh, var(--ac)) var(--nt, 10%), var(--card));
+  --ns: color-mix(in srgb, var(--nh, var(--ac)) 52%, var(--card));
+}
+.dgv :is(.k-diamond, .k-choice, .k-notch-pent, .k-delay, .k-hourglass, .k-tri) {
+  --nh: #d98a00;
+}
+.dgv :is(.k-stadium, .k-circle, .k-dbl, .k-sm-circ, .k-fr-circ, .k-person) {
+  --nh: #0f9170;
+}
+.dgv :is(.k-cyl, .k-lin-cyl, .k-h-cyl, .k-bow-rect, .k-win-pane, .k-datastore, .k-bucket) {
+  --nh: #8a55d6;
+}
+.dgv
+  :is(
+    .k-para,
+    .k-para2,
+    .k-trap,
+    .k-trap2,
+    .k-sl-rect,
+    .k-flip-tri,
+    .k-doc,
+    .k-docs,
+    .k-lin-doc,
+    .k-tag-doc,
+    .k-tape,
+    .k-folder
+  ) {
+  --nh: #1b8fb5;
+}
+.dgv :is(.k-hex, .k-bang, .k-bolt) {
+  --nh: #cc3f6b;
+}
+.dgv :is(.k-flag, .k-sub, .k-brace, .k-brace-r, .k-braces, .k-cloud, .k-cross-circ) {
+  --nh: #6e7683;
+}
+.dgv .nd > :is(rect, polygon, path, circle).label-container,
+.dgv .nd > .node-bkg,
+.dgv .nd > g.basic > :is(path, rect, circle) {
+  fill: var(--nf) !important;
+  stroke: var(--ns) !important;
+  stroke-width: 1.4px !important;
+  stroke-linejoin: round;
+}
+.dgv .nd:is(.k-f-circ, .k-fork) > g > path:first-child,
+.dgv .nd:is(.k-sm-circ, .k-f-circ, .k-fork) > :is(circle, g) > path,
+.dgv .k-sm-circ > circle {
+  fill: var(--ink) !important;
+  stroke: var(--ink) !important;
+}
+.dgv :is(.k-brace, .k-brace-r, .k-braces) > g path {
+  stroke: var(--ns) !important;
+  stroke-width: 1.8px !important;
+}
+.dgv .nd:is(.k-text, .k-brace, .k-brace-r, .k-braces) {
+  filter: none;
+}
+.dgv .nd > g:is(.outer-path, .label-container) > path:first-child,
+.dgv .nd > g.basic > g > path:first-child {
+  fill: var(--nf) !important;
+}
+.dgv .nd > g.basic :is(path, ellipse) {
+  stroke: var(--ns) !important;
+  stroke-width: 1.4px !important;
+}
+.dgv .k-bucket ellipse {
+  fill: var(--nf) !important;
+}
+.dgv .k-cross-circ > g path {
+  stroke: var(--ns) !important;
+  stroke-width: 1.4px !important;
+}
+.dgv .k-cross-circ > g > path:first-child {
+  fill: var(--nf) !important;
+}
+.dgv .nd > g:is(.outer-path, .label-container) > path:nth-child(2),
+.dgv .nd > g.basic > g > path:nth-child(2),
+.dgv .nd .divider path {
+  fill: none !important;
+  stroke: var(--ns) !important;
+  stroke-width: 1.4px !important;
+}
+.dgv .nd [class^='row-rect'] > path:nth-child(2) {
+  stroke: color-mix(in srgb, var(--ns) 45%, transparent) !important;
+  stroke-width: 1px !important;
+}
+.dgv .nd.k-entity > g:first-child > path:nth-child(2) {
+  stroke: var(--ns) !important;
+  stroke-width: 1.4px !important;
+}
+.dgv path[data-edge] {
+  stroke-width: 1.7px !important;
+  stroke-linecap: round;
+}
+.dgv path[data-edge].edge-thickness-thick {
+  stroke-width: 3.6px !important;
+}
+.dgv path[data-edge].edge-thickness-invisible {
+  stroke-width: 0 !important;
+}
+.dgv path[data-edge].edge-pattern-dotted:not([class*='edge-animation']) {
+  stroke-dasharray: 5 6;
+}
+.dgv .cluster > rect {
+  rx: 16px;
+  ry: 16px;
+  stroke-width: 1.2px !important;
+}
+.dgv .cluster-label text,
+.dgv .cluster-label tspan,
+.dgv .grp.node text {
+  font-weight: 600 !important;
+}
+.dgv .grp.node > rect {
+  rx: 12px;
+  ry: 12px;
+  fill: color-mix(in srgb, var(--ink) 4%, var(--card)) !important;
+  stroke: color-mix(in srgb, var(--ink) 26%, var(--card)) !important;
+  stroke-width: 1.2px !important;
+}
+.dgv .grp.void > rect {
+  stroke-dasharray: 5 5;
+}
+.dgv .edge-step-dot {
+  fill: var(--ac) !important;
+}
+.dgv .edge-step-highlight {
+  stroke: var(--ac) !important;
+  stroke-opacity: 0.35;
+}
+.dgv .edge-step-badge circle,
+.dgv .edge-step-badge rect {
+  fill: var(--ac) !important;
+  stroke: var(--card) !important;
+}
+.dgv .edge-step-badge text {
+  fill: #fff !important;
+}
+.dgv .tipd[data-url] {
+  cursor: pointer;
+}
+.dgv .tipd:not([data-url]) {
+  cursor: help;
+}
+.dgv .gobadge {
+  fill: var(--card) !important;
+  stroke: var(--act, var(--ac)) !important;
+  stroke-width: 1.4px !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dgtip {
+  position: absolute;
+  z-index: 40;
+  max-width: 280px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--pop);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--sh);
+  color: var(--ink);
+  font:
+    13px/1.45 Inter,
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  pointer-events: none;
+}
+.dgtip .u {
+  color: var(--act);
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dgv path[data-edge] {
+    animation: none !important;
+  }
+  .dgv :is(.edge-step-dot, .edge-step-highlight) {
+    display: none;
+  }
+}
+.dgv .edgeLabel rect,
+.dgv .edgeLabel .labelBkg {
+  fill: var(--card) !important;
+  rx: 7px;
+  ry: 7px;
+  opacity: 1 !important;
+}
+.dgv .edgeLabel text,
+.dgv .edgeLabel tspan {
+  fill: var(--ink) !important;
+  stroke: none !important;
+}
+.dgv marker:is([id*='barb'], [id*='filled-head'], [id*='arrowhead']) path {
+  fill: var(--dl) !important;
+  stroke: var(--dl) !important;
+}
+.dgv path[class*='section-edge'] {
+  stroke: color-mix(in srgb, var(--nh, var(--ac)) 60%, var(--card)) !important;
+  stroke-width: 2.2px !important;
+}
+.dgv .mroot {
+  --nf: var(--ac);
+  --ns: var(--ac);
+}
+.dgv .mroot text,
+.dgv .mroot tspan {
+  fill: #fff !important;
+  font-weight: 650;
+}
+.dgv .person {
+  fill: color-mix(in srgb, var(--ac) 16%, var(--card));
+  stroke: color-mix(in srgb, var(--ac) 60%, var(--card));
+  stroke-width: 1.6px;
+}
+.dgv .actor-line {
+  stroke-dasharray: 3 5;
+  stroke-width: 1.2px !important;
+}
+.dgv .labelText,
+.dgv .loopText,
+.dgv .loopText tspan {
+  font-size: 13px !important;
+}
+.dgv .timeline-node line,
+.dgv .node-line--1 {
+  display: none;
+}
+.dgv .lineWrapper line {
+  stroke: var(--dl) !important;
+  stroke-dasharray: 3 5;
+}
+.dgv .grid .tick line {
+  stroke: var(--line) !important;
+  opacity: 1 !important;
+}
+.dgv .grid .domain {
+  display: none;
+}
+.dgv .task {
+  rx: 8px;
+  ry: 8px;
+}
+.dgv .sectionTitle {
+  font-weight: 600;
+}
+.dgv .eventWrapper .node-bkg {
+  stroke: var(--line) !important;
+  stroke-width: 1.2px;
+}
+.dgv .edgeLabel text {
+  font-weight: 500;
+}
+.dgv marker[id*='_er-'] circle {
+  fill: var(--cv) !important;
+}

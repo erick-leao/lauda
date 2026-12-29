@@ -5,8 +5,8 @@ const L = process.argv[2] === 'pt' ? 'pt' : 'en', RAIZ = path.join(__dirname, '.
 const T = L === 'en'
   ? { nome: 'Notebook', viagem: 'Trips/Trip to Lisbon.md', levar: 'Trips/What to pack.md', guia: 'Notes/Markdown guide.md', mais: 'Notes/More Markdown.md', fluxo: 'Notes/Diagram examples.md', imagem: 'Trips/images/tram-28.svg', antes: 'Before leaving', chuva: 'What if it rains?', bloco: 'Code block', texto: 'Text' }
   : { nome: 'Caderno', viagem: 'Viagens/Viagem a Lisboa.md', levar: 'Viagens/O que levar.md', guia: 'Notas/Guia de Markdown.md', mais: 'Notas/Mais do Markdown.md', fluxo: 'Notas/Exemplos de diagramas.md', imagem: 'Viagens/imagens/eletrico-28.svg', antes: 'Antes de sair', chuva: 'E se chover?', bloco: 'Bloco de código', texto: 'Texto' };
-const D = path.join(BASE, T.nome); fs.cpSync(path.join(RAIZ, 'interface/exemplo', L), D, { recursive: true }); // o mesmo caderno de exemplo que vem no app
-fs.mkdirSync(path.dirname(path.join(D, T.imagem))); fs.copyFileSync(path.join(RAIZ, 'interface/exemplo.svg'), path.join(D, T.imagem));
+const D = path.join(BASE, T.nome); fs.cpSync(path.join(RAIZ, 'src/assets/example', L), D, { recursive: true }); // o mesmo caderno de exemplo que vem no app
+fs.mkdirSync(path.dirname(path.join(D, T.imagem))); fs.copyFileSync(path.join(RAIZ, 'src/assets/example/tram-28.svg'), path.join(D, T.imagem));
 process.env.FOTOS = process.env.FOTOS || path.join(BASE, 'fotos'); process.env.GDK_SCALE = '2';
 const CORTE = { imagem: 192, tabela: 114 }; // onde começa, na altura da janela, o recorte das fotos só do texto
 (async () => {

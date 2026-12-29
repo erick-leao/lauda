@@ -1,7 +1,0 @@
-.fl{background:var(--pop);backdrop-filter:blur(24px);box-shadow:var(--sh)}.app textarea.q.fl{backdrop-filter:none}.app button.go,.app button.go:hover{background:var(--ac);color:#fff}.app button.go:hover{filter:brightness(1.08)}.app button:disabled{pointer-events:none}
-.cv{cursor:grab}.cv.pan,.cv.pan *{cursor:grabbing!important}.cv.ov{cursor:default}.cv.lk,.cv.lk *{cursor:crosshair!important}
-.app button.kn{border-radius:50%;display:grid;place-items:center;background:var(--bg);color:var(--act);box-shadow:0 0 0 1.5px var(--act),0 2px 8px #00000026;cursor:crosshair;touch-action:none;transition:transform .12s,background .12s}.app button.kn:hover{background:var(--ac);color:#fff;transform:scale(1.22)}.app button.kn::after{content:"";position:absolute;inset:-9px;border-radius:50%}
-.hit{fill:none!important;stroke:transparent!important;stroke-width:16px!important;pointer-events:stroke;cursor:pointer}.cv .edgeLabel,.cv .messageText{cursor:pointer}
-.cv .dgv .ehot,.cv .dgv .esel{stroke:var(--act)!important}.cv .dgv .esel{filter:drop-shadow(0 0 2.500px color-mix(in srgb,var(--act) 70%,transparent))}
-.app textarea{font-variant-ligatures:none!important}.app textarea:focus{outline:0}
-.cv .dgv .tipd{cursor:inherit}.cv .dgv path[data-edge].edge-thickness-invisible{stroke:var(--dl)!important;stroke-width:1.6px!important;stroke-dasharray:1 7;opacity:.6}.app .fl input:focus{outline:2px solid var(--act);outline-offset:-1px}.app .fl input::placeholder{color:var(--sub)}

@@ -19,7 +19,7 @@
 <td width="50%" valign="top"><img src="docs/pt/imagem.webp" alt="Imagens"><br><b>Imagens</b><br>Cole ou arraste uma imagem e ela fica guardada na sua pasta.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/pt/desenho.webp" alt="Diagramas Mermaid"><br><b>Diagramas Mermaid</b><br>Desenhados dentro do documento. Clique em um para editar.</td>
+<td width="50%" valign="top"><img src="docs/pt/desenho.webp" alt="Diagramas Mermaid"><br><b>Diagramas Mermaid</b><br>Desenhados dentro do documento. Clique em um para expandir.</td>
 <td width="50%" valign="top"><img src="docs/pt/formulas.webp" alt="Fórmulas e mais"><br><b>Fórmulas e mais</b><br>LaTeX, destaque, teclas, notas de rodapé, avisos e seções recolhíveis.</td>
 </tr>
 </table>
@@ -69,7 +69,7 @@ O programa sai em `src-tauri/target/release/`. No Mac, troque `--no-bundle` por 
 ## Testes
 
 ```sh
-npm run teste                                        # junção das edições com o arquivo original
+npm run teste                                        # as regras: Markdown, diagramas, salvar, conflitos, traduções
 npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # leitura e gravação
 npm run teste:app                                    # abre o app e usa de verdade
 ```
@@ -78,23 +78,50 @@ O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-
 
 ## Como o código está dividido
 
+A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript e [Tailwind CSS](https://tailwindcss.com). Os nomes no código estão em inglês; os comentários e os textos do app, em português.
+
 | Pasta | O que tem |
 | --- | --- |
-| `interface/telas` | A marcação das telas |
-| `interface/js` | `principal.js` (editor), `diagrama.js` (editor de diagramas), `markdown.js` (lê e escreve Markdown), `juntar.js` (muda só o trecho editado), `app.js` (arquivos e janela) |
-| `interface/estilos` | Os estilos |
-| `interface/idiomas` | As traduções, um arquivo por idioma |
-| `interface/exemplo` | O caderno de exemplo, em cada idioma |
+| `src/modules` | O app, uma pasta por assunto (abaixo) |
+| `src/App.vue` | Junta os módulos na janela |
+| `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | O que todos os módulos podem usar: a moldura da janela, peças comuns, o tema, as traduções e o caminho até a parte nativa |
+| `src/assets` | Os estilos e o caderno de exemplo, em cada idioma |
 | `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
-| `ferramentas` | `montar.js` junta a interface em `dist/`; `fotos.js` tira as fotos desta página |
+| `testes/app` | Os testes que abrem o app e o usam |
+| `ferramentas` | `fotos.js` tira as fotos desta página |
+
+| Módulo | O que faz | Usa |
+| --- | --- | --- |
+| `mermaid` | Lê, muda, escreve e desenha os diagramas | |
+| `markdown` | Leva o Markdown para o texto formatado e de volta, mudando só o trecho editado | `mermaid` |
+| `workspace` | A pasta aberta: lista de arquivos, links entre eles, salvar e conflitos | `markdown` |
+| `editor` | O editor de texto, formatado e em código | `workspace`, `markdown`, `mermaid` |
+| `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
+| `search` | A busca na pasta inteira | `workspace`, `markdown` |
+| `home` | A tela inicial | `workspace` |
+| `diagram` | O editor de diagramas | `mermaid` |
+
+Dentro de um módulo, a tela e a lógica ficam separadas:
+
+| Pasta | O que tem |
+| --- | --- |
+| `types` | O formato dos dados |
+| `domain` | Regras que não conhecem a tela nem o computador |
+| `services` | Arquivos, navegador e bibliotecas |
+| `stores` | O estado, com [Pinia](https://pinia.vuejs.org) |
+| `composables` | O que a tela faz |
+| `components`, `views` | O que a tela mostra, em arquivos `.vue` |
+| `index.ts` | O que os outros módulos podem usar |
+
+Cada pasta só conhece as que estão acima dela na tabela, e um módulo só usa os que estão listados para ele, sempre pelo `index.ts`. O `src/architecture.spec.ts` confere essas regras no `npm run teste`. O arquivo de teste (`.spec.ts`) fica ao lado do que ele testa.
 
 ## Traduzir
 
-Os textos no código estão em português, e cada arquivo de `interface/idiomas` leva esses textos para outro idioma. Para criar um, copie o `en.json` com o código do idioma (`es.json`, por exemplo), troque `_nome` (o nome dele) e `_local` e traduza os valores. O `npm run teste` aponta o que faltar.
+Os textos no código estão em português, e cada arquivo de `src/config/i18n` leva esses textos para outro idioma. Para criar um, copie o `en.json` com o código do idioma (`es.json`, por exemplo), troque `_nome` (o nome dele) e `_local`, traduza os valores e ponha o arquivo na lista de `index.ts`. O `npm run teste` aponta o que faltar.
 
 ## Bibliotecas
 
-[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org) e [Preact](https://preactjs.com). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org) e [Tailwind CSS](https://tailwindcss.com). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
 ## Licença
 

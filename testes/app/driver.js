@@ -1,6 +1,6 @@
 // Abre o app de verdade e conversa com ele. No Linux por WebDriver (WebKitGTK); Windows e Mac têm cada um o seu.
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path');
-const idioma = require('./trocar-idioma.js'), espera = t => new Promise(r => setTimeout(r, t));
+const idioma = require('./trocar-idioma.js'), ponte = require('./ponte.js'), espera = t => new Promise(r => setTimeout(r, t));
 const APP = process.env.LAUDA || path.join(__dirname, '../../src-tauri/target/release', 'lauda');
 const DRIVER = process.env.DRIVER || '/usr/bin/WebKitWebDriver';
 const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
@@ -26,7 +26,7 @@ module.exports = OUTRO ? require(OUTRO) : async (nome, fn) => {
     const type = async t => { await act([{ type: 'key', id: 'k', actions: [...t].flatMap(c => [{ type: 'keyDown', value: c }, { type: 'keyUp', value: c }]) }]); await espera(150); };
     const key = async (...k) => { const v = k.map(x => TECLA[x] || x); await act([{ type: 'key', id: 'k', actions: [...v.map(c => ({ type: 'keyDown', value: c })), ...[...v].reverse().map(c => ({ type: 'keyUp', value: c }))] }]); await espera(200); };
     const foto = async f => { fs.mkdirSync(FOTOS, { recursive: true }); fs.writeFileSync(path.join(FOTOS, nome + '-' + f + '.png'), Buffer.from(await rq('GET', s + '/screenshot'), 'base64')); };
-    for (let i = 0; i < 40 && !(await ex(() => !!window.__app).catch(() => false)); i++) await espera(250); await espera(800); await idioma(ex, 'pt');
+    await ponte(ex); await espera(800); await idioma(ex, 'pt');
     await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok });
   } catch (e) { ok('chegar ao fim', false, e.stack); } finally { try { if (s) await rq('DELETE', s); } catch (e) { } dr.kill(); if (xv) xv.kill(); }
   console.log(`${nome}: ${ruim} falhas de ${n}`); return ruim;

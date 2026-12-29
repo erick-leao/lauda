@@ -1,0 +1,82 @@
+/* A área do editor de diagramas. O desenho é o SVG do Mermaid, que o editor pinta e escuta sem o refazer. */
+.cv {
+  cursor: grab;
+  background-color: var(--cv);
+  background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.2px);
+}
+.cv.pan,
+.cv.pan * {
+  cursor: grabbing !important;
+}
+.cv.ov {
+  cursor: default;
+}
+.cv.lk,
+.cv.lk * {
+  cursor: crosshair !important;
+}
+
+/* as setas em volta de um objeto e as pontas de uma ligação */
+.app button.kn {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--act);
+  box-shadow:
+    0 0 0 1.5px var(--act),
+    0 2px 8px #00000026;
+  cursor: crosshair;
+  touch-action: none;
+  transition:
+    transform 0.12s,
+    background 0.12s;
+}
+.app button.kn:hover {
+  background: var(--ac);
+  color: #fff;
+  transform: scale(1.22);
+}
+.app button.kn::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  border-radius: 50%;
+}
+
+/* a cópia invisível de cada ligação, larga o bastante para o mouse */
+.hit {
+  fill: none !important;
+  stroke: transparent !important;
+  stroke-width: 16px !important;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.cv .edgeLabel,
+.cv .messageText {
+  cursor: pointer;
+}
+.cv .dgv .ehot,
+.cv .dgv .esel {
+  stroke: var(--act) !important;
+}
+.cv .dgv .esel {
+  filter: drop-shadow(0 0 2.5px color-mix(in srgb, var(--act) 70%, transparent));
+}
+.cv .dgv .tipd {
+  cursor: inherit;
+}
+/* só para ver: a mão que arrasta em toda parte, menos nos links */
+.cv.view :is(.hit, .edgeLabel, .messageText) {
+  cursor: inherit;
+}
+.cv.view .dgv .tipd[data-url] {
+  cursor: pointer;
+}
+/* a ligação invisível aparece ao editar, para poder ser escolhida */
+.cv:not(.view) .dgv path[data-edge].edge-thickness-invisible {
+  stroke: var(--dl) !important;
+  stroke-width: 1.6px !important;
+  stroke-dasharray: 1 7;
+  opacity: 0.6;
+}

@@ -1,0 +1,101 @@
+/* O que não cabe bem em classes do Tailwind: as peças desenhadas com ::before e ::after das ferramentas de tabela. */
+@layer components {
+  .tc {
+    position: absolute;
+    z-index: 1;
+  }
+
+  /* a alça na borda da linha e da coluna */
+  .app button.gr {
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--sub);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--sub) 30%, var(--bg));
+    animation: appear 0.16s ease-out;
+  }
+  .app button.gr::after {
+    content: '';
+    position: absolute;
+    inset: -7px;
+  }
+  .gr::before {
+    content: '';
+    width: 13px;
+    height: 3px;
+    background: radial-gradient(circle at 1.5px 1.5px, currentColor 1.3px, transparent 1.5px) 0 0/5px 3px;
+  }
+  .gr.row::before {
+    width: 3px;
+    height: 13px;
+    background-size: 3px 5px;
+  }
+
+  /* a faixa com "+" depois da última linha e da última coluna */
+  .app button.bar {
+    display: grid;
+    place-items: center;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--sub) 10%, transparent);
+    color: var(--sub);
+    animation: appear 0.16s ease-out;
+  }
+  .app button.bar:hover {
+    background: color-mix(in srgb, var(--ac) 16%, transparent);
+    color: var(--act);
+  }
+  .bar::before {
+    content: '';
+    width: 9px;
+    height: 9px;
+    background:
+      linear-gradient(currentColor, currentColor) center/9px 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center/1.5px 9px no-repeat;
+  }
+
+  /* a barra de ações que se abre da alça */
+  .cap {
+    animation: expand 0.17s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  }
+  .app .cap button.on2 {
+    background: color-mix(in srgb, var(--ac) 14%, transparent);
+  }
+  .app .tm button:is(:hover, .on2) {
+    background: color-mix(in srgb, var(--ac) 10%, transparent);
+  }
+  .app :is(.cap, .tm) button.rm:is(:hover, .on2) {
+    background: color-mix(in srgb, var(--red) 13%, transparent);
+  }
+
+  /* a grade que escolhe o tamanho da tabela */
+  .app button.cell {
+    width: 22px;
+    height: 22px;
+    border: 1px solid color-mix(in srgb, var(--sub) 38%, transparent);
+    border-radius: 3px;
+    background: var(--bg);
+  }
+  .app button.cell.on {
+    background: color-mix(in srgb, var(--ac) 30%, var(--bg));
+    border-color: var(--act);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .app .tc {
+      animation: none;
+    }
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes expand {
+  from {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+}
