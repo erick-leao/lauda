@@ -29,6 +29,7 @@
 - A versão fica em `vscode/package.json`, separada da do app. `npm run montar:vscode && npm run pacote:vscode` monta `saida/lauda-vscode-X.Y.Z.vsix`; o "Testar" também guarda esse arquivo em cada execução.
 - Na loja, o publicador é o **LionTech** (`liontech`), o mesmo nome da Microsoft Store. Não troque o `publisher` nem o `name` do `package.json`: viraria outra extensão, sem os ajustes de quem já usa.
 - Para publicar, com o ok do Erick, rode o workflow **Extensão do VS Code** na `main` com "publicar" marcado. Sem marcar, ele só ensaia. Não há senha: a loja confia no arquivo `extensao.yml` deste repositório, por uma regra de Trusted Publishing na página do publicador. Se o arquivo mudar de nome, a regra muda junto.
+- Depois do envio, a loja verifica o pacote ("Verifying" na página do publicador). Na 0.1.0 levou uns 10 minutos, e até lá a página da extensão dava erro 404.
 - Suba a versão e o `vscode/CHANGELOG.md` antes: a loja não aceita a mesma versão duas vezes, nem um nome que outra extensão já usa.
 - Quem usa Cursor, VSCodium e parecidos baixa do Open VSX, que é outro cadastro.
 

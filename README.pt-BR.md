@@ -92,14 +92,11 @@ Funciona em HTTP comum. Para oferecer na internet, ponha atrás de um proxy com 
 
 <img src="docs/pt/vscode.webp" alt="O Lauda numa aba do VS Code: os arquivos à esquerda, o código Markdown no meio e o texto formatado à direita">
 
-O Lauda também funciona como extensão do VS Code. Os arquivos, as abas, o salvar e o desfazer continuam com o VS Code, e o Lauda traz o texto formatado, o código lado a lado, o sumário e os diagramas. Ainda não está no Marketplace. Os releases depois do 0.1.0 trazem o arquivo `Lauda-vscode.vsix`. Até lá, monte o pacote, que sai em `saida/`:
+O Lauda também funciona como extensão do VS Code. Os arquivos, as abas, o salvar e o desfazer continuam com o VS Code, e o Lauda traz o texto formatado, o código lado a lado, o sumário e os diagramas.
 
-```sh
-npm ci && npm ci --prefix vscode
-npm run montar:vscode && npm run pacote:vscode
-```
+**[Instale pela loja do VS Code](https://marketplace.visualstudio.com/items?itemName=liontech.lauda)**, ou procure por `liontech.lauda` nas Extensões. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
 
-No VS Code, abra as Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo. O duplo clique não serve: no Windows ele abre o instalador do Visual Studio, que é outro programa. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
+Sem a loja, baixe [`Lauda-vscode.vsix`](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-vscode.vsix) do último release. Nas Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo. O duplo clique não serve: no Windows ele abre o instalador do Visual Studio, que é outro programa.
 
 ## Rodar a partir do código
 
@@ -111,6 +108,13 @@ npm run tauri -- build --no-bundle
 ```
 
 O programa sai em `src-tauri/target/release/`. No Mac, troque `--no-bundle` por `--bundles app` para montar o `Lauda.app`. Ele usa o navegador que já vem no sistema: WebView2 no Windows, WebKit no Mac (macOS 13 ou mais novo) e WebKitGTK 4.1 no Linux.
+
+A extensão do VS Code só precisa do Node. Ela sai em `saida/`:
+
+```sh
+npm ci && npm ci --prefix vscode
+npm run montar:vscode && npm run pacote:vscode
+```
 
 ## Testes
 

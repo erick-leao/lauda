@@ -2,7 +2,7 @@
 
 Leia este arquivo inteiro e, da pasta `.agent/`, só o que a tarefa pede. Não é preciso reler o projeto para começar.
 
-O Lauda é um editor de Markdown para Windows, Mac e Linux, leve e sem instalação. A pessoa edita o texto já formatado (Visual), o código (Código) ou os dois lado a lado (Dividido), e desenha diagramas Mermaid com o mouse. Há também uma versão de navegador, em Docker, e uma extensão para o VS Code, ainda protótipo.
+O Lauda é um editor de Markdown para Windows, Mac e Linux, leve e sem instalação. A pessoa edita o texto já formatado (Visual), o código (Código) ou os dois lado a lado (Dividido), e desenha diagramas Mermaid com o mouse. Há também uma versão de navegador, em Docker, e uma extensão para o VS Code, publicada na loja dele.
 
 Pilha: Tauri 2 e Rust na parte nativa; Vue 3, TypeScript, Pinia e Tailwind CSS 4 na interface. O dono do projeto é o Erick Leão. Converse com ele em português.
 
