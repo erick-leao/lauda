@@ -112,7 +112,7 @@ export function insertRow(table: HTMLTableElement, row: number): HTMLElement {
     }
     added.append(copy)
   }
-  body.insertBefore(added, body.rows[Math.max(1, row) - 1] || null)
+  body.insertBefore(added, table.rows[Math.max(1, row)] ?? null)
   return (row ? added : header).cells[0]
 }
 
