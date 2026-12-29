@@ -50,6 +50,12 @@ module.exports = async function abre(arquivos, { ajustes = {}, porta = +process.
     existe: nome => fs.existsSync(path.join(pasta, nome)),
     comando: async texto => { await janela.keyboard.press('F1'); await janela.locator('.quick-input-widget input').first().waitFor(); await janela.keyboard.type(texto); await espera(500); await janela.keyboard.press('Enter'); await espera(400); },
     saida: () => saida,
-    fecha: async () => { await nav.close().catch(() => {}); try { process.kill(-processo.pid); } catch {} for (let n = 0; n < 10; n++) { await espera(300); try { fs.rmSync(base, { recursive: true, force: true }); return; } catch {} } },
+    // o comando "code" solta a janela num processo à parte: fechar só o comando deixa o VS Code vivo, e o próximo teste cairia nele
+    fecha: async () => {
+      const fechou = nav.newBrowserCDPSession().then(s => s.send('Browser.close')).catch(() => {}); // a resposta pode não chegar: a conexão cai junto
+      await Promise.race([fechou, espera(2000)]); await Promise.race([nav.close().catch(() => {}), espera(2000)]);
+      await ate('o VS Code fechar', () => fetch(`http://127.0.0.1:${porta}/json/version`).then(() => false, () => true)); try { process.kill(-processo.pid); } catch {}
+      for (let n = 0; n < 10; n++) { await espera(300); try { fs.rmSync(base, { recursive: true, force: true }); return; } catch {} }
+    },
   };
 };
