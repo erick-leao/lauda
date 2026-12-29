@@ -3,9 +3,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { t, tn } from '.'
-import en from './en.json'
 
-const DICTIONARIES: Record<string, Record<string, string>> = { en }
+const DICTIONARIES = import.meta.glob<Record<string, string>>('./*.json', { import: 'default', eager: true })
 
 const read = (file: string) => fs.readFileSync(file, 'utf8')
 const sources = fs
@@ -39,7 +38,7 @@ function textsInProgram() {
 const texts = new Set([...textsInInterface(), ...textsInProgram()])
 const placeholders = (text: string) => (text.match(/\{\d\}/g) ?? []).sort().join()
 
-describe.each(Object.entries(DICTIONARIES))('idioma %s', (_, dictionary) => {
+describe.each(Object.entries(DICTIONARIES))('%s', (_, dictionary) => {
   const keys = Object.keys(dictionary).filter((key) => !key.startsWith('_'))
 
   it('tem nome e local', () => {

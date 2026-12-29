@@ -69,7 +69,7 @@ The program is written to `src-tauri/target/release/`. On a Mac, replace `--no-b
 ## Tests
 
 ```sh
-npm run teste                                        # merging edits into the original file
+npm run teste                                        # the rules: Markdown, diagrams, saving, conflicts, translations
 npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # reading and writing files
 npm run teste:app                                    # opens the app and really uses it
 ```
@@ -78,25 +78,50 @@ The last one opens the app and uses the keyboard and the mouse. On Linux it need
 
 ## How the code is organized
 
-The code and its comments are in Portuguese.
+The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScript and [Tailwind CSS](https://tailwindcss.com). The names in the code are in English; the comments and the texts of the app are in Portuguese.
 
 | Folder | What is in it |
 | --- | --- |
-| `interface/telas` | The markup of the screens |
-| `interface/js` | `principal.js` (editor), `diagrama.js` (diagram editor), `markdown.js` (reads and writes Markdown), `juntar.js` (changes only the edited part), `app.js` (files and window) |
-| `interface/estilos` | The styles |
-| `interface/idiomas` | The translations, one file per language |
-| `interface/exemplo` | The sample notebook, in each language |
+| `src/modules` | The app, one folder per subject (below) |
+| `src/App.vue` | Puts the modules together in the window |
+| `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | What every module can use: the window frame, shared pieces, the theme, the translations and the way to the native part |
+| `src/assets` | The styles and the sample notebook, in each language |
 | `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
-| `ferramentas` | `montar.js` puts the interface together in `dist/`; `fotos.js` takes the pictures on this page |
+| `testes/app` | The tests that open the app and use it |
+| `ferramentas` | `fotos.js` takes the pictures on this page |
+
+| Module | What it does | Uses |
+| --- | --- | --- |
+| `mermaid` | Reads, changes, writes and draws diagrams | |
+| `markdown` | Turns Markdown into formatted text and back, changing only the edited part | `mermaid` |
+| `workspace` | The open folder: list of files, links between them, saving and conflicts | `markdown` |
+| `editor` | The text editor, formatted and in code | `workspace`, `markdown`, `mermaid` |
+| `outline` | The panel with headings and links | `editor`, `workspace`, `markdown` |
+| `search` | Search in the whole folder | `workspace`, `markdown` |
+| `home` | The home screen | `workspace` |
+| `diagram` | The diagram editor | `mermaid` |
+
+Inside a module, the screen and the logic are apart:
+
+| Folder | What is in it |
+| --- | --- |
+| `types` | The shapes of the data |
+| `domain` | Rules that do not know the screen nor the computer |
+| `services` | Files, browser and libraries |
+| `stores` | The state, in [Pinia](https://pinia.vuejs.org) |
+| `composables` | What the screen does |
+| `components`, `views` | What the screen shows, in `.vue` files |
+| `index.ts` | What the other modules can use |
+
+Each folder only knows the ones above it in the table, and a module only uses the ones listed for it, always through its `index.ts`. `src/architecture.spec.ts` checks these rules in `npm run teste`. A test file (`.spec.ts`) lives next to what it tests.
 
 ## Translating
 
-The texts in the code are in Portuguese, and each file in `interface/idiomas` maps them to another language. To add one, copy `en.json` with the code of the language (`es.json`, for example), change `_nome` (its name) and `_local`, and translate the values. `npm run teste` points out anything missing.
+The texts in the code are in Portuguese, and each file in `src/config/i18n` maps them to another language. To add one, copy `en.json` with the code of the language (`es.json`, for example), change `_nome` (its name) and `_local`, translate the values and add it to the list in `index.ts`. `npm run teste` points out anything missing.
 
 ## Libraries
 
-[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org) and [Preact](https://preactjs.com). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org) and [Tailwind CSS](https://tailwindcss.com). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
 ## License
 
