@@ -87,7 +87,7 @@ function toMd(root) {
   const inline = n => [...n.childNodes].map(c => {
     if (c.nodeType === 3) return c.nodeValue.replace(/\u00a0/g, ' ').replace(/\n/g, ' ');
     const g = c.nodeName;
-    if (g === 'BR') return c.dataset.h ? '<br>' : '\n'; if (/^(UL|OL|INPUT|FIGURE|BUTTON|SECTION|DETAILS)$/.test(g)) return ''; if (/\bfx\b/.test(c.className)) return c.dataset.src ? '$' + c.dataset.src + '$' : ''; if (/\bfnr\b/.test(c.className)) return '[^' + c.dataset.f + ']';
+    if (g === 'BR') return c.dataset.h ? '<br>' : '\n'; if (/^(UL|OL|LI|INPUT|FIGURE|BUTTON|SECTION|DETAILS)$/.test(g)) return ''; if (/\bfx\b/.test(c.className)) return c.dataset.src ? '$' + c.dataset.src + '$' : ''; if (/\bfnr\b/.test(c.className)) return '[^' + c.dataset.f + ']';
     if (g === 'IMG') return c.dataset.src ? '![' + c.alt + '](' + c.dataset.src + ')' : '';
     if (g === 'CODE') return c.textContent ? '`' + c.textContent + '`' : '';
     const t = inline(c), H = c.dataset && c.dataset.h; if (!t) return '';
@@ -98,10 +98,12 @@ function toMd(root) {
     return t;
   }).join('');
   const one = n => inline(n).trim(), cel = c => one(c).replace(/\n/g, ' ').replace(/\|/g, '\\|');
-  const lst = (n, d) => [...n.children].map((li, i) => {
+  // as listas de um item podem vir dentro de um <span> ou <div> que o navegador criou, e um <li> pode vir dentro de outro: nada disso pode sumir
+  const dentro = li => [...li.querySelectorAll('ul,ol')].filter(l => l.parentElement.closest('ul,ol,li') === li), itens = n => [...n.children].flatMap(c => c.nodeName === 'LI' ? [c, ...itens(c).filter(x => x.nodeName === 'LI')] : /^[UO]L$/.test(c.nodeName) ? [c] : c.querySelector('li') ? itens(c) : n.nodeName !== 'LI' && c.textContent.trim() ? [c] : []);
+  const lst = (n, d) => itens(n).map((li, i) => {
     if (li.nodeName === 'UL' || li.nodeName === 'OL') return lst(li, d + 1);
     const b = li.querySelector(':scope>input'), mk = n.nodeName === 'OL' ? (i + 1) + '. ' : '- ' + (n.className === 'tasks' ? (b && b.checked ? '[x] ' : '[ ] ') : '');
-    return '  '.repeat(d) + mk + one(li).replace(/\n/g, ' ') + [...li.children].filter(c => /^[UO]L$/.test(c.nodeName)).map(c => '\n' + lst(c, d + 1)).join('');
+    return '  '.repeat(d) + mk + one(li).replace(/\n/g, ' ') + dentro(li).map(c => '\n' + lst(c, d + 1)).join('');
   }).join('\n');
   const blocks = root => { const out = []; (function walk(p) { let run = '';
     const flush = () => { if (run.trim()) out.push(run.trim()); run = ''; };
@@ -114,12 +116,13 @@ function toMd(root) {
       else if (n.className === 'cm') { flush(); const t = one(n).replace(/--+>?/g, '-'); if (t) out.push('<!-- ' + t + ' -->'); }
       else if (g === 'FIGURE' && /\bfx\b/.test(n.className)) { flush(); const w = n.dataset.w, t = n.dataset.src.trim(); if (t) out.push(w === 'math' ? '```math\n' + t + '\n```' : w === 'one' && !t.includes('\n') ? '$$' + t + '$$' : '$$\n' + t + '\n$$'); }
       else if (g === 'FIGURE') { flush(); const c = n.querySelector('figcaption'); out.push(n.className.startsWith('mm') ? '```mermaid\n' + n.dataset.src + '\n```' : '![' + (c ? c.textContent.replace(/[\[\]\n]/g, ' ').trim() : '') + '](' + n.dataset.src + ')'); }
-      else if (g === 'BLOCKQUOTE') { flush(); const t = [...n.children].some(c => /^(P|DIV)$/.test(c.nodeName)) ? [...n.childNodes].map(c => c.nodeType === 3 ? c.nodeValue : one(c)).join('\n') : one(n); out.push((n.dataset.c ? '> [!' + n.dataset.c + ']\n' : '') + t.trim().split('\n').map(x => '> ' + x).join('\n')); }
+      else if (g === 'BLOCKQUOTE') { flush(); const t = n.querySelector('ul,ol') ? blocks(n).join('\n\n') : [...n.children].some(c => /^(P|DIV)$/.test(c.nodeName)) ? [...n.childNodes].map(c => c.nodeType === 3 ? c.nodeValue : one(c)).join('\n') : one(n); out.push((n.dataset.c ? '> [!' + n.dataset.c + ']\n' : '') + t.trim().split('\n').map(x => '> ' + x).join('\n')); }
       else if (g === 'PRE') { flush(); const c = n.cloneNode(true), f = n.dataset.fm; c.querySelectorAll('br').forEach(b => b.replaceWith('\n')); const t = c.textContent.replace(/\n$/, ''); out.push(f ? '---\n' + t + '\n---' : '```' + (n.dataset.lang || '') + '\n' + t + '\n```'); }
       else if (g === 'HR') { flush(); out.push(n.dataset.src || (n.className === 'pb' ? PBMD : '---')); }
       else if (g === 'TABLE') { flush(); const r = [...n.rows].map(x => '| ' + [...x.cells].map(cel).join(' | ') + ' |'); r.splice(1, 0, '| ' + [...n.rows[0].cells].map(c => ({ center: ':---:', right: '---:', left: ':---' })[c.getAttribute('align')] || '---').join(' | ') + ' |'); out.push(r.join('\n')); }
       else if (g === 'P' && !n.querySelector('ul,ol,table,pre,figure,blockquote,h1,h2,h3,hr,details')) { flush(); const t = one(n); if (t) out.push(t); }
       else if (g === 'DIV' || g === 'P') { flush(); walk(n); }
+      else if (n.nodeType === 1 && n.querySelector('ul,ol,table,pre,figure,blockquote,h1,h2,h3,h4,h5,h6,p,hr,details')) { flush(); walk(n); }
       else { const w = document.createElement('i'); w.append(n.cloneNode(true)); run += inline(w); }
     }
     flush(); })(root); return out; };

@@ -145,7 +145,7 @@ class Component extends Tela {
     });
   }
   readViz(hard) {
-    const v = this.viz; if (!v) return;
+    const v = this.viz; if (!v || !v.isConnected) return; // página fora da tela: o que está nela não vale como documento
     v.querySelectorAll('.tasks>li').forEach(li => { if (!li.querySelector(':scope>input')) { const b = document.createElement('input'); b.type = 'checkbox'; b.contentEditable = 'false'; b.setAttribute('aria-label', diz('Concluído')); li.prepend(b); } });
     if (v._b === null) { const d = document.createElement('div'); d.innerHTML = toHtml(v._a); v._b = toMd(d); }
     const m = junta(v._a, v._b, toMd(v)); v._md = m; this.save(m, hard);
@@ -355,6 +355,17 @@ class Component extends Tela {
     F.forEach(f => { const x = (f.name || 'imagem.png').match(/^(.*?)(\.\w+)?$/); let n = 'imagens/' + x[1] + (x[2] || '.png'), k = 1; while (this.assets[join(d, n)]) n = 'imagens/' + x[1] + '-' + ++k + (x[2] || '.png'); this.assets[join(d, n)] = URL.createObjectURL(f); this.insert('image', encodeURI(n).replace(/[()]/g, c => c === '(' ? '%28' : '%29'), x[1].replace(/[-_]+/g, ' ')); });
     return true;
   }
+  // O navegador às vezes põe a lista dentro de um <p>, de um <span> com estilo ou de um <div> sem classe, ou um item direto dentro de outro.
+  // Tira só o que ele criou: a página (.doc) e a seção (.fbody) têm classe e nunca saem.
+  arrumaListas() {
+    const v = this.viz, s = getSelection(), r = s.rangeCount && s.getRangeAt(0), sai = e => e && e !== v && v.contains(e) && !e.closest('figure') && (e.nodeName === 'P' || /^(SPAN|DIV)$/.test(e.nodeName) && !e.className);
+    const ponto = (n, o) => { while (n.nodeType === 1 && n.childNodes.length) { const c = n.childNodes[o]; if (c) { n = c; o = 0; } else { n = n.lastChild; o = n.nodeType === 3 ? n.length : n.childNodes.length; } } return [n, o]; };
+    const a = r && ponto(r.startContainer, r.startOffset), b = r && (r.collapsed ? a : ponto(r.endContainer, r.endOffset));
+    v.querySelectorAll('span[style]:not([class])').forEach(e => { if (!e.closest('figure,.fx')) e.replaceWith(...e.childNodes); });
+    v.querySelectorAll('ul,ol').forEach(l => { while (sai(l.parentElement)) { const p = l.parentElement; p.replaceWith(...p.childNodes); } });
+    [...v.querySelectorAll('li>li')].reverse().forEach(l => { const p = l.parentElement; while (l.nextSibling) l.append(l.nextSibling); p.after(l); });
+    if (a && v.contains(a[0]) && v.contains(b[0])) s.setBaseAndExtent(...a, ...b);
+  }
   fmtViz(k, url) {
     const v = this.viz, s = getSelection(), ex = (c, a) => document.execCommand(c, false, a); this.tail();
     const b = this.block(), t = s.toString(), li = b && b.closest('li');
@@ -367,7 +378,7 @@ class Component extends Tela {
       if (k === 'ol') ex('insertOrderedList');
       else if (u && (k === 'task') !== (u.className === 'tasks')) { if (k === 'task') u.className = 'tasks'; else { u.removeAttribute('class'); u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); } }
       else { if (u) u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); ex('insertUnorderedList'); if (k === 'task') { const c = this.block(), n = c && c.closest('ul'); if (n) n.className = 'tasks'; } }
-      v.querySelectorAll('p>ul,p>ol,div:not(.dg)>ul,div:not(.dg)>ol').forEach(l => { const p = l.parentElement, r = s.getRangeAt(0), a = [r.startContainer, r.startOffset]; p.replaceWith(...p.childNodes); s.collapse(a[0], a[1]); });
+      this.arrumaListas();
     }
     else if (k === 'code') ex('insertHTML', '<code>' + esc(t || diz('código')) + '</code>&nbsp;');
     else if (k === 'link') { ex('insertHTML', '<a href="' + esc(safe(url)) + '">' + esc(t || nameOf(dec(url))) + '</a>'); this.dress(); }
