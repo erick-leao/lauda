@@ -168,10 +168,12 @@ pub fn destino_pdf(escolhido: &Path) -> PathBuf {
 pub fn trocar_pronto(destino: &Path, faz: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
     let nome = destino.file_name().ok_or("caminho inválido")?.to_string_lossy().into_owned();
     let tmp = destino.with_file_name(format!(".{nome}.{}.pdf", std::process::id()));
+    // um lugar em que não dá para gravar é recusado aqui: a impressão do Mac mostraria um aviso próprio e ficaria com o teclado
+    fs::File::create(&tmp).and_then(|_| fs::remove_file(&tmp)).map_err(|e| e.to_string())?;
     let feito = faz(&tmp).and_then(|()| {
         let mut inicio = [0; 5];
-        fs::File::open(&tmp).and_then(|mut f| f.read_exact(&mut inicio)).map_err(|e| e.to_string())?;
-        if &inicio != b"%PDF-" { return Err("o arquivo não pôde ser gravado".into()); }
+        let leu = fs::File::open(&tmp).and_then(|mut f| f.read_exact(&mut inicio));
+        if leu.is_err() || &inicio != b"%PDF-" { return Err("o arquivo não pôde ser gravado".into()); }
         match fs::rename(&tmp, destino) {
             Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => Err("ele está aberto em outro programa ou protegido".into()),
             r => r.map_err(|e| e.to_string()),
@@ -237,6 +239,8 @@ mod testes {
         let p = d.join("a.pdf");
         fs::write(&p, "o de antes").unwrap();
         assert!(trocar_pronto(&p, |_| Err("não deu".into())).is_err());
+        assert!(trocar_pronto(&p, |_| Ok(())).is_err());
+        assert!(trocar_pronto(&d.join("não existe/a.pdf"), |_| panic!("não chega a imprimir")).is_err());
         assert!(trocar_pronto(&p, |t| fs::write(t, "").map_err(|e| e.to_string())).is_err());
         assert!(trocar_pronto(&p, |t| fs::write(t, "outra coisa").map_err(|e| e.to_string())).is_err());
         assert_eq!(fs::read_to_string(&p).unwrap(), "o de antes");

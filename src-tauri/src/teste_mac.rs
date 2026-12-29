@@ -131,5 +131,5 @@ fn faz(app: &AppHandle, p: &Value) -> Value {
         Some(json!([f.origin.x, alto - f.origin.y - f.size.height, f.size.width, f.size.height]))
     }).collect();
     let (f, tela) = (w.frame(), NSScreen::screens(mtm).objectAtIndex(0).frame());
-    json!({ "num": w.windowNumber(), "canto": [f.origin.x, tela.size.height - f.origin.y - f.size.height], "chave": w.isKeyWindow(), "ativo": ns.isActive(), "foco": w.firstResponder().map(|r| r.class().name().to_string_lossy().into_owned()), "folha": w.attachedSheet().is_some(), "botoes": botoes })
+    json!({ "num": w.windowNumber(), "canto": [f.origin.x, tela.size.height - f.origin.y - f.size.height], "chave": w.isKeyWindow(), "ativo": ns.isActive(), "foco": w.firstResponder().map(|r| r.class().name().to_string_lossy().into_owned()), "janelas": ns.windows().iter().map(|j| json!([j.class().name().to_string_lossy(), j.title().to_string(), j.isVisible(), j.isKeyWindow()])).collect::<Vec<_>>(), "botoes": botoes })
 }

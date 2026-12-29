@@ -3,6 +3,8 @@
   position: absolute;
   top: 0;
   left: -100000px;
+  /* no Windows e no Mac, a impressão corta o último pixel da direita, que seria o contorno das figuras */
+  padding-right: 2px;
   background: #fff;
 }
 .paper * {
