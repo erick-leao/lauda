@@ -77,16 +77,14 @@ Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a
 Qualquer pessoa pode pôr o Lauda em um servidor, ou no próprio computador, e usar pelo navegador:
 
 ```sh
-git clone https://github.com/erick-leao/lauda.git
-cd lauda
-docker compose up -d
+docker run -d -p 8080:8080 --restart unless-stopped ghcr.io/erick-leao/lauda
 ```
 
 Abra <http://localhost:8080>, escolha um ZIP com os seus arquivos, edite e baixe tudo de volta em um ZIP. O que o Lauda não mostra, como outros arquivos, datas e pastas vazias, volta como estava.
 
 O servidor só entrega a página: não há contas, e os seus arquivos nunca chegam a ele. Eles ficam no navegador que você está usando, mesmo que feche a página, até você apagar por lá. Um navegador pode limpar o que guarda, então baixe o ZIP quando terminar.
 
-Funciona em HTTP comum. Para oferecer na internet, ponha atrás de um proxy com HTTPS, como o Caddy ou o Traefik.
+Funciona em HTTP comum. Para oferecer na internet, ponha atrás de um proxy com HTTPS, como o Caddy ou o Traefik. Para montar a imagem a partir do código, clone o repositório e rode `docker compose up -d`.
 
 ## No VS Code
 

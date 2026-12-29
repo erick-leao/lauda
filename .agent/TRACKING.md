@@ -12,7 +12,6 @@ Nada no momento.
 
 - Extensão do VS Code: experimentar no Mac e com a pasta em outro computador (SSH, WSL); levar para lá o PDF, que hoje só existe no app; publicar também no Open VSX, para Cursor e VSCodium.
 - Enviar o app para a Microsoft Store. O pacote está pronto e testado (#6); o envio é do Erick.
-- Publicar a primeira imagem do Docker. Sai com o próximo release; veja [RELEASE.md](RELEASE.md).
 - Imprimir direto do programa. A folha do PDF já serve; falta mandar para a impressora. Na versão de navegador já funciona.
 - Abrir `.md` direto do sistema no Windows (fora da loja) e no Linux. No Mac e no pacote da loja já funciona.
 - Assinatura digital no Mac, que hoje mostra aviso de desenvolvedor desconhecido. A da Apple é paga.
@@ -32,6 +31,6 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
-- **0.2.0 (2026-12-29):** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10); exportar para PDF (#9).
+- **0.2.0 (2026-12-29):** versão de navegador com Docker e ZIP (#5), com a imagem pública no GitHub; pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10); exportar para PDF (#9).
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.
 - **Extensão do VS Code 0.1.0 (2026-12-29):** na loja do VS Code, pelo publicador LionTech (#11). Tem versão própria.

@@ -16,7 +16,7 @@
 ## Imagem do Docker
 
 - O workflow **Imagem do Docker** publica em `ghcr.io/erick-leao/lauda` quando um release é publicado, inclusive como pré-lançamento. Rodado à mão, só ensaia.
-- Na primeira vez o GitHub cria o pacote como privado. O Erick precisa torná-lo público; só então o README pode ensinar `docker run`.
+- A primeira imagem saiu com a 0.2.0, e o pacote é público: qualquer pessoa baixa sem entrar no GitHub.
 
 ## Microsoft Store
 
