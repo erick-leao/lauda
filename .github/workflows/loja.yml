@@ -1,0 +1,55 @@
+# Monta o pacote da Microsoft Store (Lauda.msix) e testa numa máquina do GitHub. Quem envia para a loja é uma pessoa, pelo Partner Center.
+name: Loja
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['src-tauri/loja/**', 'ferramentas/loja.js', 'testes/loja/**', '.github/workflows/loja.yml']
+permissions:
+  contents: read
+concurrency:
+  group: loja-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  pacote:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/cache/restore@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            src-tauri/target
+          key: windows-latest-${{ hashFiles('src-tauri/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run tauri -- build --no-bundle
+      - run: node ferramentas/loja.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loja
+          path: saida/Lauda.msix
+  abrir:
+    needs: pacote
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: { name: loja, path: saida }
+      - shell: powershell
+        run: ./testes/loja/abrir.ps1
+      - if: always()
+        run: node testes/app/fotos-no-log.js
+  certificacao: # o mesmo programa de verificação que a loja usa
+    needs: pacote
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: { name: loja, path: saida }
+      - shell: powershell
+        run: ./testes/loja/certificar.ps1
