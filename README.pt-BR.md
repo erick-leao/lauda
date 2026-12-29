@@ -98,7 +98,7 @@ npm ci && npm ci --prefix vscode
 npm run montar:vscode && npm run pacote:vscode
 ```
 
-No VS Code, abra as Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo que está em `saida/`. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
+No VS Code, abra as Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo que está em `saida/`. O duplo clique não serve: no Windows ele abre o instalador do Visual Studio, que é outro programa. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
 
 ## Rodar a partir do código
 

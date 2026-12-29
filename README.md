@@ -98,7 +98,7 @@ npm ci && npm ci --prefix vscode
 npm run montar:vscode && npm run pacote:vscode
 ```
 
-In VS Code, open the Extensions view, click **···**, choose **Install from VSIX…** and pick the file in `saida/`. Then open a `.md` file and click the Lauda icon at the top right of the tab. See the [extension page](vscode/README.md) for the settings.
+In VS Code, open the Extensions view, click **···**, choose **Install from VSIX…** and pick the file in `saida/`. A double click does not work: on Windows it opens the installer of Visual Studio, another program. Then open a `.md` file and click the Lauda icon at the top right of the tab. See the [extension page](vscode/README.md) for the settings.
 
 ## Running from source
 
