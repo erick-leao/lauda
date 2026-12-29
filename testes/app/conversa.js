@@ -1,7 +1,7 @@
 // Roda os testes no app já aberto. Cada sistema entrega um canal com as mesmas ações:
 // js(texto), mouse(tipo, x, y), tecla(k, [Ctrl|Shift|Alt]), texto(t), foto(arquivo), fecha().
 // No Mac, Ctrl vira ⌘.
-const fs = require('fs'), path = require('path'), idioma = require('./trocar-idioma.js'), espera = t => new Promise(r => setTimeout(r, t));
+const fs = require('fs'), path = require('path'), idioma = require('./trocar-idioma.js'), ponte = require('./ponte.js'), espera = t => new Promise(r => setTimeout(r, t));
 const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
 
 module.exports = async (nome, abre, fn) => {
@@ -10,7 +10,7 @@ module.exports = async (nome, abre, fn) => {
   try {
     c = await abre();
     const ex = async (f, ...a) => { const r = JSON.parse(await c.js(`JSON.stringify((()=>{try{return{v:(${f}).apply(null,${JSON.stringify(a)})}}catch(e){return{e:String(e)}}})())`)); if (r.e) throw new Error(r.e); return r.v; };
-    for (let i = 0; i < 40 && !(await ex(() => !!window.__app).catch(() => false)); i++) await espera(250); await espera(800); await idioma(ex, 'pt'); console.log(nome + ': ' + await ex(() => navigator.userAgent));
+    await ponte(ex); await espera(800); await idioma(ex, 'pt'); console.log(nome + ': ' + await ex(() => navigator.userAgent));
     await ex(() => { window.__ev = {}; ['pointermove', 'pointerdown', 'pointerup', 'pointerleave', 'mouseout'].forEach(t => addEventListener(t, e => { __ev[t] = (__ev[t] || 0) + 1; __ev.ultimo = [t, e.clientX, e.clientY, String(e.target.className.baseVal ?? e.target.className)]; }, true)); }); if (c.pronto) await c.pronto(ex);
     let baixo = false, onde = [0, 0];
     const at = (x, y, d = 0) => ({ t: 'move', x: Math.round(x), y: Math.round(y), d }), dn = { t: 'desce' }, up = { t: 'sobe' };

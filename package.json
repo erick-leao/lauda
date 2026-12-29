@@ -5,8 +5,9 @@
   "license": "GPL-3.0-only",
   "description": "Light Markdown editor for Windows, Mac and Linux",
   "scripts": {
-    "montar": "node ferramentas/montar.js",
-    "teste": "node --test \"testes/unidade/*.test.js\"",
+    "montar": "vue-tsc --noEmit && vite build",
+    "teste": "vitest run",
+    "formatar": "prettier --write src",
     "teste:app": "node testes/app/tudo.js",
     "tauri": "tauri"
   },
