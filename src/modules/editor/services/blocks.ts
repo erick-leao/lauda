@@ -15,21 +15,39 @@ export function blockAtCaret(visual: HTMLElement | null): HTMLElement | null {
   return block && block !== visual && visual.contains(block) ? block : null
 }
 
+/** o que não aparece no modo Visual: os comentários */
+export const HIDDEN = '.cm'
+const isHidden = (element: Element) => element.matches(HIDDEN)
+
+/** os blocos que aparecem, na ordem */
+export const visibleBlocksOf = (container: Element) => [...container.children].filter((child) => !isHidden(child))
+
+export function nextBlock(element: Element) {
+  let next = element.nextElementSibling
+  while (next && isHidden(next)) next = next.nextElementSibling
+  return next
+}
+
+export function previousBlock(element: Element) {
+  let previous = element.previousElementSibling
+  while (previous && isHidden(previous)) previous = previous.previousElementSibling
+  return previous
+}
+
 /** as notas de rodapé, sempre no fim do documento */
 export const notesOf = (visual: HTMLElement) => visual.querySelector<HTMLElement>(':scope>.fns')
 
 /** o último bloco antes das notas */
 export function lastBlockOf(visual: HTMLElement): Element {
   const notes = notesOf(visual)
-  return (notes ? notes.previousElementSibling : visual.lastElementChild) || visual
+  return (notes ? previousBlock(notes) : visibleBlocksOf(visual).pop()) || visual
 }
 
-const isClosedBlock = (element: Element) =>
-  /^(FIGURE|TABLE|PRE|HR|BLOCKQUOTE|DETAILS)$/.test(element.nodeName) || element.className === 'cm'
+const isClosedBlock = (element: Element) => /^(FIGURE|TABLE|PRE|HR|BLOCKQUOTE|DETAILS)$/.test(element.nodeName)
 
 /** depois de uma tabela ou figura não há onde pôr o cursor: garante um parágrafo no fim */
 function ensureLastParagraph(container: Element, before: Element | null = null) {
-  const last = before ? before.previousElementSibling : container.lastElementChild
+  const last = before ? previousBlock(before) : visibleBlocksOf(container).pop()
   if (!last || isClosedBlock(last)) container.insertBefore(emptyParagraph(), before)
 }
 
@@ -40,7 +58,7 @@ export function ensureParagraphs(visual: HTMLElement) {
 
 /** põe o cursor no começo do texto seguinte, criando um parágrafo se for preciso */
 export function moveCaretAfter(element: Element) {
-  let next = element.nextElementSibling
+  let next = nextBlock(element)
   if (!next || next.className === 'fns' || !/^(P|H\d)$/.test(next.nodeName)) {
     next = emptyParagraph()
     element.after(next)
@@ -57,7 +75,10 @@ export function insertBlock<T extends HTMLElement = HTMLElement>(visual: HTMLEle
   const current = isInside ? [...container.children].find((child) => child.contains(anchorNode)) : undefined
   const notes = notesOf(visual)
   const isEmptyParagraph =
-    current && /^(P|DIV)$/.test(current.nodeName) && !current.textContent!.trim() && !current.querySelector('img')
+    current &&
+    /^(P|DIV)$/.test(current.nodeName) &&
+    !current.textContent!.trim() &&
+    !current.querySelector('img,' + HIDDEN)
 
   if (!current || current === notes) visual.insertBefore(block, notes)
   else if (isEmptyParagraph) current.replaceWith(block)

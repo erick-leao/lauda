@@ -6,6 +6,7 @@ import { nameOf } from '@/utils/path'
 import { escapeHtml } from '@/utils/text'
 import { decodeUrl, safeUrl } from '@/utils/url'
 import { isIn } from '../services/blocks'
+import { holdComments } from '../services/hidden-comments'
 import { getCaret, placeCaret } from '../services/selection'
 import { formatSource, insertSourceLink } from '../services/source-format'
 import { useEditorStore } from '../stores/editor.store'
@@ -86,9 +87,11 @@ export function useFormatting(
 
   /** o navegador cria a lista dentro do parágrafo; no Markdown ela é um bloco próprio */
   function unwrapLists() {
-    visual.value!.querySelectorAll('p>ul,p>ol,div:not(.dg)>ul,div:not(.dg)>ol').forEach((list) => {
-      const { startContainer, startOffset } = getCaret().getRangeAt(0)
+    visual.value!.querySelectorAll('ul,ol').forEach((list) => {
       const wrapper = list.parentElement!
+      // as listas do próprio documento e das seções já estão no lugar
+      if (!wrapper.matches('p,div:not(.doc,.fbody,.dg)')) return
+      const { startContainer, startOffset } = getCaret().getRangeAt(0)
       wrapper.replaceWith(...wrapper.childNodes)
       placeCaret(startContainer, startOffset)
     })
@@ -99,7 +102,8 @@ export function useFormatting(
     const current = block()
     if (isIn(current, 'figure')) return
     const isBlockFormat = isHeading(format) || isList(format) || format === 'quote'
-    if (isBlockFormat && isIn(current, 'summary,.cm,.fns,pre')) return
+    if (isBlockFormat && isIn(current, 'summary,.fns,pre')) return
+    const putCommentsBack = holdComments(visual.value!)
 
     if (isHeading(format)) toggleHeading(format)
     else if (isList(format)) toggleList(format)
@@ -108,6 +112,7 @@ export function useFormatting(
       const text = getCaret().toString() || t('código')
       run('insertHTML', `<code>${escapeHtml(text)}</code>&nbsp;`)
     } else run(COMMANDS[format]!)
+    putCommentsBack()
     content.readBack({ isStep: true })
     sync()
   }

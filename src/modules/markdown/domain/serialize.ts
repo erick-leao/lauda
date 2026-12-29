@@ -16,6 +16,7 @@ function elementToInline(node: HTMLElement): string {
   const { h: htmlTag, src, f: note, w: wiki, m: equals } = node.dataset ?? {}
   if (tag === 'BR') return htmlTag ? '<br>' : '\n'
   if (IGNORED_INLINE.test(tag)) return ''
+  if (hasClass(node, 'cm')) return src ?? ''
   if (hasClass(node, 'fx')) return src ? `$${src}$` : ''
   if (hasClass(node, 'fnr')) return `[^${note}]`
   if (tag === 'IMG') return src ? `![${(node as HTMLImageElement).alt}](${src})` : ''
@@ -151,10 +152,7 @@ const BLOCKS_INSIDE = 'ul,ol,table,pre,figure,blockquote,h1,h2,h3,hr,details'
 function blockToMarkdown(node: HTMLElement): string | undefined {
   const tag = node.nodeName
   if (/^H[1-6]$/.test(tag)) return '#'.repeat(+tag[1]) + ' ' + lineOf(node)
-  if (node.className === 'cm') {
-    const text = textOf(node).replace(/--+>?/g, '-')
-    return text && `<!-- ${text} -->`
-  }
+  if (tag === 'DIV' && hasClass(node, 'cm')) return node.dataset.src
   switch (tag) {
     case 'UL':
     case 'OL':

@@ -3,7 +3,7 @@
 import { hasModifier } from '@/config/platform'
 import { languageNameOf } from '@/modules/markdown'
 import { emptyParagraph } from '@/utils/dom'
-import { moveCaretAfter } from '../services/blocks'
+import { moveCaretAfter, nextBlock, previousBlock } from '../services/blocks'
 import { elementAtCaret, getCaret, placeCaret, select, selectContents, textBeforeCaret } from '../services/selection'
 import type { MoreOption, TextFormat } from '../types/editor.types'
 import type { FormatTracker } from './useActiveFormats'
@@ -65,7 +65,7 @@ export function useVisualKeyboard(
     const caption = current.closest('figcaption')
     if (!caption || e.key !== 'Enter') return false
     const figure = caption.closest('figure')!
-    let next = figure.nextElementSibling
+    let next = nextBlock(figure)
     if (next?.nodeName !== 'P') {
       next = emptyParagraph()
       figure.after(next)
@@ -98,7 +98,7 @@ export function useVisualKeyboard(
   /** apagar num bloco vazio o desfaz, e o que havia dentro de uma seção fica */
   const onBackspaceInEmpty: Handler = (e, current) => {
     const pre = current.closest('pre')
-    const box = pre || current.closest('.cm,blockquote,summary')
+    const box = pre || current.closest('blockquote,summary')
     if (e.key !== 'Backspace' || !box || box.textContent!.trim()) return false
     if (pre && box.textContent!.length > 1) return false
     const whole = box.nodeName === 'SUMMARY' ? box.parentElement! : box
@@ -147,21 +147,15 @@ export function useVisualKeyboard(
 
   const onEnterInNote: Handler = (e, current) => {
     if (e.key !== 'Enter' || e.shiftKey) return false
-    if (current.closest('.fns')) {
-      saveStep()
-      footnotes.follow(current.closest<HTMLElement>('p')!.dataset.f!, 'reference')
-      return true
-    }
-    const comment = current.closest('.cm')
-    if (!comment) return false
-    moveCaretAfter(comment)
+    if (!current.closest('.fns')) return false
     saveStep()
+    footnotes.follow(current.closest<HTMLElement>('p')!.dataset.f!, 'reference')
     return true
   }
 
   /** Enter num parágrafo vazio no fim de uma seção sai dela */
   const onEnterLeavingFold: Handler = (e, current) => {
-    const isLast = !current.nextElementSibling && !!current.previousElementSibling
+    const isLast = !nextBlock(current) && !!previousBlock(current)
     if (e.key !== 'Enter' || e.shiftKey || current.nodeName !== 'P' || current.textContent!.trim()) return false
     if (!current.closest('.fbody') || !isLast) return false
     const fold = current.closest('details')!

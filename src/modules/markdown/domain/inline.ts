@@ -1,5 +1,6 @@
 import { escapeHtml } from '@/utils/text'
 import { safeUrl } from '@/utils/url'
+import { hiddenComment } from './comments'
 import { footnoteRef } from './fragments'
 
 const HTML_TAGS = /&lt;(mark|sub|sup|kbd|ins|u|b|strong|i|em|s|del|small)&gt;((?:(?!&lt;\1&gt;).)*?)&lt;\/\1&gt;/gi
@@ -11,7 +12,9 @@ export function inlineToHtml(text: string): string {
   const keep = (html: string) => `\u0001${ready.push(html) - 1}\u0002`
 
   let html = escapeHtml(text)
-    .replace(/`([^`]+)`/g, (_, code) => keep(`<code>${code}</code>`))
+    .replace(/`([^`]+)`|&lt;!--[\s\S]*?--&gt;/g, (found, code) =>
+      keep(code ? `<code>${code}</code>` : hiddenComment('span', found)),
+    )
     .replace(/(?<![\p{L}\p{N}\\$])\$(?=[^\s$])([^$]*?[^\s$\\])\$(?![\p{L}\p{N}$])/gu, (_, formula) =>
       keep(`<span class="fx" contenteditable="false" data-src="${formula}"></span>`),
     )

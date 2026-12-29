@@ -1,4 +1,5 @@
 import type { DocumentLink, Heading } from '../types/markdown.types'
+import { withoutComments } from './comments'
 
 /** o texto sem as marcas do Markdown */
 export const plainText = (markdown: string) =>
@@ -11,7 +12,8 @@ export const plainText = (markdown: string) =>
 export function headingsOf(markdown: string): Heading[] {
   const headings: Heading[] = []
   let inFence = false
-  markdown.split('\n').forEach((content, line) => {
+  const lines = withoutComments(markdown).split('\n')
+  lines.forEach((content, line) => {
     if (/^```/.test(content)) inFence = !inFence
     const match = !inFence && content.match(/^(#{1,3})\s+(.+)$/)
     if (match) headings.push({ level: match[1].length, text: plainText(match[2]), line })
@@ -24,7 +26,9 @@ export const LINK = /(!?)\[\[([^\]|]+)(?:\|[^\]]+)?\]\]|(!?)\[[^\]]*\]\(([^)\s]+
 
 /** os links do documento para outros documentos */
 export function documentLinksOf(markdown: string): DocumentLink[] {
-  const withoutCode = markdown.replace(/```[\s\S]*?(```|$)/g, '').replace(/`[^`\n]+`/g, '')
+  const withoutCode = withoutComments(markdown)
+    .replace(/```[\s\S]*?(```|$)/g, '')
+    .replace(/`[^`\n]+`/g, '')
   const links: DocumentLink[] = []
   for (const [, wikiImage, wiki, image, url] of withoutCode.matchAll(LINK)) {
     if (wikiImage || image) continue

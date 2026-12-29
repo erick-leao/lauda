@@ -2,6 +2,7 @@
 import { t } from '@/config/i18n'
 import { decodeUrl } from '@/utils/url'
 import type { DocumentLink } from '@/modules/markdown'
+import { visibleBlocksOf } from './blocks'
 
 const isExternalLink = (url: string) => /^[a-z]+:/i.test(url)
 
@@ -39,8 +40,8 @@ const LONG_ENOUGH = 70
 
 /** o primeiro parágrafo depois do título, se for longo, aparece maior */
 export function decorateLead(visual: HTMLElement) {
-  const [title, first] = visual.children
-  if (title.nodeName === 'H1' && first?.nodeName === 'P')
+  const [title, first] = visibleBlocksOf(visual)
+  if (title?.nodeName === 'H1' && first?.nodeName === 'P')
     first.classList.toggle('lead', first.textContent!.length > LONG_ENOUGH)
 }
 

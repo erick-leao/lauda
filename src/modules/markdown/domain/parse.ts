@@ -2,6 +2,7 @@
 import { t } from '@/config/i18n'
 import { escapeHtml } from '@/utils/text'
 import { calloutAttributes, calloutKind } from './callouts'
+import { hiddenComment, joinCommentLines } from './comments'
 import { diagramFigure, formulaFigure, imageFigure } from './fragments'
 import { highlightCode, languageNameOf } from './highlight'
 import { inlineToHtml } from './inline'
@@ -79,17 +80,11 @@ const readFormula: BlockReader = (lines, start) => {
 }
 
 const readComment: BlockReader = (lines, start) => {
-  if (!/^<!--/.test(lines[start])) return
+  if (!/^ {0,3}<!--/.test(lines[start])) return
   let end = start
   while (end < lines.length && !/-->/.test(lines[end])) end++
-  if (end === lines.length || !/-->\s*$/.test(lines[end])) return
-  const text = lines
-    .slice(start, end + 1)
-    .join('\n')
-    .replace(/^<!--/, '')
-    .replace(/-->\s*$/, '')
-    .trim()
-  return { html: `<div class="cm">${text.split('\n').map(escapeHtml).join('<br>') || EMPTY}</div>`, next: end + 1 }
+  if (end === lines.length || !/^((?!-->).)*-->\s*$/.test(lines[end])) return
+  return { html: hiddenComment('div', escapeHtml(lines.slice(start, end + 1).join('\n'))), next: end + 1 }
 }
 
 const countOf = (text: string, pattern: RegExp) => (text.match(pattern) || []).length
@@ -216,7 +211,7 @@ const endsParagraph = (line: string) =>
 const readParagraph = (lines: string[], start: number): Block => {
   let next = start + 1
   while (next < lines.length && !endsParagraph(lines[next])) next++
-  return { html: `<p>${lines.slice(start, next).map(inlineToHtml).join('<br>')}</p>`, next }
+  return { html: `<p>${joinCommentLines(lines.slice(start, next)).map(inlineToHtml).join('<br>')}</p>`, next }
 }
 
 // a ordem conta: um bloco pode começar com a marca de outro

@@ -2,6 +2,7 @@
 import { inject, onMounted, provide, type InjectionKey } from 'vue'
 import { useWindowEvent } from '@/composables/useWindowEvent'
 import { useAppStore } from '@/stores/app.store'
+import { holdComments } from '../services/hidden-comments'
 import { useActiveFormats } from './useActiveFormats'
 import { useCodeBlockTools } from './useCodeBlockTools'
 import { useEditorSurface } from './useEditorSurface'
@@ -47,6 +48,7 @@ function createEditor() {
   const toolbar = useToolbar(surface, { insertion, formatting, links })
   const scroll = useScrollSync(surface)
 
+  let putCommentsBack = () => {}
   const visualEvents = {
     onKeyDown: useVisualKeyboard(surface, {
       tracker,
@@ -60,7 +62,11 @@ function createEditor() {
     }),
     onClick: useVisualClicks(surface, { content, footnotes, formulas }),
     ...usePasteAndDrop({ insertion, tracker, content, images }),
+    onBeforeInput() {
+      putCommentsBack = holdComments(surface.visual.value!, { isDeletion: true })
+    },
     onInput() {
+      putCommentsBack()
       insertion.setPane('visual')
       tables.hide()
       content.readBack()

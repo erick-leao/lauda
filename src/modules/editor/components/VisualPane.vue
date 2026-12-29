@@ -53,6 +53,7 @@ const pageStyle = computed(() => ({
         :aria-label="t('Documento')"
         contenteditable="true"
         spellcheck="false"
+        @beforeinput="visualEvents.onBeforeInput"
         @input="visualEvents.onInput"
         @keydown="visualEvents.onKeyDown"
         @keyup="visualEvents.onCaretMove"

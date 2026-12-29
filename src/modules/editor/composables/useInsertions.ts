@@ -142,7 +142,7 @@ export function useInsertions(
     const figure = block()?.closest('figure')
     if (figure) moveCaretAfter(figure)
     const current = block()
-    const isInRawText = isIn(current, 'pre,.cm')
+    const isInRawText = isIn(current, 'pre')
 
     if (isInlineTag(option)) {
       if (isInRawText) return
@@ -160,7 +160,6 @@ export function useInsertions(
       if (option === 'divider') insertLine('<hr>')
       if (option === 'page-break') insertLine('<hr class="pb">')
       if (option === 'code-block') insertCodeBlock()
-      if (option === 'comment') insertComment()
       if (option === 'fold') insertFold()
       finishStep()
     }
@@ -184,14 +183,6 @@ export function useInsertions(
     if (isWholeBlock && current !== pre && current.isConnected) current.remove()
     placeCaret(pre.firstChild!.firstChild!, text.length)
     reveal(pre)
-  }
-
-  function insertComment() {
-    const text = selectedText()
-    if (text) getCaret().deleteFromDocument()
-    const comment = drop(`<div class="cm">${escapeHtml(text).replace(/\n+/g, '<br>') || '<br>'}</div>`)
-    placeCaretAtEnd(comment)
-    reveal(comment)
   }
 
   /** os blocos selecionados passam para dentro da seção */
@@ -238,12 +229,7 @@ export function useInsertions(
     const quote = current?.closest('blockquote')
     if (quote?.dataset.c === kind) unwrapCallout(quote)
     else if (quote) Object.assign(quote.dataset, { c: kind, t: CALLOUTS[kind].name, i: CALLOUTS[kind].mark })
-    else if (
-      current &&
-      /^(P|DIV|H\d)$/.test(current.nodeName) &&
-      !isIn(current, '.fns,.cm') &&
-      current.textContent!.trim()
-    )
+    else if (current && /^(P|DIV|H\d)$/.test(current.nodeName) && !isIn(current, '.fns') && current.textContent!.trim())
       wrapInCallout(current, kind)
     else {
       const callout = drop(calloutBlock(kind, '<p><br></p>'))

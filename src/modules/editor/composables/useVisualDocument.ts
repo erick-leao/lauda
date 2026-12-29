@@ -143,7 +143,8 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
   /** guarda o que está na tela; do arquivo só muda o que a pessoa mudou */
   function readBack(options: { isStep?: boolean } = {}) {
     const element = visual.value
-    if (!element || !shown) return
+    // fora da página não há texto a guardar: salvar aqui apagaria o arquivo
+    if (!element?.isConnected || !shown) return
     ensureCheckboxes(element)
     if (shown.normalized === null) {
       const copy = document.createElement('div')

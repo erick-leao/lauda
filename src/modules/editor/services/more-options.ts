@@ -66,7 +66,7 @@ export const INSERT_OPTIONS: InsertOption[] = [
     label: t('Comentário'),
     icon: 'M4 4h12v9H9.5L6 16v-3H4z',
     hint: t('não aparece'),
-    tip: t('Anotação que só aparece aqui, fora da leitura'),
+    tip: t('Anotação que só aparece no código, fora da leitura'),
   },
 ]
 

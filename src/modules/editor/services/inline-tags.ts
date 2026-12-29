@@ -45,7 +45,7 @@ function selectedTexts(visual: HTMLElement, range: Range) {
     const text = walker.currentNode as Text
     if (!range.intersectsNode(text) || !text.nodeValue!.trim()) continue
     const parent = elementOf(text)
-    if (parent.closest('pre,.cm,[contenteditable=false]')) continue
+    if (parent.closest('pre,[contenteditable=false]')) continue
     const block = parent.closest(TEXT_BLOCKS)
     byBlock.set(block, [...(byBlock.get(block) || []), text])
   }

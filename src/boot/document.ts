@@ -8,7 +8,6 @@ page.classList.toggle('mac', isMac)
 
 const CSS_TEXTS = {
   '--text-page-break': t('Quebra de página'),
-  '--text-comment': t('Comentário'),
   '--text-caption': t('Escreva uma legenda'),
   '--text-missing-image': t('Imagem não encontrada:') + ' ',
 }

@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useEditorStore } from '../stores/editor.store'
 import type { Pane } from '../types/editor.types'
-import { lastBlockOf } from '../services/blocks'
+import { lastBlockOf, visibleBlocksOf } from '../services/blocks'
 import { getCaret, placeCaretAtEnd, select } from '../services/selection'
 import type { EditorSurface } from './useEditorSurface'
 
@@ -43,7 +43,9 @@ export function useInsertionPoint({ visual, visualScroller, source }: EditorSurf
   function middleOfScreen() {
     const rect = visualScroller.value!.getBoundingClientRect()
     const middle = rect.top + rect.height / 2
-    const block = [...visual.value!.children].filter((child) => child.getBoundingClientRect().top < middle).pop()
+    const block = visibleBlocksOf(visual.value!)
+      .filter((child) => child.getBoundingClientRect().top < middle)
+      .pop()
     if (!block) return null
     const range = document.createRange()
     range.selectNodeContents(block)
