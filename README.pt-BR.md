@@ -14,7 +14,7 @@
 | Linux, sem instalar | [Lauda-linux.AppImage](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.AppImage) |
 | Ubuntu 22.04, Debian 12 ou mais novos | [Lauda-linux.deb](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.deb) |
 
-Esta é a primeira versão. Vale guardar uma cópia da sua pasta.
+O Lauda ainda é novo. Vale guardar uma cópia da sua pasta. Veja [o que mudou em cada versão](https://github.com/erick-leao/lauda/releases).
 
 O Lauda ainda não tem assinatura digital, então o sistema mostra um aviso na primeira vez que você abre:
 

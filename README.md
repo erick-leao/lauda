@@ -14,7 +14,7 @@
 | Linux, no installation | [Lauda-linux.AppImage](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.AppImage) |
 | Ubuntu 22.04, Debian 12 or newer | [Lauda-linux.deb](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.deb) |
 
-This is the first version. It is worth keeping a copy of your folder.
+Lauda is still new. It is worth keeping a copy of your folder. See [what is new in each version](https://github.com/erick-leao/lauda/releases).
 
 Lauda is not signed yet, so the system shows a warning the first time you open it:
 
