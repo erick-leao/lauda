@@ -9,7 +9,7 @@ async function abre() {
   if (!p) { if (app) app.kill(); throw new Error('o WebView2 não respondeu'); }
   const ws = new WebSocket(p.webSocketDebuggerUrl), fila = new Map(); let n = 0; await new Promise((r, x) => { ws.onopen = r; ws.onerror = x; });
   ws.onmessage = e => { const m = JSON.parse(e.data), f = fila.get(m.id); if (f) { fila.delete(m.id); m.error ? f[1](new Error(m.error.message)) : f[0](m.result); } };
-  const cmd = (method, params = {}) => new Promise((r, x) => { fila.set(++n, [r, x]); ws.send(JSON.stringify({ id: n, method, params })); setTimeout(() => fila.delete(n) && x(new Error(method + ' não respondeu')), 20000); });
+  const cmd = (method, params = {}) => new Promise((r, x) => { const id = ++n; fila.set(id, [r, x]); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => fila.delete(id) && x(new Error(method + ' não respondeu')), 20000); });
   await cmd('Page.bringToFront');
   return {
     js: async expression => (await cmd('Runtime.evaluate', { expression, returnByValue: true, allowUnsafeEvalBlockedByCSP: false })).result.value,
