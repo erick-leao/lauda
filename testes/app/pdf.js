@@ -72,7 +72,20 @@ module.exports = () => require('./driver.js')('pdf', async t => {
   s = await exporta(T + '/não existe/x.pdf'); ok('um lugar que não dá para gravar avisa', /Não consegui salvar o PDF/.test(s.pergunta), s);
   await ex(() => { __app.setState({ mode: 'codigo', theme: 'light', note: null }); }); await vai('outro.md'); await w(400);
   s = await exporta(S + '/código.pdf'); p = fs.existsSync(S + '/código.pdf') ? olha(S + '/código.pdf') : {}; ok('do modo Código, sai igual, com a quebra de página', p.paginas === 2 && p.fontes.some(f => f.startsWith('Newsreader')), [s, p]);
+  if (process.platform === 'darwin') { // DIAGNÓSTICO, sai antes de juntar
+    const { rq } = t.canal, T0 = Date.now(), diz = async m => { const j = await rq({ faz: 'janela' }); console.log('diag', Date.now() - T0, m, JSON.stringify([j.chave, j.ativo, j.foco, j.folha]), JSON.stringify(await ex(() => window.__k.splice(0))), await ex(() => [document.hasFocus(), document.activeElement?.className?.slice?.(0, 20)].join())); };
+    await ex(() => { window.__k = []; const z = performance.now(); addEventListener('keydown', e => { __k.push([e.key, e.metaKey, e.isTrusted, e.defaultPrevented, Math.round(performance.now() - z)]); }); });
+    await diz('depois do quarto'); await ex(() => { __app.setState({ home: true }); }); await w(300);
+    for (const k of [['Ctrl', 'p'], ['x'], ['Ctrl', 'p'], ['Ctrl', 'k'], ['Esc']]) { await key(...k); await diz('início ' + k); await w(600); await diz('início +600 ' + k); }
+    await rq({ faz: 'frente' }); await w(300); await key('Ctrl', 'p'); await diz('início, trazido para a frente');
+    await ex(() => { __app.setState({ home: false, mode: 'visual' }); window.__n = 0; window.__guarda = __app.pedePdf(() => { window.__n++; }); }); await w(600); await diz('documento');
+    await key('Ctrl', 'p'); await diz('documento p'); await w(600); await diz('documento p +600'); await click('.doc p'); await key('Ctrl', 'p'); await diz('documento clicado p'); console.log('diag pedidos', await ex(() => window.__n));
+    await exporta(S + '/quinto.pdf'); for (let i = 0; i < 10; i++) { await c1(); } async function c1() { await key('x'); await diz('depois do quinto x'); }
+  }
   await ex(() => { __app.setState({ home: true }); window.__p = 0; addEventListener('keydown', e => { if (e.key === 'p') window.__p = e.defaultPrevented ? 1 : 2; }); }); await w(300);
-  await key('Ctrl', 'p'); ok('na tela inicial, o atalho não imprime o app', await ex(() => window.__p) === 1, await ex(() => window.__p));
+  // no Mac, o menu pega o ⌘P antes da página; nos outros, a página pega e impede a impressão do motor
+  await key('Ctrl', 'p'); ok('na tela inicial, o atalho não imprime o app', await ex(() => window.__p) === (process.platform === 'darwin' ? 0 : 1), await ex(() => window.__p));
+  await ex(() => { __app.setState({ home: false }); window.__n = 0; __app.pedePdf(() => { window.__n++; }); }); await w(300); await key('Ctrl', 'p'); await w(500);
+  ok('com um documento aberto, o atalho pede o PDF uma vez só', await ex(() => window.__n) === 1, await ex(() => window.__n));
 });
 if (require.main === module) module.exports().then(r => process.exit(r ? 1 : 0));

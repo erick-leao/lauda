@@ -32,7 +32,7 @@ function cria(DIC) {
     get raiz() { return pasta.root; }, path: () => docs.path, md: () => docs.content, mode: () => ao(MODO, editor.mode),
     get viz() { return texto()?.surface.visual.value; }, get ta() { return texto()?.surface.source.value; }, get vb() { return texto()?.surface.visualScroller.value; }, get cb() { return texto()?.surface.sourceScroller.value; },
     open: i => docs.open(docs.documents[i].path), abrir: p => pasta.open(p), reler: () => pasta.refresh(), create: p => pasta.createDocument(p, { focusEnd: true }), making: (tipo, dentro) => docs.startCreating(tipo === 'dir' ? 'folder' : 'document', dentro),
-    put: (i, m) => pasta.edit(docs.documents[i].path, m), addImages: f => texto().images.addFiles(f), sync: () => texto().tracker.sync(), pdf: destino => { loja('pdf').save({ path: docs.path, title: docs.title, content: docs.content }, destino); }, fmtViz: k => texto().toolbar.run(FMT[k] ?? k),
+    put: (i, m) => pasta.edit(docs.documents[i].path, m), addImages: f => texto().images.addFiles(f), sync: () => texto().tracker.sync(), pdf: destino => { loja('pdf').save({ path: docs.path, title: docs.title, content: docs.content }, destino); }, pedePdf: f => { loja('pdf').exportDocument = f; }, fmtViz: k => texto().toolbar.run(FMT[k] ?? k),
     setState: s => Object.entries(s).forEach(([k, v]) => muda[k](v)),
     renderVals: () => ({ goHome: app.goHome, title: docs.title, crumb: docs.folder }),
     rows: () => docs.rows.map(r => r.type === 'input' ? { row: false } : { row: true, lv: r.depth, name: r.name, chev: r.isCollapsible, on: r.isCurrent }),
