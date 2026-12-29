@@ -21,4 +21,4 @@ const conf = path.join(SAIDA, 'pri.xml'); roda('makepri.exe', 'createconfig', '/
 fs.writeFileSync(conf, fs.readFileSync(conf, 'utf8').replace(/<packaging>[\s\S]*?<\/packaging>/, ''));
 roda('makepri.exe', 'new', '/pr', PASTA, '/cf', conf, '/mn', path.join(PASTA, 'AppxManifest.xml'), '/of', path.join(PASTA, 'resources.pri'), '/o');
 roda('makeappx.exe', 'pack', '/d', PASTA, '/p', path.join(SAIDA, 'Lauda.msix'), '/o');
-console.log(`Lauda.msix ${versao}, ${id.identidade}` + (id.provisoria ? '. A identidade é provisória: serve para testar, e a loja não aceita.' : ''));
+console.log(`Lauda.msix ${versao}, ${id.identidade}`);
