@@ -1,4 +1,5 @@
 // Os cadernos guardados neste navegador, no IndexedDB: funciona também num endereço http comum, sem certificado.
+// O conteúdo fica separado e em bytes: a lista não precisa carregá-lo, e o Safari em janela privada recusa um Blob aqui.
 
 export interface StoredNotebook {
   /** o nome do ZIP; é também a chave, como o caminho de uma pasta no computador */
@@ -15,8 +16,8 @@ export interface StoredNotebook {
 export interface StoredFile {
   notebook: string
   path: string
-  /** null numa pasta */
-  content: Blob | null
+  isFolder: boolean
+  size: number
   /** muda a cada gravação; faz o papel da data do arquivo no disco */
   version: string
   modifiedAt: number
@@ -24,7 +25,8 @@ export interface StoredFile {
   attributes?: { external: number; madeBy: number }
 }
 
-const NAME = 'lauda'
+const NAME = 'lauda-cadernos'
+const TABLES = ['notebooks', 'files', 'contents']
 const VERSION = 1
 
 let opened: Promise<IDBDatabase> | undefined
@@ -40,6 +42,7 @@ function openDatabase() {
   request.onupgradeneeded = () => {
     request.result.createObjectStore('notebooks', { keyPath: 'name' })
     request.result.createObjectStore('files', { keyPath: ['notebook', 'path'] })
+    request.result.createObjectStore('contents')
   }
   return promised(request).then((database) => {
     // o navegador pode fechar o banco sozinho; a próxima leitura abre de novo
@@ -54,6 +57,7 @@ const filesOf = (notebook: string) => IDBKeyRange.bound([notebook], [notebook, [
 function tablesOf(transaction: IDBTransaction) {
   const notebooks = transaction.objectStore('notebooks')
   const files = transaction.objectStore('files')
+  const contents = transaction.objectStore('contents')
   return {
     notebook: (name: string): Promise<StoredNotebook | undefined> => promised(notebooks.get(name)),
     allNotebooks: (): Promise<StoredNotebook[]> => promised(notebooks.getAll()),
@@ -61,8 +65,12 @@ function tablesOf(transaction: IDBTransaction) {
     file: (notebook: string, path: string): Promise<StoredFile | undefined> => promised(files.get([notebook, path])),
     allFiles: (notebook: string): Promise<StoredFile[]> => promised(files.getAll(filesOf(notebook))),
     putFile: (file: StoredFile) => promised(files.put(file)),
+    content: (notebook: string, path: string): Promise<ArrayBuffer | undefined> =>
+      promised(contents.get([notebook, path])),
+    putContent: (notebook: string, path: string, bytes: ArrayBuffer) => promised(contents.put(bytes, [notebook, path])),
     async remove(notebook: string) {
       await promised(files.delete(filesOf(notebook)))
+      await promised(contents.delete(filesOf(notebook)))
       await promised(notebooks.delete(notebook))
     },
   }
@@ -77,7 +85,7 @@ export async function transact<T>(mode: IDBTransactionMode, work: (tables: Table
     opened = undefined
     throw error
   })
-  const transaction = database.transaction(['notebooks', 'files'], mode)
+  const transaction = database.transaction(TABLES, mode)
   const finished = new Promise<void>((resolve, reject) => {
     transaction.oncomplete = () => resolve()
     transaction.onabort = () => reject(transaction.error)

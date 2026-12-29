@@ -564,5 +564,5 @@
   "o caderno foi apagado deste navegador": "the notebook was deleted from this browser",
   "não é um arquivo ZIP, ou está danificado": "it is not a ZIP file, or it is damaged",
   "o ZIP tem senha": "the ZIP has a password",
-  "o que está no ZIP passa de 1 GB": "the contents of the ZIP are over 1 GB"
+  "o que está no ZIP passa de 500 MB": "the contents of the ZIP are over 500 MB"
 }

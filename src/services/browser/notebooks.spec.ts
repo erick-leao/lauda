@@ -10,19 +10,18 @@ type Notebooks = typeof import('./notebooks')
 let run: Commands['run']
 let notebooks: Notebooks
 
+const toBytes = (text: string) => new TextEncoder().encode(text).buffer as ArrayBuffer
+
 const zipOf = (files: Record<string, string | null>, prefix = '') =>
   writeZip(
     prefix,
-    Object.entries(files).map(([path, text]) => ({
-      path,
-      content: text === null ? null : new Blob([text]),
-      modifiedAt: Date.UTC(2024, 0, 1),
-    })),
+    Object.keys(files).map((path) => ({ path, modifiedAt: Date.UTC(2024, 0, 1) })),
+    async ({ path }) => (files[path] === null ? null : toBytes(files[path])),
   )
 
 async function contentsOf(zip: Blob) {
   const { prefix, items } = await readZip(zip)
-  const texts = await Promise.all(items.map(async ({ path, content }) => [path, (await content?.text()) ?? null]))
+  const texts = items.map(({ path, bytes }) => [path, bytes && new TextDecoder().decode(bytes)])
   return { prefix, files: Object.fromEntries(texts) }
 }
 
@@ -67,13 +66,18 @@ describe('abrir um ZIP', () => {
     expect(opened.raiz).toBe('Notas')
     expect(opened.docs.map(({ p }) => p)).toEqual(['a.md', 'b/c.MARKDOWN'])
     expect(opened.imagens).toEqual(['b/i.PNG'])
+    const { imageUrl } = await import('./images')
+    const address = imageUrl('Notas/b/i.PNG')
+    expect(address).toMatch(/^blob:/)
+    await run('listar')
+    expect(imageUrl('Notas/b/i.PNG')).toBe(address)
     expect(opened.vazias.sort()).toEqual(['vazia', 'vazia/dentro'])
     expect(await notebooks.listNotebooks()).toEqual([{ name: 'Notas', documentCount: 2, hasChanges: false }])
   })
 
   it('fora do UTF-8, abre só para leitura', async () => {
-    const latin = new Blob([new Uint8Array([0x61, 0xe7, 0x61])])
-    const zip = await writeZip('', [{ path: 'l1.md', content: latin, modifiedAt: 0 }])
+    const latin = new Uint8Array([0x61, 0xe7, 0x61]).buffer
+    const zip = await writeZip('', [{ path: 'l1.md', modifiedAt: 0 }], async () => latin)
     const { docs } = await open(await notebooks.importZip('x.zip', zip))
     expect(docs[0]).toMatchObject({ m: 'aça', ro: true })
   })

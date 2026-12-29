@@ -1,7 +1,6 @@
 // Os comandos que a interface pede ao programa em Rust (src-tauri/src/main.rs), aqui sobre os cadernos do navegador:
 // mesmos nomes, mesmas respostas e mesmas recusas. O "caminho" de um caderno é o nome dele.
 import { messageOf } from './errors'
-import { imageTypeOf } from './images'
 import * as notebooks from './notebooks'
 
 /** o caderno aberto, de que os outros comandos falam */
@@ -14,6 +13,8 @@ const toNative = ({ path, text, version, isReadOnly }: notebooks.NotebookDocumen
   ro: isReadOnly,
 })
 
+const toBytes = (text: string) => new TextEncoder().encode(text).buffer as ArrayBuffer
+
 const titleFrom = (path: string) =>
   path
     .split('/')
@@ -25,7 +26,7 @@ const COMMANDS = {
     const [name, ...rest] = caminho.split('/')
     const selected = rest.join('/') || null
     if (novo && selected && !(await notebooks.hasFile(name, selected)))
-      await notebooks.writeFile(name, selected, new Blob([`# ${titleFrom(selected)}\n`]), null)
+      await notebooks.writeFile(name, selected, toBytes(`# ${titleFrom(selected)}\n`), null)
     const { documents, images, emptyFolders, isTruncated } = await notebooks.openNotebook(name)
     root = name
     return {
@@ -45,9 +46,9 @@ const COMMANDS = {
   },
   ler: async ({ p }: { p: string }) => toNative(await notebooks.readDocument(root, p)),
   gravar: ({ base, p, m, visto }: { base: string; p: string; m: string; visto: string | null }) =>
-    notebooks.writeFile(base, p, new Blob([m]), visto),
+    notebooks.writeFile(base, p, toBytes(m), visto),
   gravar_imagem: ({ p, dados }: { p: string; dados: number[] }) =>
-    notebooks.writeFile(root, p, new Blob([new Uint8Array(dados)], { type: imageTypeOf(p) }), null),
+    notebooks.writeFile(root, p, new Uint8Array(dados).buffer, null),
   criar_pasta: ({ p }: { p: string }) => notebooks.createFolder(root, p),
 }
 

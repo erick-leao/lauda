@@ -2,7 +2,7 @@
 // As regras são as mesmas do programa: src-tauri/src/arquivos.rs.
 import { transact, type StoredFile, type StoredNotebook, type Tables } from './database'
 import { CommandError } from './errors'
-import { imageTypeOf, showImages } from './images'
+import { hideOtherImages, imageTypeOf, showImages } from './images'
 import { readZip, writeZip } from './zip'
 
 const MAX_DOCUMENTS = 4000
@@ -77,8 +77,12 @@ export async function importZip(fileName: string, zip: Blob): Promise<string> {
   const name = await transact('readwrite', async (tables) => {
     const free = await freeName(tables, notebookNameFrom(fileName), true)
     await tables.remove(free)
-    for (const item of items) await tables.putFile({ ...item, notebook: free, version: nextVersion() })
-    const documentCount = items.filter(({ path, content }) => content && isDocument(path) && !isHidden(path)).length
+    for (const { bytes, ...item } of items) {
+      const [isFolder, size] = [!bytes, bytes?.byteLength ?? 0]
+      await tables.putFile({ ...item, notebook: free, isFolder, size, version: nextVersion() })
+      if (bytes) await tables.putContent(free, item.path, bytes)
+    }
+    const documentCount = items.filter(({ path, bytes }) => bytes && isDocument(path) && !isHidden(path)).length
     await tables.putNotebook({ ...newNotebook(free, prefix), documentCount })
     return free
   })
@@ -102,7 +106,7 @@ export async function exportZip(name: string): Promise<{ zip: Blob; confirm: () 
     notebook: await existing(tables, name),
     files: await tables.allFiles(name),
   }))
-  const zip = await writeZip(notebook.prefix, files)
+  const zip = await writeZip(notebook.prefix, files, async (file) => (file.isFolder ? null : readBytes(file)))
   return {
     zip,
     async confirm() {
@@ -129,6 +133,12 @@ async function existing(tables: Tables, name: string): Promise<StoredNotebook> {
   return notebook
 }
 
+async function readBytes({ notebook, path }: StoredFile): Promise<ArrayBuffer> {
+  const bytes = await transact('readonly', (tables) => tables.content(notebook, path))
+  if (!bytes) throw new CommandError('o caderno foi apagado deste navegador')
+  return bytes
+}
+
 export interface NotebookDocument {
   path: string
   text: string
@@ -137,8 +147,7 @@ export interface NotebookDocument {
 }
 
 /** fora do UTF-8 o texto aparece, mas gravar mudaria o que está nele */
-async function toDocument({ path, content, version }: StoredFile): Promise<NotebookDocument> {
-  const bytes = await content!.arrayBuffer()
+function toDocument({ path, version }: StoredFile, bytes: ArrayBuffer): NotebookDocument {
   try {
     const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
     return { path, text, version, isReadOnly: false }
@@ -147,15 +156,22 @@ async function toDocument({ path, content, version }: StoredFile): Promise<Noteb
   }
 }
 
-function listingOf(name: string, files: StoredFile[]) {
+async function listingOf(name: string, files: StoredFile[]) {
   const visible = files.filter(({ path }) => !isHidden(path))
-  const documents = visible.filter(({ path, content }) => content && isDocument(path))
-  const images = visible.filter(({ path, content }) => content && imageTypeOf(path))
-  showImages(images.map(({ path, content, version }) => ({ fullPath: `${name}/${path}`, content: content!, version })))
+  const documents = visible.filter(({ path, isFolder }) => !isFolder && isDocument(path))
+  const images = visible.filter(({ path, isFolder }) => !isFolder && imageTypeOf(path))
+  await showImages(
+    name,
+    images.map((image) => ({
+      path: image.path,
+      version: image.version,
+      read: () => readBytes(image),
+    })),
+  )
 
-  const withFiles = new Set(files.filter(({ content }) => content).flatMap(({ path }) => foldersAbove(path)))
+  const withFiles = new Set(files.filter(({ isFolder }) => !isFolder).flatMap(({ path }) => foldersAbove(path)))
   const folders = new Set(
-    visible.filter(({ content }) => !content).flatMap(({ path }) => [path, ...foldersAbove(path)]),
+    visible.filter(({ isFolder }) => isFolder).flatMap(({ path }) => [path, ...foldersAbove(path)]),
   )
   return {
     documents: documents.slice(0, MAX_DOCUMENTS),
@@ -178,9 +194,15 @@ export async function openNotebook(name: string) {
     return tables.allFiles(name)
   })
   announce()
-  const { documents, ...listing } = listingOf(name, files)
-  const readable = documents.filter(({ content }) => content!.size <= MAX_DOCUMENT_BYTES)
-  return { ...listing, documents: await Promise.all(readable.map(toDocument)) }
+  const { documents, ...listing } = await listingOf(name, files)
+  const readable = documents.filter(({ size }) => size <= MAX_DOCUMENT_BYTES)
+  const contents = await transact('readonly', (tables) =>
+    Promise.all(readable.map(({ path }) => tables.content(name, path))),
+  )
+  // outra aba apagou o caderno no meio da leitura
+  if (contents.includes(undefined)) throw new CommandError('sumiu')
+  hideOtherImages(name)
+  return { ...listing, documents: readable.map((file, i) => toDocument(file, contents[i]!)) }
 }
 
 export async function listFiles(name: string) {
@@ -197,21 +219,33 @@ export const hasFile = async (name: string, path: string) =>
   !!(await transact('readonly', (tables) => tables.file(name, path)))
 
 export async function readDocument(name: string, path: string) {
-  const file = await transact('readonly', (tables) => tables.file(name, path))
-  if (!file?.content) throw new CommandError('sumiu')
-  if (file.content.size > MAX_DOCUMENT_BYTES) throw new CommandError('grande demais')
-  return toDocument(file)
+  const { file, bytes } = await transact('readonly', async (tables) => ({
+    file: await tables.file(name, path),
+    bytes: await tables.content(name, path),
+  }))
+  if (!file || !bytes) throw new CommandError('sumiu')
+  if (file.size > MAX_DOCUMENT_BYTES) throw new CommandError('grande demais')
+  return toDocument(file, bytes)
 }
 
 /** `seen` é a versão que a tela conhece: se o arquivo já é outro, não grava por cima */
-export async function writeFile(name: string, path: string, content: Blob, seen: string | null) {
+export async function writeFile(name: string, path: string, bytes: ArrayBuffer, seen: string | null) {
   const version = await transact('readwrite', async (tables) => {
     const notebook = await existing(tables, name)
     const before = await tables.file(name, path)
     if (seen === null && before) throw new CommandError('existe')
     if (seen !== null && before?.version !== seen) throw new CommandError('mudou')
     const next = nextVersion()
-    await tables.putFile({ ...before, notebook: name, path, content, version: next, modifiedAt: Date.now() })
+    await tables.putFile({
+      ...before,
+      notebook: name,
+      path,
+      isFolder: false,
+      size: bytes.byteLength,
+      version: next,
+      modifiedAt: Date.now(),
+    })
+    await tables.putContent(name, path, bytes)
     await tables.putNotebook({
       ...notebook,
       changes: notebook.changes + 1,
@@ -227,7 +261,14 @@ export async function createFolder(name: string, path: string) {
   await transact('readwrite', async (tables) => {
     const notebook = await existing(tables, name)
     if (await tables.file(name, path)) return
-    await tables.putFile({ notebook: name, path, content: null, version: nextVersion(), modifiedAt: Date.now() })
+    await tables.putFile({
+      notebook: name,
+      path,
+      isFolder: true,
+      size: 0,
+      version: nextVersion(),
+      modifiedAt: Date.now(),
+    })
     await tables.putNotebook({ ...notebook, changes: notebook.changes + 1 })
   })
   announce()

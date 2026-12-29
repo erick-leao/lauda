@@ -3,20 +3,27 @@ import {
   BlobReader,
   BlobWriter,
   configure,
+  Uint8ArrayReader,
+  Uint8ArrayWriter,
   ZipReader,
   ZipWriter,
   type Entry,
 } from '@zip.js/zip.js/lib/zip-core-native.js'
 import type { StoredFile } from './database'
 import { CommandError } from './errors'
-import { imageTypeOf } from './images'
 
 // a própria página faz o trabalho: a política de segurança dela não aceita programas criados na hora
 configure({ useWebWorkers: false })
 
-export type ZipItem = Pick<StoredFile, 'path' | 'content' | 'modifiedAt' | 'attributes'>
+type Details = Pick<StoredFile, 'path' | 'modifiedAt' | 'attributes'>
 
-const MAX_BYTES = 1024 ** 3
+export interface ZipItem extends Details {
+  /** null numa pasta */
+  bytes: ArrayBuffer | null
+}
+
+/** tudo passa pela memória de uma vez, para o caderno entrar inteiro ou não entrar */
+const MAX_BYTES = 500 * 1024 ** 2
 
 /** os bytes 128 a 255 na tabela do DOS que o Windows usa em português e em outras línguas da Europa Ocidental */
 const CP850 =
@@ -44,12 +51,12 @@ export const cleanPath = (name: string) =>
 const isMacLeftover = (path: string) => /^__MACOSX(\/|$)/.test(path)
 
 /** a pasta que envolve tudo, com "/" no fim; vazio se há algo fora dela */
-export function commonFolder(items: Pick<ZipItem, 'path' | 'content'>[]): string {
+export function commonFolder(items: Pick<ZipItem, 'path' | 'bytes'>[]): string {
   const [first] = items
   if (!first) return ''
   const folder = first.path.split('/')[0]
-  const isInside = ({ path, content }: Pick<ZipItem, 'path' | 'content'>) =>
-    path.startsWith(folder + '/') || (path === folder && content === null)
+  const isInside = ({ path, bytes }: Pick<ZipItem, 'path' | 'bytes'>) =>
+    path.startsWith(folder + '/') || (path === folder && bytes === null)
   return items.every(isInside) ? folder + '/' : ''
 }
 
@@ -62,10 +69,12 @@ async function readEntries(reader: ZipReader<Blob>) {
   }
 }
 
-async function readContent(entry: Entry, path: string): Promise<Blob | null> {
+async function readBytes(entry: Entry): Promise<ArrayBuffer | null> {
   if (entry.directory) return null
   try {
-    return await entry.getData(new BlobWriter(imageTypeOf(path) ?? ''), { checkSignature: true })
+    const bytes = await entry.getData(new Uint8ArrayWriter(), { checkSignature: true })
+    // sem sobras em volta, que iriam junto para o banco
+    return bytes.slice().buffer
   } catch {
     throw new CommandError('não é um arquivo ZIP, ou está danificado')
   }
@@ -75,7 +84,7 @@ export async function readZip(zip: Blob): Promise<{ prefix: string; items: ZipIt
   const entries = await readEntries(new ZipReader(new BlobReader(zip)))
   if (entries.some((entry) => entry.encrypted)) throw new CommandError('o ZIP tem senha')
   if (entries.reduce((total, entry) => total + entry.uncompressedSize, 0) > MAX_BYTES)
-    throw new CommandError('o que está no ZIP passa de 1 GB')
+    throw new CommandError('o que está no ZIP passa de 500 MB')
 
   const items = new Map<string, ZipItem>()
   for (const entry of entries) {
@@ -83,7 +92,7 @@ export async function readZip(zip: Blob): Promise<{ prefix: string; items: ZipIt
     if (!path || isMacLeftover(path)) continue
     items.set(path, {
       path,
-      content: await readContent(entry, path),
+      bytes: await readBytes(entry),
       modifiedAt: entry.lastModDate.getTime(),
       attributes: { external: entry.externalFileAttributes, madeBy: entry.versionMadeBy },
     })
@@ -104,14 +113,22 @@ export async function readZip(zip: Blob): Promise<{ prefix: string; items: ZipIt
 const isCompressed = (path: string) =>
   /\.(png|jpe?g|gif|webp|avif|zip|gz|7z|mp[34]|mov|pdf|docx|xlsx|pptx)$/i.test(path)
 
-export async function writeZip(prefix: string, items: ZipItem[]): Promise<Blob> {
+/** o conteúdo é lido um por vez, só quando chega a hora dele; null é uma pasta */
+export async function writeZip<T extends Details>(
+  prefix: string,
+  items: T[],
+  read: (item: T) => Promise<ArrayBuffer | null>,
+): Promise<Blob> {
   const writer = new ZipWriter(new BlobWriter('application/zip'))
-  for (const { path, content, modifiedAt, attributes } of items)
-    await writer.add(prefix + path, content ? new BlobReader(content) : undefined, {
-      directory: !content,
+  for (const item of items) {
+    const { path, modifiedAt, attributes } = item
+    const bytes = await read(item)
+    await writer.add(prefix + path, bytes ? new Uint8ArrayReader(new Uint8Array(bytes)) : undefined, {
+      directory: !bytes,
       lastModDate: new Date(modifiedAt),
       ...(isCompressed(path) && { level: 0 }),
       ...(attributes && { externalFileAttributes: attributes.external, versionMadeBy: attributes.madeBy }),
     })
+  }
   return writer.close()
 }

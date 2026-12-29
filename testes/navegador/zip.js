@@ -156,7 +156,8 @@ function ok(nome, certo, visto) {
     ok('troca de idioma', true);
     ok('sem erros na página', erros.length === 0, erros);
   } catch (e) {
-    ok('chegar ao fim', false, e.stack);
+    const aviso = await inicio.locator('.erro').innerText({ timeout: 500 }).catch(() => '');
+    ok('chegar ao fim', false, [aviso, erros, e.stack]);
     await foto('erro').catch(() => {});
   } finally {
     await navegador.close();
