@@ -77,16 +77,14 @@ Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to
 Anyone can put Lauda on a server, or on their own computer, and use it in the browser:
 
 ```sh
-git clone https://github.com/erick-leao/lauda.git
-cd lauda
-docker compose up -d
+docker run -d -p 8080:8080 --restart unless-stopped ghcr.io/erick-leao/lauda
 ```
 
 Open <http://localhost:8080>, choose a ZIP with your files, edit, and download everything back in a ZIP. What Lauda does not show, such as other files, dates and empty folders, comes back as it was.
 
 The server only delivers the page: there are no accounts, and your files never reach it. They stay in the browser you are using, even if you close the page, until you delete them there. A browser can clear what it stores, so download the ZIP when you finish.
 
-It works over plain HTTP. To offer it on the internet, put it behind a proxy with HTTPS, such as Caddy or Traefik.
+It works over plain HTTP. To offer it on the internet, put it behind a proxy with HTTPS, such as Caddy or Traefik. To build the image from the source, clone the repository and run `docker compose up -d`.
 
 ## In VS Code
 
