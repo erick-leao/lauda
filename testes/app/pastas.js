@@ -7,6 +7,8 @@ grava('governanca/headcount.md', '# Headcount\n'); grava('governanca/headcount/t
 module.exports = () => require('./driver.js')('pastas', async t => {
   const { ex, w, click, type, key, foto, ok } = t;
   const lista = () => ex(() => __app.rows().filter(r => r.row).map(r => '  '.repeat(r.lv) + r.name + (r.chev ? '/' : '') + (r.on ? '*' : ''))), cur = () => ex(() => __app.path());
+  // grava meio segundo depois, e o disco de uma máquina ocupada pode demorar bem mais que isso
+  const gravou = async p => { const f = path.join(D, p); for (let i = 0; i < 80 && !fs.existsSync(f); i++) await w(100); return fs.existsSync(f) && fs.readFileSync(f, 'utf8'); };
   const nome = async (n, q = '.nm') => { await ex((n, q) => { document.querySelectorAll('[data-alvo]').forEach(e => e.removeAttribute('data-alvo')); [...document.querySelectorAll('nav .rw')].find(r => r.querySelector('.nm').textContent === n).querySelector(q).dataset.alvo = 1; }, n, q); await click('[data-alvo]'); await w(250); };
   await ex(d => { __app.setState({ side: true }); __app.abrir(d); }, D); await w(800); let L = await lista();
   ok('some da lista o que é página da pasta', L.join('|') === 'glossary|index*|governanca/|  headcount/|    index|    teste|  raci|indicadores/|  dora-metrics|  selo/|    regras', L);
@@ -20,8 +22,8 @@ module.exports = () => require('./driver.js')('pastas', async t => {
   await nome('headcount'); ok('arquivo ao lado da pasta', await cur() === 'governanca/headcount.md', await cur());
   await nome('index'); await w(200); await click('.doc a'); await w(300); ok('link para a pasta', await cur() === 'indicadores/index.md', await cur());
   await ex(() => { __app.making('doc', 'indicadores/dora-metrics'); }); await w(200); await type('Metas'); await key('Enter'); await w(900); L = await lista();
-  ok('criar dentro de pasta que só tinha a página', fs.existsSync(path.join(D, 'indicadores/dora-metrics/Metas.md')) && L.includes('  dora-metrics/') && L.includes('    Metas*'), L);
+  ok('criar dentro de pasta que só tinha a página', await gravou('indicadores/dora-metrics/Metas.md') && L.includes('  dora-metrics/') && L.includes('    Metas*'), L);
   await ex(() => { __app.making('doc', 'governanca'); }); await w(200); await type('index'); await key('Enter'); await w(900); L = await lista();
-  ok('criar o index dá página à pasta', fs.readFileSync(path.join(D, 'governanca/index.md'), 'utf8').startsWith('# governanca\n') && L.includes('governanca/*'), L); await foto('3');
+  ok('criar o index dá página à pasta', /^# governanca\n/.test(await gravou('governanca/index.md')) && L.includes('governanca/*'), L); await foto('3');
 });
 if (require.main === module) module.exports().then(r => process.exit(r ? 1 : 0));
