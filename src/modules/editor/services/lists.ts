@@ -34,18 +34,26 @@ export function keepCaretInText(blockAtCaret: () => Element | null, change: () =
   const { isCollapsed, anchorNode, anchorOffset } = getCaret()
   const before = blockAtCaret()
   const length = before && isCollapsed ? textBeforeCaret(before).length : 0
+  const text = anchorNode?.nodeValue
   change()
   const after = blockAtCaret()
   if (!after || textBeforeCaret(after).length >= length) return
-  if (anchorNode?.nodeType === Node.TEXT_NODE && after.contains(anchorNode)) placeCaret(anchorNode, anchorOffset)
+  // o navegador pode ter feito uma cópia do texto: vale a que diz o mesmo
+  const copies = text ? textsOf(after).filter((node) => node.data === text) : []
+  if (copies.length === 1) placeCaret(copies[0], anchorOffset)
   else placeCaretAfterText(after, length)
 }
 
+function textsOf(element: Element) {
+  const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+  const texts: Text[] = []
+  while (walker.nextNode()) texts.push(walker.currentNode as Text)
+  return texts
+}
+
 function placeCaretAfterText(element: Element, length: number) {
-  const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
   let rest = length
-  while (texts.nextNode()) {
-    const text = texts.currentNode as Text
+  for (const text of textsOf(element)) {
     if (rest <= text.length) return placeCaret(text, rest)
     rest -= text.length
   }

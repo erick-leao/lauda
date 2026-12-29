@@ -18,6 +18,7 @@ function cria(DIC) {
   };
   const app = loja('app'), docs = loja('documents'), editor = loja('editor'), pasta = loja('folder'), texto = () => entregue('editor'), dg = () => entregue('diagram-editor');
   const MODO = { visual: 'visual', codigo: 'code', dividido: 'split' }, SALVO = { ok: 'saved', indo: 'saving', erro: 'error' }, ao = (o, v) => Object.keys(o).find(k => o[k] === v);
+  const FMT = { b: 'bold', i: 'italic', s: 'strike', q: 'quote', ul: 'bullets', ol: 'numbers', task: 'tasks' };
   const POP = { look: 'look', table: 'table', image: 'image', mm: 'diagram', more: 'more', fx: 'formula', lang: 'language', novo: 'new-item' };
   const muda = {
     home: v => { app.isHomeOpen = v; }, theme: v => { app.theme = v; }, side: v => { app.sidebarChoice = v; }, out: v => { loja('outline').choice = v; }, mode: v => { editor.mode = MODO[v]; }, pop: v => { app.popover = v ? POP[v] : null; },
@@ -31,7 +32,7 @@ function cria(DIC) {
     get raiz() { return pasta.root; }, path: () => docs.path, md: () => docs.content, mode: () => ao(MODO, editor.mode),
     get viz() { return texto()?.surface.visual.value; }, get ta() { return texto()?.surface.source.value; }, get vb() { return texto()?.surface.visualScroller.value; }, get cb() { return texto()?.surface.sourceScroller.value; },
     open: i => docs.open(docs.documents[i].path), abrir: p => pasta.open(p), reler: () => pasta.refresh(), create: p => pasta.createDocument(p, { focusEnd: true }), making: (tipo, dentro) => docs.startCreating(tipo === 'dir' ? 'folder' : 'document', dentro),
-    put: (i, m) => pasta.edit(docs.documents[i].path, m), addImages: f => texto().images.addFiles(f), sync: () => texto().tracker.sync(),
+    put: (i, m) => pasta.edit(docs.documents[i].path, m), addImages: f => texto().images.addFiles(f), sync: () => texto().tracker.sync(), fmtViz: k => texto().toolbar.run(FMT[k] ?? k),
     setState: s => Object.entries(s).forEach(([k, v]) => muda[k](v)),
     renderVals: () => ({ goHome: app.goHome, title: docs.title, crumb: docs.folder }),
     rows: () => docs.rows.map(r => r.type === 'input' ? { row: false } : { row: true, lv: r.depth, name: r.name, chev: r.isCollapsible, on: r.isCurrent }),

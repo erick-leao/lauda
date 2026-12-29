@@ -266,7 +266,6 @@
   "Puxe as setas de um objeto ou grupo para ligar ou criar. Shift e clique escolhe vários.": "Pull the arrows of an object or group to connect or create. Shift-click selects several.",
   "Puxe as setas de um objeto ou grupo para ligar ou criar.": "Pull the arrows of an object or group to connect or create.",
   "Este tipo muda pelo código ao lado. O desenho acompanha.": "This type is edited in the code beside it. The drawing follows along.",
-  "Diagrama": "Diagram",
   "Desfazer ({0})": "Undo ({0})",
   "Refazer ({0})": "Redo ({0})",
   "Ocultar código": "Hide code",
@@ -441,7 +440,6 @@
   "A fórmula ainda não está completa": "The formula is not complete yet",
   "Ainda não dá para desenhar este diagrama. Clique para corrigir o código.": "This diagram cannot be drawn yet. Click to fix the code.",
   "Nova pasta": "New folder",
-  "Nenhum arquivo .md nessa pasta.": "No .md files in this folder.",
   "Viagens/Roteiro/Dia 2.md": "Trips/Itinerary/Day 2.md",
   "Notas/Lista de leitura.md": "Notes/Reading list.md",
   "Notas/Mais do Markdown.md": "Notes/More Markdown.md",
@@ -534,5 +532,7 @@
   "  \"Nova fatia\" : 10": "  \"New slice\" : 10",
   "pie showData\n  \"Leitura\" : 45\n  \"Escrita\" : 35\n  \"Revisão\" : 20": "pie showData\n  \"Reading\" : 45\n  \"Writing\" : 35\n  \"Review\" : 20",
   "  Novo período : Evento": "  New period : Event",
-  "timeline\n  Janeiro : Ideia\n  Fevereiro : Desenho : Protótipo\n  Março : Lançamento": "timeline\n  January : Idea\n  February : Design : Prototype\n  March : Launch"
+  "timeline\n  Janeiro : Ideia\n  Fevereiro : Desenho : Protótipo\n  Março : Lançamento": "timeline\n  January : Idea\n  February : Design : Prototype\n  March : Launch",
+  "Escreva uma legenda": "Write a caption",
+  "Imagem não encontrada:": "Image not found:"
 }
