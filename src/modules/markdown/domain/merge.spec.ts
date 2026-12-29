@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mergeEdit } from './merge'
+import { joinEdits, mergeEdit } from './merge'
 
 describe('mergeEdit', () => {
   it.each([
@@ -45,5 +45,60 @@ describe('mergeEdit', () => {
         problems.push({ original, normalized, edited, merged })
     }
     expect(problems).toEqual([])
+  })
+})
+
+describe('juntar o que mudou dos dois lados', () => {
+  const join = (base: string, mine: string, theirs: string) => joinEdits(base, mine, theirs)
+  const clean = (content: string) => ({ content, hasConflict: false })
+
+  it('fica com as mudanças dos dois, em qualquer ordem', () => {
+    expect(join('a\nb\nc', 'A\nb\nc', 'a\nb\nC')).toEqual(clean('A\nb\nC'))
+    expect(join('a\nb\nc', 'a\nb\nC', 'A\nb\nc')).toEqual(clean('A\nb\nC'))
+  })
+
+  it('não perde uma linha nova encostada na que mudou', () => {
+    expect(join('a', 'A', 'a\n\nnova')).toEqual(clean('A\n\nnova'))
+    expect(join('a', 'a\n\nnova', 'A')).toEqual(clean('A\n\nnova'))
+    expect(join('a\nb', 'a\nB', 'a\nnova\nb')).toEqual(clean('a\nnova\nB'))
+  })
+
+  it('fica com as duas linhas novas no mesmo lugar', () => {
+    expect(join('a\nb', 'a\ndaqui\nb', 'a\nde lá\nb')).toEqual(clean('a\nde lá\ndaqui\nb'))
+  })
+
+  it('nas mesmas linhas vale a mudança daqui, e avisa', () => {
+    expect(join('a\nb\nc', 'a\ndaqui\nc', 'a\nde lá\nC')).toEqual({ content: 'a\ndaqui\nc', hasConflict: true })
+  })
+
+  it('casos sorteados: o que foi escrito aqui fica sempre, e o de lá só falta com aviso', () => {
+    let seed = 11
+    const random = (limit: number) => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) % limit
+    const change = (lines: string[], prefix: string) => {
+      const changed = [...lines]
+      for (let k = 1 + random(3); k > 0; k--) {
+        const isNew = random(2) === 0
+        changed.splice(random(changed.length + 1), isNew ? 0 : 1, prefix + random(999))
+      }
+      return changed
+    }
+    const isMissing = (text: string, prefix: string, content: string) =>
+      text.split('\n').some((line) => line.startsWith(prefix) && !content.split('\n').includes(line))
+    for (let n = 0; n < 2000; n++) {
+      const base = Array.from({ length: 1 + random(8) }, () => 'b' + random(6))
+      const [mine, theirs] = [change(base, 'daqui').join('\n'), change(base, 'lá').join('\n')]
+      const { content, hasConflict } = join(base.join('\n'), mine, theirs)
+      expect(isMissing(mine, 'daqui', content)).toBe(false)
+      if (!hasConflict) expect(isMissing(theirs, 'lá', content)).toBe(false)
+    }
+  })
+
+  it('a mesma mudança dos dois lados entra uma vez só', () => {
+    expect(join('a\nb', 'a\nB', 'a\nB')).toEqual(clean('a\nB'))
+  })
+
+  it('sem mudança de um dos lados, fica o outro', () => {
+    expect(join('a\nb', 'a\nb', 'x\ny\nz')).toEqual(clean('x\ny\nz'))
+    expect(join('a\nb', 'x', 'a\nb')).toEqual(clean('x'))
   })
 })

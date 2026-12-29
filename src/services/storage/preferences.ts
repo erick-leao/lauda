@@ -1,5 +1,6 @@
 // O que o Lauda lembra entre uma vez e outra. Fica num registro só, "lauda", com chaves curtas que já estão
-// gravadas nos computadores de quem usa; por isso os nomes daqui não mudam.
+// gravadas nos computadores de quem usa; por isso os nomes daqui não mudam. No VS Code, quem guarda é a extensão.
+import { isVsCode, request, setup } from '@/services/vscode/client'
 import type { PageWidth, ReadingLook, ReadingStyle, Theme } from '@/types/reading.types'
 
 export interface StoredRecent {
@@ -23,7 +24,10 @@ interface Stored {
 
 const KEY = 'lauda'
 
+let inVsCode: Stored = setup?.preferences ?? {}
+
 function readAll(): Stored {
+  if (isVsCode) return inVsCode
   try {
     return JSON.parse(localStorage.getItem(KEY) || '{}')
   } catch {
@@ -36,6 +40,11 @@ function get<K extends keyof Stored>(key: K): Stored[K] {
 }
 
 function set<K extends keyof Stored>(key: K, value: Stored[K]) {
+  if (isVsCode) {
+    inVsCode = { ...inVsCode, [key]: value }
+    request('lembrar', { chave: key, valor: value })
+    return
+  }
   try {
     localStorage.setItem(KEY, JSON.stringify({ ...readAll(), [key]: value }))
   } catch {

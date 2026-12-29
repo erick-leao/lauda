@@ -5,3 +5,8 @@ saida/
 src-tauri/gen/
 testes/app/fotos/
 lauda-final.exe
+vscode/dist/
+vscode/icons/
+vscode/icon.png
+vscode/LICENSE
+vscode/LICENCAS-DE-TERCEIROS.md

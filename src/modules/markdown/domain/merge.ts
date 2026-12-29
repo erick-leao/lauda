@@ -171,3 +171,59 @@ export function mergeEdit(original: string, normalized: string, edited: string):
   copyBaseUntil(base.length)
   return out.join('\n')
 }
+
+/** as duas mudanças mexem nas mesmas linhas; só encostar não conta */
+const overlaps = (p: number[], q: number[]) => p[0] < q[1] && q[0] < p[1]
+
+/**
+ * Junta o que duas pessoas, ou dois programas, mudaram no mesmo texto ao mesmo tempo. Ficam as mudanças dos dois; onde
+ * mexeram nas mesmas linhas vale a daqui, e `hasConflict` avisa.
+ * @param base o último texto em que os dois concordavam
+ */
+export function joinEdits(base: string, mine: string, theirs: string): { content: string; hasConflict: boolean } {
+  const lines = base.split('\n')
+  const sideOf = (text: string) => {
+    const own = text.split('\n')
+    /** shift: quantas linhas este lado já cresceu em relação à base */
+    return { own, changes: diffLines(lines, own), shift: 0 }
+  }
+  const here = sideOf(mine)
+  const there = sideOf(theirs)
+  const out: string[] = []
+  let line = 0
+  let hasConflict = false
+
+  /** quem muda primeiro; no mesmo ponto, uma linha nova entra antes do que foi trocado, e a de lá antes da daqui */
+  const isFirst = (a?: Change, b?: Change) => !!a && (!b || a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]))
+
+  while (here.changes.length || there.changes.length) {
+    const first = isFirst(there.changes[0], here.changes[0]) ? there : here
+    const area = first.changes[0].slice(0, 2)
+    const [start] = area
+    const before = [here.shift, there.shift]
+    const changed = new Set<typeof here>()
+    const take = (side: typeof here) => {
+      const [, toA, , toB] = side.changes.shift()!
+      area[1] = Math.max(area[1], toA)
+      side.shift = toB - toA
+      changed.add(side)
+    }
+    take(first)
+    for (let grew = true; grew;) {
+      grew = false
+      for (const side of [here, there])
+        while (side.changes.length && overlaps(side.changes[0], area)) {
+          take(side)
+          grew = true
+        }
+    }
+    const [, end] = area
+    const areaOf = (side: typeof here, shift: number) => side.own.slice(start + shift, end + side.shift)
+    const winner = changed.has(here) ? areaOf(here, before[0]) : areaOf(there, before[1])
+    if (changed.size === 2 && winner.join('\n') !== areaOf(there, before[1]).join('\n')) hasConflict = true
+    out.push(...lines.slice(line, start), ...winner)
+    line = end
+  }
+  out.push(...lines.slice(line))
+  return { content: out.join('\n'), hasConflict }
+}

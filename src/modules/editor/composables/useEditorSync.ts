@@ -5,6 +5,7 @@ import { highlightMarkdown } from '@/modules/markdown'
 import { useAppStore } from '@/stores/app.store'
 import { slug } from '@/utils/text'
 import { emptyParagraph } from '@/utils/dom'
+import { moveOffset } from '../services/caret-offset'
 import { placeCaret } from '../services/selection'
 import { useEditorStore } from '../stores/editor.store'
 import type { FormatTracker } from './useActiveFormats'
@@ -32,13 +33,21 @@ export function useEditorSync(surface: EditorSurface, { insertion, tracker, cont
 
   let coloredSource: string | null = null
 
+  /** o texto mudou por fora com a pessoa no Código: o cursor continua no mesmo lugar */
+  function replaceSource(field: HTMLTextAreaElement, markdown: string) {
+    const { value: before, selectionStart, selectionEnd } = field
+    field.value = markdown
+    if (document.activeElement === field)
+      field.setSelectionRange(moveOffset(before, markdown, selectionStart), moveOffset(before, markdown, selectionEnd))
+  }
+
   function renderSource() {
     if (!source.value || !sourceColors.value) {
       coloredSource = null
       return
     }
     const markdown = documents.content
-    if (source.value.value !== markdown) source.value.value = markdown
+    if (source.value.value !== markdown) replaceSource(source.value, markdown)
     if (coloredSource === markdown) return
     sourceColors.value.innerHTML = highlightMarkdown(markdown)
     coloredSource = markdown

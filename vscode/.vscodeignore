@@ -1,0 +1,8 @@
+**
+!dist/**
+!icons/**
+!icon.png
+!package.nls*.json
+!README.md
+!LICENSE
+!LICENCAS-DE-TERCEIROS.md

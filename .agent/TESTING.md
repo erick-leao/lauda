@@ -9,6 +9,7 @@
 | `npm run montar && cargo test --manifest-path src-tauri/Cargo.toml` | Leitura e gravação no disco | Mudou algo em `src-tauri/` |
 | `npm run teste:app` | O app aberto, com teclado e mouse | Mudou editor, listas, diagramas, arquivos ou idioma |
 | `npm run teste:navegador` | A versão de navegador: abre um ZIP, edita, baixa e confere | Mudou `src/services/browser/` ou o Docker |
+| `npm run teste:vscode` | A extensão num VS Code de verdade | Mudou `vscode/`, `src/services/vscode/`, salvar, desfazer ou colar |
 
 Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste para o CI ficar verde.
 
@@ -30,6 +31,13 @@ Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste par
 - `npx playwright install chromium`, uma vez. `NAVEGADOR` escolhe `chromium`, `firefox` ou `webkit`; `LAUDA_URL` troca o endereço.
 - Teste também pelo endereço IP, e não só por `localhost`: em HTTP comum o navegador nega algumas funções.
 
+## A extensão do VS Code (`testes/vscode/`)
+
+- Monte antes: `npm ci --prefix vscode`, uma vez, e depois `npm run montar:vscode && npm run pacote:vscode`. O teste instala o pacote num VS Code separado, com outra pasta de dados.
+- `VSCODE` é o comando `code` (padrão: o do sistema), e `PORTA`, a de depuração. No Linux sem tela, use `xvfb-run -a`.
+- Só uma parte: `npm run teste:vscode -- arquivos`. Com portas diferentes, dá para rodar as partes ao mesmo tempo.
+- As abas escondidas continuam carregadas. Use `lauda()`, do `driver.js`, que devolve a que está na tela.
+
 ## Onde pôr um teste novo
 
 - Regra pura, conversão ou store: `.spec.ts` ao lado do arquivo, com o nome em português dizendo o que deve acontecer.
@@ -38,7 +46,7 @@ Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste par
 
 ## CI
 
-- **Testar:** em todo pull request e na `main`, nos três sistemas, mais a imagem do Docker em três navegadores.
+- **Testar:** em todo pull request e na `main`, nos três sistemas, mais a imagem do Docker em três navegadores e a extensão no VS Code mais novo, no Linux.
 - **Loja:** quando o pacote da Microsoft Store muda, ou à mão.
 - Num branch `testes-*`, ou rodando o "Testar" à mão, as fotos e o PDF do teste também saem no log, em base64.
 - "Not acquired by Runner" num job do Mac é falta de máquina no GitHub: rode de novo só o que falhou.

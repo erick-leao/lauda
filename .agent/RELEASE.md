@@ -23,6 +23,12 @@
 - O workflow **Loja** monta o `Lauda.msix` com `ferramentas/loja.js`, instala, abre e passa pelo verificador da Microsoft. O envio é feito à mão, no Partner Center.
 - A loja recusa versão que começa com 0. O `loja.js` soma 1 ao primeiro número: 0.1.0 vira 1.1.0.0.
 
+## Extensão do VS Code
+
+- A versão fica em `vscode/package.json`, separada da do app. `npm run montar:vscode && npm run pacote:vscode` monta `saida/lauda-vscode-X.Y.Z.vsix`; o "Testar" também guarda esse arquivo em cada execução.
+- Ainda não está no Marketplace. Para publicar, o Erick precisa criar um publicador lá, e o nome dele tem de ser o `publisher` do `package.json`, hoje `erick-leao`. Depois do primeiro envio, esse nome e o da extensão não mudam mais.
+- Quem usa Cursor, VSCodium e parecidos baixa do Open VSX, que é outro cadastro.
+
 ## Fotos do README
 
-`node ferramentas/fotos.js pt` e `node ferramentas/fotos.js en`, no Linux, com o app montado na hora. Um app antigo já pôs o logo velho nas fotos.
+`node ferramentas/fotos.js pt` e `node ferramentas/fotos.js en`, no Linux, com o app montado na hora. Um app antigo já pôs o logo velho nas fotos. As da extensão saem de `node ferramentas/fotos-vscode.js pt` (e `en`), com o pacote montado na hora.

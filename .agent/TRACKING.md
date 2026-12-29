@@ -6,10 +6,11 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 ## Em andamento
 
-Nada agora.
+- Extensão do VS Code: protótipo pronto para o Erick experimentar (#10). Desde 2026-12-29.
 
 ## Por fazer
 
+- Extensão do VS Code, se o protótipo agradar: experimentar no Windows, no Mac e com a pasta em outro computador (SSH, WSL); levar para lá o PDF, que hoje só existe no app; publicar no Marketplace, que é do Erick. Veja [RELEASE.md](RELEASE.md).
 - Enviar o app para a Microsoft Store. O pacote está pronto e testado (#6); o envio é do Erick.
 - Publicar a primeira imagem do Docker. Sai com o próximo release; veja [RELEASE.md](RELEASE.md).
 - Imprimir direto do programa. A folha do PDF já serve; falta mandar para a impressora. Na versão de navegador já funciona.

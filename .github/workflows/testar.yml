@@ -2,7 +2,7 @@ name: Testar
 on:
   push:
     branches: [main, 'testes-*']
-    paths-ignore: ['*.md', '.agent/**', 'docs/**', 'ferramentas/fotos.js', 'marca/**', LICENSE, '.github/workflows/lancar.yml'] # nada disso entra no app
+    paths-ignore: ['*.md', '.agent/**', 'docs/**', 'ferramentas/fotos.js', 'ferramentas/fotos-vscode.js', 'marca/**', LICENSE, '.github/workflows/lancar.yml'] # nada disso entra no app
   pull_request:
   workflow_dispatch:
 permissions:
@@ -100,5 +100,31 @@ jobs:
         if: always()
         with:
           name: fotos-navegador
+          path: testes/app/fotos
+          if-no-files-found: ignore
+  # a extensão instalada pelo pacote num VS Code de verdade, o mais novo do dia
+  vscode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm ci --prefix vscode
+      - run: npm run montar:vscode && npm run pacote:vscode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lauda-vscode
+          path: saida/*.vsix
+      - name: Baixar o VS Code
+        run: |
+          curl -fsSL https://update.code.visualstudio.com/latest/linux-x64/stable | tar xz -C "$RUNNER_TEMP"
+          npx playwright install-deps chromium
+      - name: Testes no VS Code
+        run: VSCODE="$RUNNER_TEMP/VSCode-linux-x64/bin/code" xvfb-run -a -s "-screen 0 1440x960x24" npm run teste:vscode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-vscode
           path: testes/app/fotos
           if-no-files-found: ignore

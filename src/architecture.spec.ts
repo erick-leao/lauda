@@ -100,8 +100,9 @@ describe('módulos', () => {
     ).toEqual([])
   })
 
-  it('são juntados só pelo App.vue: o que é de todos não conhece nenhum', () => {
-    expect(wrong(({ path, target }) => !moduleOf(path) && moduleOf(target) && path !== 'App.vue')).toEqual([])
+  it('são juntados só pelo App.vue, ou pelo VsCodeApp.vue no VS Code: o que é de todos não conhece nenhum', () => {
+    const isRoot = (path: string) => /^(VsCode)?App\.vue$/.test(path)
+    expect(wrong(({ path, target }) => !moduleOf(path) && moduleOf(target) && !isRoot(path))).toEqual([])
   })
 })
 

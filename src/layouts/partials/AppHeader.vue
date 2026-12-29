@@ -3,6 +3,7 @@ import AppIcon from '@/components/shared/AppIcon.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import ThemeIcon from '@/components/shared/ThemeIcon.vue'
 import { t } from '@/config/i18n'
+import { isVsCode } from '@/config/platform'
 import { useAppStore } from '@/stores/app.store'
 
 defineProps<{
@@ -23,7 +24,9 @@ const app = useAppStore()
       { 'mac:pl-(--window-buttons)': !app.isSidebarOpen || !app.isWide },
     ]"
   >
+    <!-- no VS Code a lista de arquivos e o tema são os dele -->
     <IconButton
+      v-if="!isVsCode"
       class="flex-none"
       :label="t('Mostrar ou ocultar arquivos')"
       :title="t('Arquivos')"
@@ -54,7 +57,12 @@ const app = useAppStore()
       >
         Aa
       </button>
-      <IconButton :label="t('Alternar tema claro e escuro')" :title="t('Tema')" @click="app.toggleTheme()">
+      <IconButton
+        v-if="!isVsCode"
+        :label="t('Alternar tema claro e escuro')"
+        :title="t('Tema')"
+        @click="app.toggleTheme()"
+      >
         <ThemeIcon />
       </IconButton>
       <IconButton

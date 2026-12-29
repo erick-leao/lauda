@@ -40,7 +40,7 @@ Para criar um módulo, vá de dentro para fora: tipos, regras, serviços, store,
 | Tipos | `nome.types.ts` |
 | Teste | `arquivo.spec.ts`, ao lado do que ele testa |
 
-- **Nomes no código em inglês; comentários, textos de tela e nomes dos testes em português.** O Rust e os scripts de `testes/` e `ferramentas/` usam português também nos nomes.
+- **Nomes no código em inglês; comentários, textos de tela e nomes dos testes em português.** O Rust e os scripts de `testes/` e `ferramentas/` usam português também nos nomes. O `vscode/src/` segue a interface: nomes em inglês, e em português só os pedidos que ele divide com o Rust.
 - Booleano começa com `is`, `has`, `can` ou `shows`.
 - Sem abreviação. Um nome comprido e claro vale mais que um curto com comentário.
 
@@ -66,7 +66,7 @@ Para criar um módulo, vá de dentro para fora: tipos, regras, serviços, store,
 - Escreva em português dentro de `t('…')`, com o texto literal: o teste de tradução lê o código-fonte e não enxerga variável.
 - Para quantidades, `tn(n, '{0} arquivo', '{0} arquivos')`. Para separar dois sentidos, `t('Linha§tabela')`.
 - Ponha a tradução em `src/config/i18n/en.json`. O teste acusa o que falta e o que sobrou ✓.
-- As mensagens de erro do Rust (`Err("…")`) e do navegador (`new CommandError('…')`) também precisam de tradução ✓.
+- As mensagens de erro do Rust (`Err("…")`) e do navegador e do VS Code (`new CommandError('…')`) também precisam de tradução ✓.
 - Frase curta e direta, sem jargão. O aviso diz o que aconteceu e o que foi feito: "“X” mudou fora do Lauda. Guardei a sua versão em “Y”."
 
 ## Rust

@@ -2,6 +2,7 @@
 // "§" separa um contexto que só ajuda a traduzir, como em 'Linha§tabela'.
 // O idioma é escolhido quando a página carrega: trocar é salvar a escolha e carregar de novo.
 import { preferences } from '@/services/storage/preferences'
+import { setup } from '@/services/vscode/client'
 import en from './en.json'
 
 type Dictionary = Record<string, string>
@@ -9,7 +10,7 @@ type Dictionary = Record<string, string>
 const DICTIONARIES: Record<string, Dictionary> = { pt: { _nome: 'Português', _local: 'pt-BR' }, en }
 
 export const systemLanguage =
-  (navigator.languages || [navigator.language || 'en'])
+  (setup ? [setup.language] : navigator.languages || [navigator.language || 'en'])
     .map((l) => l.slice(0, 2).toLowerCase())
     .find((l) => DICTIONARIES[l]) || 'en'
 

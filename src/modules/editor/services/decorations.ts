@@ -31,9 +31,12 @@ export function decorateImages(
   visual.querySelectorAll<HTMLImageElement>('img[data-src]').forEach((image) => {
     const url = image.dataset.src!
     const address = /^(https?|blob):/i.test(url) ? url : addressOf(url)
-    image.closest('figure')?.classList.toggle('miss', !address)
-    if (!address || image.getAttribute('src') === address) return
+    if (address && image.getAttribute('src') === address) return
+    const markMissing = (isMissing: boolean) => image.closest('figure')?.classList.toggle('miss', isMissing)
+    markMissing(!address)
+    if (!address) return
     image.onload = onLoad
+    image.onerror = () => markMissing(true)
     image.src = address
   })
 }
