@@ -83,7 +83,12 @@ const showsLink = computed(() => panel.value?.type === 'link' && selection.value
       :style="{ transform: `translate(${view.x}px,${view.y}px) scale(${view.scale})` }"
     >
       <!-- o Mermaid mede os textos aqui: a largura não pode apertar o desenho -->
-      <div :ref="(element) => (host = element as HTMLElement | null)" class="absolute top-0 left-0 w-400" />
+      <!-- um objeto com link é um <a>: quem o abre é o editor, e não o navegador, que sairia do app -->
+      <div
+        :ref="(element) => (host = element as HTMLElement | null)"
+        class="absolute top-0 left-0 w-400"
+        @click.prevent
+      />
     </div>
     <CanvasOverlay />
     <DiagramTextField v-if="editing.target.value" :key="JSON.stringify(editing.target.value)" />

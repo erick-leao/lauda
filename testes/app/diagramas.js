@@ -36,7 +36,7 @@ module.exports = () => require('./driver.js')('diagramas', async t => {
 
   // a dica e o link
   await ex(() => { __app.verDg(0); }); await w(1500); v = await ve(); const ped = v.objetos.find(o => o.id === 'A'); await ptr([at(ped.x - 4, ped.y), at(ped.x, ped.y, 100)]); await w(300); ok('a dica do objeto aparece', /Abre o pedido/.test(await ex(() => document.querySelector('.dgtip')?.textContent ?? '')));
-  await ptr([at(ped.x, ped.y), dn, at(ped.x + 40, ped.y + 10, 150), up]); await w(300); ok('arrastar pelo objeto com link não o abre', await tem('.cv') && !await tem('.dgtip')); v = await ve(); const p2 = v.objetos.find(o => o.id === 'A');
+  await ptr([at(ped.x, ped.y), dn, at(ped.x + 40, ped.y + 10, 150), up]); await w(300); ok('arrastar pelo objeto com link não o abre', await tem('.cv') && !await tem('.dgtip'), await ex(() => [location.href, window.__app?.path(), !!document.querySelector('.dgtip')])); ok('o link do desenho não tira o app da tela', await ex(() => { const a = document.querySelector('.cv svg a'); return !!a && !a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); })); v = await ve(); const p2 = v.objetos.find(o => o.id === 'A');
   await ptr([at(p2.x, p2.y), dn, up]); await w(700); ok('clicar no objeto com link abre o documento', !await tem('.cv') && (await ex(() => __app.path())) === 'Outro.md', await ex(() => __app.path())); await ex(() => { __app.open(__app.state.docs.findIndex(d => d.p === 'index.md')); }); await w(1500);
 
   // editar: em cada tipo, o contorno do que foi escolhido fica em volta do objeto, também com o desenho ampliado
