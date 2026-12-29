@@ -11,6 +11,7 @@
 
 - Os links do README usam `releases/latest`, que ignora pré-lançamentos. Não mude o nome dos arquivos.
 - Se a tag chegar antes do release, o workflow cria um rascunho.
+- As notas vêm em inglês e depois em português: novidades, melhorias e correções, e o que é bom saber. Só entra o que muda para quem já usa a versão anterior: um erro que nasceu e morreu entre as duas fica de fora.
 
 ## Imagem do Docker
 
