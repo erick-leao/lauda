@@ -49,7 +49,7 @@ const HEADING = 'px-2.5 pb-1.5 text-[14px] font-semibold'
       </div>
       <div class="box-border flex-none" :class="{ 'w-80.5 border-l border-line pl-4.5': !isNarrow }">
         <div class="px-2.5 text-[14px] font-semibold">{{ t('Avisos') }}</div>
-        <p class="m-0 px-2.5 pt-0.5 pb-1.5 text-[13px]/[1.35] text-sub">
+        <p class="m-0 box-border w-0 min-w-full px-2.5 pt-0.5 pb-1.5 text-[13px]/[1.35] text-sub">
           {{ t('A caixa colorida só aparece no GitHub, GitLab e Obsidian. Nos outros, vira citação.') }}
         </p>
         <div class="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-0.5">
