@@ -21,13 +21,14 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 | Arquivo | Papel |
 | --- | --- |
-| `App.vue` | O único lugar que conhece todos os módulos |
+| `App.vue`, `VsCodeApp.vue` | Os únicos lugares que juntam os módulos: a janela do app e a aba do VS Code |
 | `stores/app.store.ts` | Tema, painéis, avisos e perguntas. Um módulo pede algo a outro que não conhece deixando a intenção aqui, como `openDiagram` |
 | `services/native/client.ts` | O único caminho até o Tauri. Sem o Tauri, `invoke` cai em `services/browser/commands.ts` |
 | `services/browser/` | O gêmeo do Rust para a versão de navegador: IndexedDB e ZIP |
-| `services/storage/preferences.ts` | O que fica lembrado, em `localStorage`, na chave `lauda` |
+| `services/vscode/` | A conversa com a extensão do VS Code: `messages.ts` diz o que uma parte pede à outra, `client.ts` é o caminho |
+| `services/storage/preferences.ts` | O que fica lembrado, em `localStorage`, na chave `lauda`; no VS Code, quem guarda é a extensão |
 | `config/i18n/` | `t()` e `tn()`; o texto em português é a chave |
-| `config/platform.ts` | `isBrowser`, `isMac`, atalhos |
+| `config/platform.ts` | `isBrowser`, `isVsCode`, `isMac`, atalhos |
 | `assets/styles/` | `tokens.css` tem as cores de cada tema; `main.css` as dá ao Tailwind; `document.css` é a aparência do texto |
 | `assets/example/` | O caderno de exemplo, em `pt` e `en` |
 
@@ -44,6 +45,25 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 **Renomear, mover, apagar.** `useItemActions` (menu e teclado) ou `useRowDrag` (arrastar) → `planMove` diz o que muda no disco, porque um item pode ser o documento e a pasta com o nome dele → `folder.store.relocate`, na fila das gravações → comando `mover` → `relinker` acerta os links de todos os documentos → `documents.store.relocate`. Quem guarda algo por documento, como o desfazer e a rolagem, observa `documents.relocation`. Apagar segue por `folder.store.remove` → comando `apagar`.
 
 **Diagrama.** O bloco vira figura em `parse.ts` e é desenhado por `drawDiagram`. Um clique põe `openDiagram` em `app.store`; cada mudança no editor de diagramas volta como texto por `editor.store.changeDiagram`.
+
+## A extensão do VS Code
+
+A aba é uma página (`src/vscode.ts` → `src/boot/vscode.ts` → `VsCodeApp.vue`) com os mesmos módulos do app, sem a lista de arquivos, a busca e a tela inicial, que ali são do VS Code. O outro lado é `vscode/src/`:
+
+| Arquivo | Papel |
+| --- | --- |
+| `extension.ts` | Registra o editor `lauda.editor`, os botões da aba e o ajuste de idioma |
+| `session.ts` | Um documento aberto: responde aos pedidos da página e avisa o que mudou |
+| `folder.ts` | Os outros arquivos do projeto, para links, imagens e "Citado em" |
+| `tabs.ts` | Troca o Lauda pelo editor de texto na mesma aba, e volta ao Lauda quando o arquivo muda de nome |
+| `page.ts` | O HTML da aba e a política de segurança dela |
+| `text-edit.ts` | A menor mudança entre dois textos, e as quebras de linha do Windows |
+
+- **Quem manda no texto é o VS Code.** `gravar` muda o documento dele, e não o disco; salvar, conflito com o disco e desfazer são dele. `visto` é a versão desse documento.
+- **Editar.** `folder.store.edit` → meio segundo sem digitar → `gravar` → um passo no desfazer do VS Code. A primeira letra vai na hora, para a aba logo aparecer como não salva; `typing-steps.ts` cuida para esse passo não aparecer no desfazer.
+- **Mudança que vem de fora** (outro editor, desfazer, Git): evento `mudou` → `joinEdits` junta com o que ainda não foi entregue.
+- **Salvar.** Antes, a extensão pede com `entregar` o que falta, e a página responde `entregue`.
+- `vite.vscode.config.mts` monta as duas partes em `vscode/dist/`: a página (`--mode page`) e a extensão (`--mode extension`).
 
 ## Comandos nativos
 

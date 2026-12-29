@@ -1,12 +1,12 @@
 // O que a página precisa saber antes de aparecer: o idioma, o sistema e os textos que o CSS mostra.
 import { locale, t } from '@/config/i18n'
-import { isBrowser, isMac } from '@/config/platform'
+import { hasOwnWindow, isMac } from '@/config/platform'
 
 const page = document.documentElement
 page.lang = locale
-// as duas dizem onde ficam os botões da janela: no Mac à esquerda, no navegador em lugar nenhum
-page.classList.toggle('mac', isMac && !isBrowser)
-page.classList.toggle('web', isBrowser)
+// as duas dizem onde ficam os botões da janela: no Mac à esquerda, no navegador e no VS Code em lugar nenhum
+page.classList.toggle('mac', isMac && hasOwnWindow)
+page.classList.toggle('web', !hasOwnWindow)
 
 const CSS_TEXTS = {
   '--text-page-break': t('Quebra de página'),

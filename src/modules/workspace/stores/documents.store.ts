@@ -1,14 +1,19 @@
 // Os documentos abertos e por onde a pessoa andou. O que está no disco fica em folder.store.ts.
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
+import { isVsCode } from '@/config/platform'
 import type { DocumentLink } from '@/modules/markdown'
+import { fileUrl } from '@/services/native/client'
+import { setup } from '@/services/vscode/client'
 import { useAppStore } from '@/stores/app.store'
 import { breadcrumb, folderOf as parentOf, foldersAbove, relativeUrl, resolveUrl, withoutExtension } from '@/utils/path'
 import { example } from '../services/example'
 import { initiallyClosed, startingPath } from '../services/documents'
 import { buildRows } from '../services/file-tree'
 import { displayFolder, displayName, findFolderPages } from '../services/folder-pages'
-import { linkResolver } from '../services/links'
+import { isOtherFile, linkResolver } from '../services/links'
+import { vscodeService } from '../services/vscode.service'
+import { absolutePath } from '../services/workspace.service'
 import type { Arrival, ItemKind, NewItem, Relocation, TextDocument } from '../types/workspace.types'
 
 export const useDocumentsStore = defineStore('documents', () => {
@@ -63,7 +68,11 @@ export const useDocumentsStore = defineStore('documents', () => {
   )
 
   /** a imagem da pasta que um endereço escrito no documento aberto aponta */
-  const imageAddress = (url: string): string | undefined => images.value[resolveUrl(parentOf(path.value), url)]
+  function imageAddress(url: string): string | undefined {
+    const imagePath = resolveUrl(parentOf(path.value), url)
+    // no VS Code o texto aparece antes da lista de imagens; se ela não existir, o próprio <img> avisa
+    return images.value[imagePath] ?? (isVsCode ? fileUrl(absolutePath(setup!.root, imagePath)) : undefined)
+  }
 
   /** os outros documentos, com o endereço que um link do documento aberto usaria para chegar a cada um */
   const linkTargets = computed(() =>
@@ -80,6 +89,9 @@ export const useDocumentsStore = defineStore('documents', () => {
   const resolver = computed(() => linkResolver(documents.value, pages.value))
   const resolve = (link: DocumentLink, from = path.value) => resolver.value(link, from)
 
+  /** o VS Code abre qualquer arquivo; se ele existe só se sabe no clique */
+  const opensInVsCode = (link: DocumentLink) => isVsCode && isOtherFile(link)
+
   /** mostra na lista um item que está dentro de pastas recolhidas */
   function reveal(...folders: string[]) {
     const closed = { ...closedFolders.value }
@@ -92,6 +104,10 @@ export const useDocumentsStore = defineStore('documents', () => {
   }
 
   function open(documentPath: string, how: Arrival = {}) {
+    if (isVsCode && documentPath !== path.value) {
+      vscodeService.show(documentPath, how.anchor)
+      return
+    }
     if (documentPath !== path.value) {
       history.value = [...history.value.slice(0, historyIndex.value + 1), documentPath]
       historyIndex.value = history.value.length - 1
@@ -255,6 +271,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     linkTargets,
     has,
     resolve,
+    opensInVsCode,
     toggleFolder,
     open,
     step,

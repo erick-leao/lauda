@@ -13,6 +13,9 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** Português e inglês, com README nos dois idiomas, para chegar a mais gente. (2026-12-28)
 - **[E]** Versão de navegador em Docker: carrega um ZIP, edita e baixa tudo de volta. (2026-12-29) Os arquivos ficam no navegador, sem contas, e o servidor só entrega a página.
 
+- **[E]** Também uma extensão para o VS Code, começando por um protótipo. A navegação de arquivos fica com o VS Code; o Lauda leva a edição, o lado a lado e o sumário. (2026-12-29) O motivo: o Markdown que já vem nele, na leitura e na edição, é fraco perto do nosso.
+- Na extensão, o Lauda é uma opção na aba, e não o editor padrão dos `.md`. Quem quiser muda nos ajustes; assim a comparação do Git e o editor de texto continuam como a pessoa conhece.
+
 ## Técnica
 
 - **[E]** Tauri em vez de Electron, por ser o mais leve. (2026-12-28)

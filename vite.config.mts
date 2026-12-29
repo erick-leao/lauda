@@ -15,5 +15,5 @@ export default defineConfig({
     chunkSizeWarningLimit: 3000,
   },
   server: { port: 5180, strictPort: true },
-  test: { environment: 'happy-dom', include: ['src/**/*.spec.ts'], setupFiles: ['testes/preparar.ts'] },
+  test: { environment: 'happy-dom', include: ['{src,vscode/src}/**/*.spec.ts'], setupFiles: ['testes/preparar.ts'] },
 })

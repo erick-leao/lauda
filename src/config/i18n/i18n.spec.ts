@@ -7,11 +7,13 @@ import { t, tn } from '.'
 const DICTIONARIES = import.meta.glob<Record<string, string>>('./*.json', { import: 'default', eager: true })
 
 const read = (file: string) => fs.readFileSync(file, 'utf8')
-const sources = fs
-  .readdirSync('src', { recursive: true, encoding: 'utf8' })
-  .filter((file) => /\.(ts|vue)$/.test(file) && !file.endsWith('.spec.ts'))
-  .map((file) => read(path.join('src', file)))
-  .join('\n')
+const sourcesIn = (folder: string) =>
+  fs
+    .readdirSync(folder, { recursive: true, encoding: 'utf8' })
+    .filter((file) => /\.(ts|vue)$/.test(file) && !file.endsWith('.spec.ts'))
+    .map((file) => read(path.join(folder, file)))
+    .join('\n')
+const sources = sourcesIn('src')
 
 const STRING = String.raw`(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")`
 const unescape = (text: string) => text.replace(/\\(.)/g, (_, c) => (c === 'n' ? '\n' : c))
@@ -35,14 +37,15 @@ function textsInProgram() {
   return [...menu, ...errors].map((match) => match[1])
 }
 
-/** na versão de navegador, os mesmos comandos recusam com CommandError */
-const textsInBrowser = () => [...sources.matchAll(/new CommandError\('([^']+)'\)/g)].map((match) => match[1])
+/** na versão de navegador e na extensão do VS Code, os mesmos comandos recusam com CommandError */
+const textsInCommands = () =>
+  [...(sources + sourcesIn('vscode/src')).matchAll(/new CommandError\('([^']+)'\)/g)].map((match) => match[1])
 
 /** sinais para a interface, não mensagens */
 const isSignal = (text: string) => /^(existe|mudou|sumiu|sem lixeira|cancelado)$/.test(text)
 
 const texts = new Set(
-  [...textsInInterface(), ...textsInProgram(), ...textsInBrowser()].filter((text) => !isSignal(text)),
+  [...textsInInterface(), ...textsInProgram(), ...textsInCommands()].filter((text) => !isSignal(text)),
 )
 const placeholders = (text: string) => (text.match(/\{\d\}/g) ?? []).sort().join()
 

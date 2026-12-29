@@ -2,7 +2,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { t } from '@/config/i18n'
-import { isBrowser } from '@/config/platform'
+import { isBrowser, isVsCode } from '@/config/platform'
+import { joinEdits } from '@/modules/markdown'
 import { preferences, type StoredRecent } from '@/services/storage/preferences'
 import { useAppStore } from '@/stores/app.store'
 import { nameOf, titleOf } from '@/utils/path'
@@ -10,6 +11,8 @@ import { sortDocuments } from '../services/documents'
 import { example } from '../services/example'
 import { emptyFoldersAfter, isInside, movedPath } from '../services/moves'
 import { relinker } from '../services/relink'
+import { createTypingSteps } from '../services/typing-steps'
+import { vscodeService } from '../services/vscode.service'
 import {
   absolutePath,
   alreadyExists,
@@ -33,6 +36,7 @@ import { useRecentsStore } from './recents.store'
 const SAVE_DELAY = 500
 const RETRY_DELAY = 5000
 const MAX_COPIES = 50
+const MAX_DELIVERIES = 5
 
 /** o que mudou no texto de um documento quando os links dele foram acertados */
 export interface RelinkedText {
@@ -62,6 +66,10 @@ export const useFolderStore = defineStore('folder', () => {
   const isOnDisk = computed(() => root.value !== null)
 
   let infos = new Map<string, FileInfo>()
+  /** no VS Code, o último texto em que ele e o Lauda concordaram */
+  let agreed = ''
+  const steps = createTypingSteps(SAVE_DELAY)
+  let isFirstLetter = false
   /** o que falta gravar: caminho e texto */
   const pending = new Map<string, string>()
   let isSaving = false
@@ -108,6 +116,7 @@ export const useFolderStore = defineStore('folder', () => {
     root.value = folder.root
     emptyRoot.value = null
     infos = new Map()
+    agreed = folder.files[0].document.content
     pending.clear()
     documents.images = workspaceService.imageUrls(folder.root, folder.images)
     const selected = select ?? folder.selected
@@ -163,7 +172,10 @@ export const useFolderStore = defineStore('folder', () => {
 
   function saveSoon(path: string, content: string) {
     pending.set(path, content)
-    scheduleFlush(SAVE_DELAY)
+    // no VS Code a primeira letra vai na hora: com o arquivo já marcado, fechar a aba em seguida pergunta se é para salvar
+    isFirstLetter ||= isVsCode && saveState.value === 'saved'
+    steps.onTyping()
+    scheduleFlush(isFirstLetter ? 0 : SAVE_DELAY)
     saveState.value = 'saving'
   }
 
@@ -181,6 +193,12 @@ export const useFolderStore = defineStore('folder', () => {
   function createDocument(path: string, how: Arrival = {}) {
     const content = `# ${titleOf(path)}
 `
+    if (isVsCode) {
+      vscodeService.createDocument(path, content).catch((error) => {
+        app.notice = t('Não consegui salvar: {0}', t(String(error)))
+      })
+      return
+    }
     documents.add({ path, content })
     documents.open(path, how)
     if (!isOnDisk.value) return
@@ -200,11 +218,14 @@ export const useFolderStore = defineStore('folder', () => {
     for (const [path, content] of [...pending]) {
       const info = infos.get(path) ?? { ...NEW_FILE }
       pending.delete(path)
+      if (isFirstLetter) steps.onFirst(content)
+      isFirstLetter = false
       try {
         info.modifiedAt = await workspaceService.write(root.value!, path, content, info)
         infos.set(path, info)
+        agreed = content
       } catch (error) {
-        if (isConflict(error)) await keepBothVersions(path, content)
+        if (isConflict(error)) await (isVsCode ? joinVersions(path) : keepBothVersions(path, content))
         else {
           // o que foi escrito enquanto isso é mais novo do que o que falhou
           if (!pending.has(path)) pending.set(path, content)
@@ -217,7 +238,7 @@ export const useFolderStore = defineStore('folder', () => {
       saveState.value = 'error'
       app.notice = t('Não consegui salvar: {0}', t(String(failure)))
       scheduleFlush(RETRY_DELAY)
-    } else if (!pending.size) saveState.value = 'saved'
+    } else if (!pending.size) saveState.value = isVsCode ? 'unsaved' : 'saved'
   }
 
   /** o arquivo mudou fora do Lauda: guarda a versão daqui ao lado e mostra a do disco */
@@ -252,13 +273,64 @@ export const useFolderStore = defineStore('folder', () => {
     app.notice = t('“{0}” mudou fora do Lauda. Guardei a sua versão em “{1}”.', nameOf(path), nameOf(copyPath))
   }
 
+  // ---- no VS Code, o texto é dele: outro editor, o desfazer e a formatação também o mudam
+
+  /** o documento mudou do lado de lá */
+  function takeFromHost(file: LoadedFile) {
+    // com algo por entregar, a gravação vai ser recusada e joinVersions cuida das duas
+    if (hasUnsaved()) return
+    const { path, content } = takeIn(file)
+    agreed = content
+    documents.setContent(path, content)
+  }
+
+  /** os dois lados mudaram: fica o que cada um fez, e no mesmo trecho vale o que foi escrito aqui */
+  async function joinVersions(path: string) {
+    const file = await workspaceService.read(path).catch(() => null)
+    if (!file) {
+      pending.set(path, documents.content)
+      scheduleFlush(RETRY_DELAY)
+      return
+    }
+    const theirs = takeIn(file).content
+    const { content, hasConflict } = joinEdits(agreed, documents.content, theirs)
+    if (hasConflict)
+      app.notice = t('Este trecho também mudou fora do Lauda. Ficou o que você escreveu; desfazer traz o outro.')
+    agreed = theirs
+    pending.delete(path)
+    documents.setContent(path, content)
+    if (content === theirs) return
+    pending.set(path, content)
+    scheduleFlush(0)
+  }
+
+  function markSaved(isSaved: boolean) {
+    if (isSaved) steps.onSaved()
+    if (!hasUnsaved()) saveState.value = isSaved ? 'saved' : 'unsaved'
+  }
+
+  /** entrega tudo o que falta, também o que uma recusa tiver mandado juntar */
+  async function deliver() {
+    for (let n = 0; hasUnsaved() && n < MAX_DELIVERIES; n++) await flush()
+  }
+
+  async function travel(direction: 'undo' | 'redo') {
+    await deliver()
+    do {
+      if (hasUnsaved()) return
+      takeFromHost(await vscodeService.travel(direction))
+    } while (steps.isMiddle(documents.content))
+  }
+
   // ---- ao voltar para a janela, traz o que mudou no disco
 
   async function refresh() {
-    if (!isOnDisk.value || hasUnsaved() || isRefreshing) return
+    // no VS Code o que está por entregar não corre risco: daqui não sai mudança para o documento aberto
+    const isBusy = () => hasUnsaved() && !isVsCode
+    if (!isOnDisk.value || isBusy() || isRefreshing) return
     isRefreshing = true
     try {
-      await readChanges(root.value!)
+      await readChanges(root.value!, isBusy)
     } catch {
       // a pasta pode ter sumido, como um pen drive tirado: fica o que já estava aberto
     } finally {
@@ -266,7 +338,7 @@ export const useFolderStore = defineStore('folder', () => {
     }
   }
 
-  async function readChanges(folder: string) {
+  async function readChanges(folder: string, isBusy: () => boolean) {
     const movesBefore = moveCount
     const listing = await workspaceService.list()
     const changed = listing.files.filter(
@@ -274,6 +346,8 @@ export const useFolderStore = defineStore('folder', () => {
     )
     const loaded = new Map<string, LoadedFile>()
     for (const { path } of changed) {
+      // no VS Code o documento aberto só muda por takeFromHost
+      if (isVsCode && path === documents.path) continue
       const file = await workspaceService.read(path).catch(() => null)
       if (file) loaded.set(path, file)
     }
@@ -284,7 +358,7 @@ export const useFolderStore = defineStore('folder', () => {
     if (listing.isTruncated || removed.length === documents.documents.length) removed = []
 
     // a pessoa pode ter trocado de pasta ou escrito algo enquanto líamos
-    if (root.value !== folder || hasUnsaved() || moveCount !== movesBefore) return
+    if (root.value !== folder || isBusy() || moveCount !== movesBefore) return
     documents.images = workspaceService.imageUrls(folder, listing.images)
     if (!loaded.size && !removed.length) return
     const gone = new Set(removed.map((document) => document.path))
@@ -494,5 +568,9 @@ export const useFolderStore = defineStore('folder', () => {
     restoreAfterReload,
     createFolder,
     saveImage,
+    takeFromHost,
+    markSaved,
+    deliver,
+    travel,
   }
 })

@@ -1,0 +1,59 @@
+{
+  "name": "lauda",
+  "displayName": "Lauda",
+  "description": "%description%",
+  "version": "0.0.1",
+  "publisher": "erick-leao",
+  "license": "GPL-3.0-only",
+  "preview": true,
+  "repository": { "type": "git", "url": "https://github.com/erick-leao/lauda", "directory": "vscode" },
+  "icon": "icon.png",
+  "categories": ["Other"],
+  "keywords": ["markdown", "mermaid", "diagram", "wysiwyg", "flowchart"],
+  "engines": { "vscode": "^1.90.0" },
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": { "untrustedWorkspaces": { "supported": true } },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "lauda.editor",
+        "displayName": "Lauda",
+        "selector": [{ "filenamePattern": "*.md" }, { "filenamePattern": "*.markdown" }],
+        "priority": "option"
+      }
+    ],
+    "configuration": {
+      "title": "Lauda",
+      "properties": {
+        "lauda.language": {
+          "type": "string",
+          "enum": ["auto", "en", "pt"],
+          "enumItemLabels": ["%languageAuto%", "English", "Português"],
+          "default": "auto",
+          "scope": "application",
+          "markdownDescription": "%language%"
+        }
+      }
+    },
+    "commands": [
+      { "command": "lauda.open", "title": "%open%", "category": "Lauda", "icon": { "light": "icons/light.svg", "dark": "icons/dark.svg" } },
+      { "command": "lauda.openText", "title": "%openText%", "category": "Lauda", "icon": "$(code)" }
+    ],
+    "menus": {
+      "editor/title": [
+        { "command": "lauda.open", "when": "resourceLangId == markdown && activeCustomEditorId != lauda.editor && !isInDiffEditor", "group": "navigation@-10" },
+        { "command": "lauda.openText", "when": "activeCustomEditorId == lauda.editor", "group": "navigation@-10" }
+      ],
+      "explorer/context": [{ "command": "lauda.open", "when": "resourceLangId == markdown", "group": "navigation@15" }],
+      "commandPalette": [
+        { "command": "lauda.open", "when": "resourceLangId == markdown && activeCustomEditorId != lauda.editor" },
+        { "command": "lauda.openText", "when": "activeCustomEditorId == lauda.editor" }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "4.1.1"
+  }
+}
