@@ -96,14 +96,7 @@ Lauda also works as a VS Code extension. The files, the tabs, saving and undoing
 
 **[Install it from the Marketplace](https://marketplace.visualstudio.com/items?itemName=liontech.lauda)**, or search for `liontech.lauda` in the Extensions view. Then open a `.md` file and click the Lauda icon at the top right of the tab. See the [extension page](vscode/README.md) for the settings.
 
-Without the Marketplace, use the file `Lauda-vscode.vsix`, which comes with the [releases](https://github.com/erick-leao/lauda/releases) after 0.1.0, or build it into `saida/`:
-
-```sh
-npm ci && npm ci --prefix vscode
-npm run montar:vscode && npm run pacote:vscode
-```
-
-In the Extensions view, click **···**, choose **Install from VSIX…** and pick the file. A double click does not work: on Windows it opens the installer of Visual Studio, another program.
+Without the Marketplace, download [`Lauda-vscode.vsix`](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-vscode.vsix) from the latest release. In the Extensions view, click **···**, choose **Install from VSIX…** and pick the file. A double click does not work: on Windows it opens the installer of Visual Studio, another program.
 
 ## Running from source
 
@@ -115,6 +108,13 @@ npm run tauri -- build --no-bundle
 ```
 
 The program is written to `src-tauri/target/release/`. On a Mac, replace `--no-bundle` with `--bundles app` to build `Lauda.app`. It uses the browser engine that comes with the system: WebView2 on Windows, WebKit on Mac (macOS 13 or newer) and WebKitGTK 4.1 on Linux.
+
+The VS Code extension needs only Node. It is written to `saida/`:
+
+```sh
+npm ci && npm ci --prefix vscode
+npm run montar:vscode && npm run pacote:vscode
+```
 
 ## Tests
 
