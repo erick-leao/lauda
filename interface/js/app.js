@@ -55,7 +55,7 @@ class App extends Principal {
     await this.descarregar(); let r; if (this.fila.size) { this.aviso(diz('Ainda há mudanças que não consegui salvar. Não troquei de pasta para não perder nada.')); return; }
     try { r = await inv('abrir', { caminho, novo }); if (doc) r.sel = doc; } catch (e) { pref.set('rec', (pref.get('rec') || []).filter(x => x.c !== caminho)); this.setState({ home: true, erro: e === 'sumiu' ? diz('“{0}” não está mais nesse lugar.', NOMEF(caminho)) : diz('Não consegui abrir “{0}”.', NOMEF(caminho)) }); return; }
     if (!r.docs.length) { this.raiz = null; this.base = r; this.setState({ home: true, erro: diz('A pasta “{0}” ainda não tem documentos. “Novo documento” cria o primeiro nela.', r.nome) }); return; }
-    this.usar(r); if (!r.sel) this.lembrar({ c: r.raiz, k: 'dir', n: r.nome, s: conta(r.docs.length, '{0} documento', '{0} documentos') });
+    this.usar(r); if (!r.sel) this.lembrar({ c: r.raiz, k: 'dir', n: r.nome, s: r.docs.length });
   }
   entra(d) { d.p = nfc(d.p); let m = d.m; const bom = m[0] === '\ufeff', eol = /\r\n/.test(m) ? '\r\n' : '\n'; m = m.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n'); this.info.set(d.p, { mt: d.mt, bom, eol, ro: d.ro }); return { p: d.p, m }; }
   usar(r) {
@@ -70,7 +70,7 @@ class App extends Principal {
   load(l) { return NT ? undefined : super.load(l); }
   lembrar(x) { pref.set('rec', [x, ...(pref.get('rec') || []).filter(y => y.c !== x.c)].slice(0, 12)); }
   recents() {
-    if (!NT) return super.recents(); const L = (pref.get('rec') || []).slice(0, 6).map(x => ({ d: x.k === 'dir' ? PASTA : FOLHA, name: x.n, sub: x.s, run: () => this.abrir(x.c) }));
+    if (!NT) return super.recents(); const L = (pref.get('rec') || []).slice(0, 6).map(x => ({ d: x.k === 'dir' ? PASTA : FOLHA, name: x.n, sub: x.k === 'dir' ? conta(parseInt(x.s), '{0} documento', '{0} documentos') : x.s, /* a lista guarda só o número, para mudar com o idioma */ run: () => this.abrir(x.c) }));
     return L.length ? L : [{ d: PASTA, name: diz('Caderno de exemplo'), sub: diz('Para experimentar. Nada é salvo.'), run: () => { this.raiz = null; this.setState({ home: false, erro: null }); } }];
   }
   // ---- salvar sozinho, meio segundo depois da última mudança

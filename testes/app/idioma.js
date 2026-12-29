@@ -9,9 +9,9 @@ module.exports = () => require('./driver.js')('idioma', async t => {
   const sobras = new Set(); let lidos = 0, criados = 0;
   const olha = async onde => {
     const r = await ex(() => {
-      const L = [], pt = new Set(Object.keys(DIC).filter(k => DIC[k] !== k).map(k => k.split('§')[0])), en = new Set(Object.values(DIC)), W = document.createTreeWalker(document.getElementById('raiz'), 5);
+      const L = [], pt = new Set(Object.keys(DIC).filter(k => DIC[k] !== k).map(k => k.split('§')[0])), en = new Set(Object.values(DIC)), moldes = Object.keys(DIC).filter(k => /\{0\}/.test(k) && DIC[k] !== k && k.length < 80 && k.replace(/\{\d\}|\P{L}/gu, '').length > 3 && !k.includes('\n')).map(k => new RegExp('^' + k.split(/\{\d\}/).map(x => x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')).join('.+') + '$')), W = document.createTreeWalker(document.getElementById('raiz'), 5);
       while (W.nextNode()) { const n = W.currentNode; if (n.nodeType === 3) L.push(n.nodeValue); else { ['aria-label', 'title', 'placeholder', 'alt', 'data-t'].forEach(a => n.hasAttribute(a) && L.push(n.getAttribute(a))); if (n.nodeName === 'TEXTAREA') L.push(n.value); } }
-      const T = L.map(x => x.trim()).filter(x => /\p{L}{2}/u.test(x)); return [T.length, [...new Set(T.filter(x => x !== 'Português' && (pt.has(x) && !en.has(x) || /[ãõçáéíóúâêôà]/i.test(x) || /\b(de|da|dos|em|para|um|uma|com|que)\b/.test(x) && !/["\\]/.test(x))))]];
+      const T = L.map(x => x.trim()).filter(x => /\p{L}{2}/u.test(x)); return [T.length, [...new Set(T.filter(x => x !== 'Português' && (pt.has(x) && !en.has(x) || moldes.some(r => r.test(x)) || /[ãõçáéíóúâêôà]/i.test(x) || /\b(de|da|dos|em|para|um|uma|com|que)\b/.test(x) && !/["\\]/.test(x))))]];
     });
     lidos += r[0]; r[1].forEach(x => sobras.add(onde + ': ' + x));
   };
