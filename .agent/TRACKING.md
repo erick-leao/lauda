@@ -6,7 +6,7 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 ## Em andamento
 
-- Extensão do VS Code na loja dele: o publicador existe e a loja já confia no nosso workflow; falta publicar a 0.1.0 e pôr o link no README. Desde 2026-12-29.
+Nada no momento.
 
 ## Por fazer
 
@@ -32,5 +32,6 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
-- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10); exportar para PDF (#9).
+- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code (#10); exportar para PDF (#9).
+- **Extensão do VS Code 0.1.0 (2026-12-29):** na loja do VS Code, pelo publicador LionTech (#11). Tem versão própria.
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.

@@ -92,14 +92,18 @@ Funciona em HTTP comum. Para oferecer na internet, ponha atrás de um proxy com 
 
 <img src="docs/pt/vscode.webp" alt="O Lauda numa aba do VS Code: os arquivos à esquerda, o código Markdown no meio e o texto formatado à direita">
 
-O Lauda também funciona como extensão do VS Code. Os arquivos, as abas, o salvar e o desfazer continuam com o VS Code, e o Lauda traz o texto formatado, o código lado a lado, o sumário e os diagramas. Ainda não está no Marketplace. Os releases depois do 0.1.0 trazem o arquivo `Lauda-vscode.vsix`. Até lá, monte o pacote, que sai em `saida/`:
+O Lauda também funciona como extensão do VS Code. Os arquivos, as abas, o salvar e o desfazer continuam com o VS Code, e o Lauda traz o texto formatado, o código lado a lado, o sumário e os diagramas.
+
+**[Instale pela loja do VS Code](https://marketplace.visualstudio.com/items?itemName=liontech.lauda)**, ou procure por `liontech.lauda` nas Extensões. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
+
+Sem a loja, use o arquivo `Lauda-vscode.vsix`, que vem nos [releases](https://github.com/erick-leao/lauda/releases) depois do 0.1.0, ou monte em `saida/`:
 
 ```sh
 npm ci && npm ci --prefix vscode
 npm run montar:vscode && npm run pacote:vscode
 ```
 
-No VS Code, abra as Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo. O duplo clique não serve: no Windows ele abre o instalador do Visual Studio, que é outro programa. Depois abra um `.md` e clique no ícone do Lauda, no alto da aba, à direita. Os ajustes estão na [página da extensão](vscode/README.md).
+Nas Extensões, clique em **···**, escolha **Instalar do VSIX…** e aponte o arquivo. O duplo clique não serve: no Windows ele abre o instalador do Visual Studio, que é outro programa.
 
 ## Rodar a partir do código
 
