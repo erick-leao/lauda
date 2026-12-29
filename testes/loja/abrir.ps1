@@ -30,17 +30,19 @@ using System; using System.Runtime.InteropServices;
 [ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
 interface IAbre {
   void ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string app, [MarshalAs(UnmanagedType.LPWStr)] string args, int op, out uint pid);
-  void ActivateForFile([MarshalAs(UnmanagedType.LPWStr)] string app, IntPtr itens, [MarshalAs(UnmanagedType.LPWStr)] string verbo, out uint pid);
 }
 [ComImport, Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C")] class Abridor { }
+[StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Pedido {
+  public int tam; public uint mask; public IntPtr janela; public string verbo, arquivo, args, pasta; public int mostra; public IntPtr inst, lista;
+  public string classe; public IntPtr chave; public uint tecla; public IntPtr icone, processo;
+}
 public static class Loja {
-  [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)] static extern void SHCreateItemFromParsingName(string p, IntPtr c, ref Guid g, out IntPtr i);
-  [DllImport("shell32.dll", PreserveSig = false)] static extern void SHCreateShellItemArrayFromShellItem(IntPtr i, ref Guid g, out IntPtr a);
+  [DllImport("shell32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool ShellExecuteEx(ref Pedido p);
   public static uint App(string app) { uint p; ((IAbre)new Abridor()).ActivateApplication(app, null, 0, out p); return p; }
-  public static uint Arquivo(string app, string f) {
-    Guid item = new Guid("43826d1e-e718-42ee-bc55-a1e261c37bfe"), lista = new Guid("b63ea76d-1f85-456f-a19c-48159efa858b"); IntPtr i, a; uint p;
-    SHCreateItemFromParsingName(f, IntPtr.Zero, ref item, out i); SHCreateShellItemArrayFromShellItem(i, ref lista, out a);
-    ((IAbre)new Abridor()).ActivateForFile(app, a, "open", out p); return p;
+  // o mesmo que o Explorador faz em "Abrir com": 1 = usar a classe dada, 0x400 = sem janela de erro
+  public static void Arquivo(string classe, string f) {
+    Pedido p = new Pedido(); p.tam = Marshal.SizeOf(p); p.mask = 0x401; p.verbo = "open"; p.arquivo = f; p.classe = classe; p.mostra = 1;
+    if (!ShellExecuteEx(ref p)) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
   }
 }
 '@
@@ -50,7 +52,9 @@ Stop-Process -Id $id -Force; Start-Sleep 2
 
 $pasta = Join-Path $env:RUNNER_TEMP 'Meus textos'; New-Item -ItemType Directory -Force $pasta | Out-Null; $f = Join-Path $pasta 'Primeira nota.md'
 [IO.File]::WriteAllText($f, "# Primeira nota`n`nAberta por um **arquivo**.`n")
-$id = [Loja]::Arquivo($app, $f); $t = Titulo $id; Start-Sleep 3; Foto 'loja-arquivo'; Confere "abre um .md com dois cliques: $t" ($t -like 'Primeira nota*Lauda')
+$classe = foreach ($c in '.md', '.markdown') { (Get-Item "HKCU:\Software\Classes\$c\OpenWithProgids").Property | Where-Object { (Get-ItemProperty "HKCU:\Software\Classes\$_\Application" -ErrorAction SilentlyContinue).ApplicationUserModelID -eq $app } }
+Confere "aparece em Abrir com, para .md e .markdown: $classe" (@($classe).Count -eq 2)
+[Loja]::Arquivo(@($classe)[0], $f); Start-Sleep 3; $id = (Get-Process lauda | Select-Object -First 1).Id; $t = Titulo $id; Start-Sleep 3; Foto 'loja-arquivo'; Confere "abre um .md pelo Explorador: $t" ($t -like 'Primeira nota*Lauda')
 Stop-Process -Id $id -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
 Remove-AppxPackage $p.PackageFullName; Confere 'desinstala' (-not (Get-AppxPackage $m.Package.Identity.Name))
