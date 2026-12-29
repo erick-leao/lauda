@@ -66,8 +66,15 @@
 .cv .dgv .tipd {
   cursor: inherit;
 }
-/* a ligação invisível aparece no editor, para poder ser escolhida */
-.cv .dgv path[data-edge].edge-thickness-invisible {
+/* só para ver: a mão que arrasta em toda parte, menos nos links */
+.cv.view :is(.hit, .edgeLabel, .messageText) {
+  cursor: inherit;
+}
+.cv.view .dgv .tipd[data-url] {
+  cursor: pointer;
+}
+/* a ligação invisível aparece ao editar, para poder ser escolhida */
+.cv:not(.view) .dgv path[data-edge].edge-thickness-invisible {
   stroke: var(--dl) !important;
   stroke-width: 1.6px !important;
   stroke-dasharray: 1 7;

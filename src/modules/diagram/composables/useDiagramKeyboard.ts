@@ -4,6 +4,7 @@ import { shapeAfter } from '../services/node-options'
 import type { Creation } from './useCreation'
 import type { DiagramChanges } from './useDiagramChanges'
 import type { DiagramDrawing } from './useDiagramDrawing'
+import type { DiagramHistory } from './useDiagramHistory'
 import type { EditorState } from './useEditorState'
 import type { SelectionActions } from './useSelectionActions'
 import type { ViewportControls } from './useViewport'
@@ -18,10 +19,13 @@ interface Parts {
   changes: DiagramChanges
   creation: Creation
   actions: SelectionActions
+  history: DiagramHistory
+  onClose: () => void
 }
 
 /** os atalhos do editor; os do documento, que está atrás, não valem enquanto ele está aberto */
-export function useDiagramKeyboard({ drawing, viewport, state, changes, creation, actions }: Parts) {
+export function useDiagramKeyboard(parts: Parts) {
+  const { history, drawing, viewport, state, changes, creation, actions, onClose } = parts
   const { selection } = state
 
   /** devolve se o atalho é do editor */
@@ -70,7 +74,9 @@ export function useDiagramKeyboard({ drawing, viewport, state, changes, creation
     if (/^(TEXTAREA|INPUT)$/.test(nodeName)) return
     if (hasModifier(e) && runShortcut(e.key.toLowerCase(), e.shiftKey)) swallow(e)
     else if (e.key === 'Escape') {
-      if (dismiss()) swallow(e)
+      const isViewing = !history.canEdit.value
+      if (isViewing) onClose()
+      if (isViewing || dismiss()) swallow(e)
     } else if (nodeName !== 'BUTTON' && selection.value && runKey(e)) swallow(e)
   }
 }

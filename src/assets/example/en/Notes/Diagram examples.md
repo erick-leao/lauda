@@ -1,6 +1,6 @@
 # Diagram examples
 
-Click a drawing to expand it. Inside, you can zoom, drag the canvas, pull connections with the mouse and change the diagram type.
+Click a drawing to expand it, zoom in and drag the canvas. Click Edit to pull connections with the mouse, move objects and change the diagram type.
 
 ## Flowchart with groups
 

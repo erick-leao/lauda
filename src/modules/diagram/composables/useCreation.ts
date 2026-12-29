@@ -45,7 +45,7 @@ export function useCreation({ history, drawing, viewport, state, changes, positi
   const { boxes, diagram } = drawing
   /** só é usado nos tipos que mudam pelo desenho */
   const kind = computed(() => history.kind.value.id as EditableKind)
-  const canMove = computed(() => !!history.kind.value.movable)
+  const canMove = computed(() => history.canEdit.value && !!history.kind.value.movable)
 
   const options = (from?: string) =>
     isEditable(history.kind.value.id) ? newNodeOptions(kind.value, from, hasStart(boxes.value)) : []

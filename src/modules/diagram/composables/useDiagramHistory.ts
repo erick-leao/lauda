@@ -7,18 +7,26 @@ const TYPING_PAUSE = 900
 
 export type DiagramHistory = ReturnType<typeof useDiagramHistory>
 
-export function useDiagramHistory(initial: string, onChange: (source: string) => void) {
+interface HistoryOptions {
+  source: string
+  canEdit: boolean
+  onChange: (source: string) => void
+}
+
+export function useDiagramHistory({ source: initial, canEdit: startsEditing, onChange }: HistoryOptions) {
   const source = ref(initial)
+  /** o diagrama abre só para ver; nada muda até a pessoa pedir para editar */
+  const canEdit = ref(startsEditing)
   const past = shallowRef<string[]>([])
   const future = shallowRef<string[]>([])
   let lastTyped = 0
 
   const kind = computed(() => kindById(kindOf(source.value)))
-  /** mudou no próprio desenho; os outros tipos só mudam pelo código */
-  const isVisual = computed(() => !!kind.value.editable)
+  /** muda no próprio desenho; os outros tipos só mudam pelo código */
+  const isVisual = computed(() => canEdit.value && !!kind.value.editable)
 
   function commit(updated: string, { isTyping = false } = {}) {
-    if (updated === source.value) return
+    if (!canEdit.value || updated === source.value) return
     if (!isTyping || Date.now() - lastTyped > TYPING_PAUSE) past.value = [...past.value, source.value]
     lastTyped = isTyping ? Date.now() : 0
     future.value = []
@@ -27,7 +35,7 @@ export function useDiagramHistory(initial: string, onChange: (source: string) =>
 
   /** guarda e avisa quem abriu o editor */
   function save(updated: string) {
-    if (updated === source.value) return
+    if (!canEdit.value || updated === source.value) return
     commit(updated)
     onChange(updated)
   }
@@ -45,6 +53,7 @@ export function useDiagramHistory(initial: string, onChange: (source: string) =>
 
   return {
     source,
+    canEdit,
     kind,
     isVisual,
     canUndo: computed(() => past.value.length > 0),

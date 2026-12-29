@@ -104,7 +104,7 @@ export function useInsertions(
       writeSourceBlock('```mermaid\n' + template + '\n```')
       const index = fenceEndingAfter(field.value, field.selectionEnd)
       await nextTick()
-      editor.openDiagram(index)
+      editor.openDiagram(index, { canEdit: true })
       return
     }
     insertion.restore()
@@ -113,7 +113,7 @@ export function useInsertions(
     content.readBack({ isStep: true })
     const index = [...visual.value!.querySelectorAll('.mm')].indexOf(figure)
     await nextTick()
-    editor.openDiagram(index)
+    editor.openDiagram(index, { canEdit: true })
   }
 
   // ---- "Mais opções"

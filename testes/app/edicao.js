@@ -68,7 +68,9 @@ await ex(()=>{const c=__app;c.open(c.state.docs.findIndex(d=>/Exemplos de/.test(
   await w(2500);
   await hover('.doc figure');
   await click('.fb [data-a=open]');
-  await w(2000);
+  await w(700);
+  await ex(()=>[...document.querySelectorAll('header button')].find(b=>b.textContent.trim()==='Editar').click());
+  await w(1300);
 const nb=await ex(()=>{const g=[...document.querySelectorAll('.cv g.nd')];return g.map(e=>[e.id,...(r=>[r.x+r.width/2,r.y+r.height/2,r.width])(e.getBoundingClientRect())])});
   ok('editor abriu',nb.length>4,nb);
 const a=nb[0];

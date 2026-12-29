@@ -64,7 +64,7 @@ const showsLink = computed(() => panel.value?.type === 'link' && selection.value
   <div
     :ref="(element) => (canvas = element as HTMLElement | null)"
     class="cv relative min-w-0 flex-1 touch-none overflow-clip select-none"
-    :class="cursor"
+    :class="[cursor, { view: !history.canEdit.value }]"
     :style="background"
     @pointerdown="pointer.onDown"
     @pointermove="pointer.onMove"
@@ -93,7 +93,7 @@ const showsLink = computed(() => panel.value?.type === 'link' && selection.value
       <FieldsPanel v-else-if="showsFields" />
       <LinkPanel v-else-if="showsLink" />
     </template>
-    <ObjectPalette />
+    <ObjectPalette v-if="history.canEdit.value" />
     <ShapeGallery v-if="menu === 'gallery' && history.kind.value.id === 'flow'" />
     <ViewControls />
     <DiagramMinimap />

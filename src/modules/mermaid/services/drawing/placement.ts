@@ -2,7 +2,7 @@
 import { childrenOf, edgesOf, type Box } from '../../domain/operations'
 import type { Diagram, EdgeItem } from '../../types/mermaid.types'
 import type { DrawingMap, EdgeDrawing } from './drawing-map'
-import { boxesOf, fitViewBox, isClosedGroup, moveBy, svgElement, translate } from './geometry'
+import { boxesOf, fitViewBox, isClosedGroup, matrixBetween, moveBy, svgElement, translate } from './geometry'
 import { addLinkBadge } from './link-badge'
 import { markerSize, routeBetween, type Pair, type Route } from './routes'
 
@@ -11,10 +11,9 @@ const EDGE_SPACING = 16
 export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: DrawingMap) {
   const positions = diagram.positions!
   const boxes = boxesOf(svg, map)
-  const toScreen = svg.getScreenCTM()!
   /** um ponto do desenho nas medidas de um elemento */
   const toLocal = (element: Element, x: number, y: number) =>
-    new DOMPoint(x, y).matrixTransform((element as SVGGElement).getScreenCTM()!.inverse().multiply(toScreen))
+    new DOMPoint(x, y).matrixTransform(matrixBetween(svg, element as SVGGElement))
 
   const moves: Record<string, Pair> = {}
 
@@ -96,8 +95,7 @@ export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: Drawin
     const badge = dot && animationBadges[animationDots.indexOf(dot)]
     if (!badge) return
     const at = path.getPointAtLength(path.getTotalLength() * (edge.label ? 0.22 : 0.5))
-    const toSvg = svg.getScreenCTM()!.inverse().multiply(path.getScreenCTM()!)
-    const { x, y } = new DOMPoint(at.x, at.y).matrixTransform(toSvg)
+    const { x, y } = new DOMPoint(at.x, at.y).matrixTransform(matrixBetween(path, svg))
     const local = toLocal(badge.parentNode as Element, x, y)
     badge.setAttribute('transform', translate(local.x, local.y))
   }

@@ -9,18 +9,23 @@ import type { LinkTarget } from '../types/diagram-editor.types'
 
 const props = defineProps<{
   source: string
+  /** já abre no modo de editar */
+  canEdit?: boolean
   /** o nome do documento em que o diagrama está */
   name: string
   documents: LinkTarget[]
   resolveImage: (url: string) => string | undefined
 }>()
-const emit = defineEmits<{ change: [source: string]; close: [] }>()
+const emit = defineEmits<{ change: [source: string]; follow: [url: string]; close: [] }>()
 
 const { root, history, state, changes, onKeyDown } = useDiagramEditor({
   source: props.source,
+  canEdit: props.canEdit,
   documents: () => props.documents,
   resolveImage: (url) => props.resolveImage(url),
   onChange: (source) => emit('change', source),
+  onFollow: (url) => emit('follow', url),
+  onClose: close,
 })
 const code = useCodeEditing(history, changes)
 

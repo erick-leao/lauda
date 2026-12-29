@@ -1,5 +1,5 @@
 // O mouse, a caneta e os dedos na área do desenho: descobre qual gesto começou e o acompanha até o fim.
-import type { Point } from '@/modules/mermaid'
+import { linkAt, type Point } from '@/modules/mermaid'
 import { edgeIndexAt } from '../services/edges'
 import type { CanvasPoint, Gesture, LinkOrigin } from '../types/diagram-editor.types'
 import { useAreaGesture } from './useAreaGesture'
@@ -30,6 +30,8 @@ interface Parts {
   positions: Positions
   actions: SelectionActions
   focusEditor: () => void
+  /** abre o link de um objeto */
+  onFollow: (url: string) => void
 }
 
 /** um tremor do mouse ainda é um clique */
@@ -44,7 +46,8 @@ const HANDLE = '.kn'
 export type CanvasPointer = ReturnType<typeof useCanvasPointer>
 
 export function useCanvasPointer(parts: Parts) {
-  const { history, drawing, viewport, state, notices, editing, changes, creation, actions, focusEditor } = parts
+  const { history, drawing, viewport, state, notices, editing, changes, creation, actions, focusEditor, onFollow } =
+    parts
   const hitTest = useHitTest(history, drawing, viewport)
   const links = useLinkGesture({ drawing, state, notices, hitTest, changes, creation })
   const nodes = useNodeGesture({ ...parts, hitTest })
@@ -107,6 +110,12 @@ export function useCanvasPointer(parts: Parts) {
 
   function gestureAt(e: PointerEvent): Gesture {
     const point = viewport.pointOf(e)
+    if (!history.canEdit.value) {
+      const url = linkAt(e.target as Element)
+      return moveCanvas(point, () => {
+        if (url && e.button !== MIDDLE_BUTTON) onFollow(url)
+      })
+    }
     const edge = edgeIndexAt(e.target as Element)
     let id = e.button === MIDDLE_BUTTON ? null : hitTest.nodeAt(point.inDrawing)
     // a ligação que passa por dentro de um grupo vem antes dele

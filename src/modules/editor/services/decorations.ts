@@ -12,6 +12,8 @@ export const linkOf = (anchor: HTMLAnchorElement): DocumentLink =>
 /** marca os links para fora e os que apontam para um documento que não existe */
 export function decorateLinks(visual: HTMLElement, exists: (link: DocumentLink) => boolean) {
   visual.querySelectorAll('a').forEach((anchor) => {
+    // um objeto de diagrama com link também é um <a>, mas do SVG, que não aceita estas mudanças
+    if (anchor.closest('svg')) return
     const url = anchor.getAttribute('href') || ''
     const isOut = isExternalLink(url)
     const isFound = isOut || exists(linkOf(anchor))

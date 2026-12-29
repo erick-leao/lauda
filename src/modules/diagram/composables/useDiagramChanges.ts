@@ -1,4 +1,5 @@
 // Toda mudança passa por aqui: muda o código, guarda o passo para desfazer e desenha de novo.
+import { nextTick } from 'vue'
 import {
   edgesOf,
   parseDiagram,
@@ -68,6 +69,17 @@ export function useDiagramChanges({ history, drawing, viewport, state, notices, 
     else if (selection?.type === 'node') viewport.reveal(selection.id)
   }
 
+  /** sai do modo de só ver */
+  async function startEditing() {
+    const showedAll = viewport.showsAll()
+    history.canEdit.value = true
+    if (!history.isVisual.value) state.isCodeOpen.value = true
+    notices.showsTip.value = true
+    // a lista de objetos e o código ocupam uma parte da área
+    await nextTick()
+    if (showedAll) viewport.fit()
+  }
+
   /** troca o código inteiro */
   function replace(source: string, options?: RedrawOptions) {
     history.save(source)
@@ -131,6 +143,7 @@ export function useDiagramChanges({ history, drawing, viewport, state, notices, 
 
   return {
     redraw,
+    startEditing,
     replace,
     change,
     freeze,

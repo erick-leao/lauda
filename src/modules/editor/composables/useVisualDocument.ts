@@ -2,7 +2,7 @@
 import { t } from '@/config/i18n'
 import { ACCENT } from '@/config/theme'
 import { htmlToMarkdown, markdownToHtml, mergeEdit } from '@/modules/markdown'
-import { attachTooltips, drawDiagram, MermaidUnavailableError } from '@/modules/mermaid'
+import { attachReading, drawDiagram, MermaidUnavailableError } from '@/modules/mermaid'
 import { useDocumentsStore, useFollowLink } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { ensureParagraphs } from '../services/blocks'
@@ -102,7 +102,7 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
       })
       if (drawing.get(figure) !== key || !box.isConnected) return
       show()
-      attachTooltips(box, (url) => follow({ url }))
+      attachReading(box, (url) => follow({ url }))
       figure.classList.remove('bad')
       onResize()
     } catch (error) {

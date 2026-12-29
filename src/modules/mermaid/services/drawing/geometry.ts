@@ -16,7 +16,31 @@ export function moveBy(element: Element, x: number, y: number) {
   element.setAttribute('transform', `${translate(x, y)} ${element.getAttribute('transform') || ''}`)
 }
 
-export const screenToLocal = (element: SVGGraphicsElement) => element.getScreenCTM()!.inverse()
+// No WebKit, o motor do Linux e do Mac, getScreenCTM() esquece a escala que o CSS dá ao que está em volta do desenho.
+// Ele só serve para comparar dois elementos do mesmo desenho; da tela para o desenho, vale o tamanho que o desenho tem.
+
+const screenMatrix = (element: SVGGraphicsElement) => DOMMatrix.fromMatrix(element.getScreenCTM()!)
+
+/** das medidas de um elemento para as de outro do mesmo desenho */
+export const matrixBetween = (from: SVGGraphicsElement, to: SVGGraphicsElement) =>
+  screenMatrix(to).inverse().multiply(screenMatrix(from))
+
+/** das medidas da tela para as do desenho */
+function screenToDrawing(svg: SVGSVGElement) {
+  const { left, top, width, height } = svg.getBoundingClientRect()
+  const box = svg.viewBox.baseVal
+  const scale = Math.min(width / box.width, height / box.height)
+  // o desenho fica no meio do espaço que sobra
+  const x = left + (width - box.width * scale) / 2
+  const y = top + (height - box.height * scale) / 2
+  return new DOMMatrix([1 / scale, 0, 0, 1 / scale, box.x - x / scale, box.y - y / scale])
+}
+
+/** das medidas da tela para as de um elemento do desenho, ou do desenho inteiro */
+export function screenToLocal(element: SVGGraphicsElement) {
+  const svg = element.ownerSVGElement ?? (element as SVGSVGElement)
+  return matrixBetween(svg, element).multiply(screenToDrawing(svg))
+}
 
 export const isGroupBox = (element: Element) => element.classList.contains('cluster')
 export const isClosedGroup = (element: Element) => element.classList.contains('node')

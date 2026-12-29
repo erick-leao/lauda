@@ -19,7 +19,7 @@
 <td width="50%" valign="top"><img src="docs/en/imagem.webp" alt="Images"><br><b>Images</b><br>Paste or drop a picture and it is saved in your folder.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/en/desenho.webp" alt="Mermaid diagrams"><br><b>Mermaid diagrams</b><br>Drawn inside the document. Click one to edit it.</td>
+<td width="50%" valign="top"><img src="docs/en/desenho.webp" alt="Mermaid diagrams"><br><b>Mermaid diagrams</b><br>Drawn inside the document. Click one to expand it.</td>
 <td width="50%" valign="top"><img src="docs/en/formulas.webp" alt="Formulas and more"><br><b>Formulas and more</b><br>LaTeX, highlights, keys, footnotes, callouts and collapsible sections.</td>
 </tr>
 </table>

@@ -36,6 +36,7 @@ export function useNotices({ history, drawing, state, viewport }: Parts) {
   const warnsAboutPosition = computed(() => hasMovedByHand.value && positionModeOf(drawing.diagram.value) === 'free')
 
   const tip = computed(() => {
+    if (!history.canEdit.value) return t('Arraste para andar pelo desenho. Para mudar algo, clique em Editar.')
     if (!history.isVisual.value) return t('Este tipo muda pelo código ao lado. O desenho acompanha.')
     if (history.kind.value.id === 'mind') return t('Passe o mouse sobre uma ideia e clique na seta para criar um ramo.')
     return history.kind.value.id === 'flow' && viewport.isRoomy.value

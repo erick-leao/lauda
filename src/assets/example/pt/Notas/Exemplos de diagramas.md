@@ -1,6 +1,6 @@
 # Exemplos de diagramas
 
-Clique em um desenho para expandir. Dentro dele dá para aproximar, arrastar a tela, puxar ligações com o mouse e trocar o tipo do diagrama.
+Clique em um desenho para expandir, aproximar e arrastar a tela. Clique em Editar para puxar ligações com o mouse, mover objetos e trocar o tipo do diagrama.
 
 ## Fluxograma com grupos
 

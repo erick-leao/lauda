@@ -19,7 +19,7 @@
 <td width="50%" valign="top"><img src="docs/pt/imagem.webp" alt="Imagens"><br><b>Imagens</b><br>Cole ou arraste uma imagem e ela fica guardada na sua pasta.</td>
 </tr>
 <tr>
-<td width="50%" valign="top"><img src="docs/pt/desenho.webp" alt="Diagramas Mermaid"><br><b>Diagramas Mermaid</b><br>Desenhados dentro do documento. Clique em um para editar.</td>
+<td width="50%" valign="top"><img src="docs/pt/desenho.webp" alt="Diagramas Mermaid"><br><b>Diagramas Mermaid</b><br>Desenhados dentro do documento. Clique em um para expandir.</td>
 <td width="50%" valign="top"><img src="docs/pt/formulas.webp" alt="Fórmulas e mais"><br><b>Fórmulas e mais</b><br>LaTeX, destaque, teclas, notas de rodapé, avisos e seções recolhíveis.</td>
 </tr>
 </table>

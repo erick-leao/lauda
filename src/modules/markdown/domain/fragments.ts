@@ -15,7 +15,7 @@ export const footnoteRef = (id: string) => `<sup class="fnr" contenteditable="fa
 export const diagramFigure = (source: string) =>
   `<figure class="mm" contenteditable="false" data-src="${escapeHtml(source)}"><div class="dg"></div>` +
   `<span class="mk">${escapeHtml(kindNameOf(source))}</span>` +
-  `${actions(button('open', t('Expandir e editar')), button('del', t('Remover')))}</figure>`
+  `${actions(button('open', t('Expandir')), button('del', t('Remover')))}</figure>`
 
 export const formulaFigure = (source: string, form: FormulaForm = '') =>
   `<figure class="fx" contenteditable="false" data-src="${escapeHtml(source)}"${form ? ` data-w="${form}"` : ''}>` +

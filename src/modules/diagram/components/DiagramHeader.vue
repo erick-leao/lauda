@@ -11,8 +11,17 @@ import PrimaryButton from './PrimaryButton.vue'
 defineProps<{ name: string }>()
 defineEmits<{ close: [] }>()
 
-const { history, viewport, state, changes } = useDiagramParts()
+const { history, viewport, state, changes, focusEditor } = useDiagramParts()
+const { canEdit } = history
 const { isCodeOpen, menu } = state
+
+interface HeaderButton {
+  label: string
+  icon: string
+  isOff?: boolean
+  isOn?: boolean
+  run: () => void
+}
 
 function toggleKinds() {
   menu.value = menu.value === 'kinds' ? null : 'kinds'
@@ -25,7 +34,13 @@ async function toggleCode() {
   viewport.fit()
 }
 
-const buttons = computed(() => [
+function startEditing() {
+  changes.startEditing()
+  // o botão sai da tela e levaria o foco com ele
+  focusEditor()
+}
+
+const historyButtons = computed((): HeaderButton[] => [
   {
     label: t('Desfazer ({0})', shortcutLabel('Z')),
     icon: 'M7.5 4L4 7.5 7.5 11M4 7.5h8a4 4 0 0 1 0 8H8',
@@ -38,6 +53,10 @@ const buttons = computed(() => [
     isOff: !history.canRedo.value,
     run: changes.redo,
   },
+])
+
+const buttons = computed((): HeaderButton[] => [
+  ...(canEdit.value ? historyButtons.value : []),
   {
     label: isCodeOpen.value ? t('Ocultar código') : t('Mostrar código'),
     icon: 'M7 6l-4 4 4 4M13 6l4 4-4 4',
@@ -59,6 +78,7 @@ const buttons = computed(() => [
       <div v-if="viewport.isRoomy.value" class="one-line px-1.5 font-semibold">{{ name }}</div>
     </div>
     <button
+      v-if="canEdit"
       class="flex h-9 flex-none items-center gap-2.25 rounded-[10px] bg-fill px-3 font-semibold"
       aria-haspopup="true"
       :aria-expanded="menu === 'kinds'"
@@ -69,6 +89,10 @@ const buttons = computed(() => [
       <span>{{ history.kind.value.name }}</span>
       <ChevronDownIcon :size="10" :stroke="1.6" />
     </button>
+    <div v-else class="flex h-9 flex-none items-center gap-2.25 px-3 font-semibold">
+      <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act" />
+      <span>{{ history.kind.value.name }}</span>
+    </div>
     <div class="flex flex-[1_1_0] items-center justify-end gap-0.5">
       <IconButton
         v-for="button in buttons"
@@ -80,7 +104,10 @@ const buttons = computed(() => [
       >
         <AppIcon :path="button.icon" />
       </IconButton>
-      <PrimaryButton class="ml-1.5 h-8.5 flex-none px-4" @click="$emit('close')">{{ t('Concluir') }}</PrimaryButton>
+      <PrimaryButton v-if="canEdit" class="ml-1.5 h-8.5 flex-none px-4" @click="$emit('close')">
+        {{ t('Concluir') }}
+      </PrimaryButton>
+      <PrimaryButton v-else class="ml-1.5 h-8.5 flex-none px-4" @click="startEditing">{{ t('Editar') }}</PrimaryButton>
     </div>
   </header>
 </template>

@@ -1,13 +1,12 @@
 // As ligações no desenho: onde começam e terminam, a área em que o mouse as pega e o traço de uma que está nascendo.
-import { screenToLocal, type Box, type DrawingMap, type Point } from '@/modules/mermaid'
+import { matrixBetween, type Box, type DrawingMap, type Point } from '@/modules/mermaid'
 import type { EdgeGeometry, Side } from '../types/diagram-editor.types'
 import { SIDES } from './placement'
 
 export function measureEdges(svg: SVGSVGElement, map: DrawingMap): (EdgeGeometry | null)[] {
-  const inverse = screenToLocal(svg)
   const pointAt = (path: SVGPathElement, length: number): Point => {
     const { x, y } = path.getPointAtLength(length)
-    const point = new DOMPoint(x, y).matrixTransform(inverse.multiply(path.getScreenCTM()!))
+    const point = new DOMPoint(x, y).matrixTransform(matrixBetween(path, svg))
     return { x: point.x, y: point.y }
   }
   return map.edges.map(({ paths }) => {

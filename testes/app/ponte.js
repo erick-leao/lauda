@@ -36,7 +36,7 @@ function cria(DIC) {
     setState: s => Object.entries(s).forEach(([k, v]) => muda[k](v)),
     renderVals: () => ({ goHome: app.goHome, title: docs.title, crumb: docs.folder }),
     rows: () => docs.rows.map(r => r.type === 'input' ? { row: false } : { row: true, lv: r.depth, name: r.name, chev: r.isCollapsible, on: r.isCurrent }),
-    openDg: i => editor.openDiagram(i), closeDg: () => { app.openDiagram = null; },
+    openDg: i => editor.openDiagram(i, { canEdit: true }), verDg: i => editor.openDiagram(i), closeDg: () => { app.openDiagram = null; },
   };
   // o editor de diagramas
   const PAINEL = { move: 'animation', rel: 'relation', msg: 'message', ca: 'from-count', cb: 'to-count', ecolor: 'edge-color', in: 'inside', gdir: 'direction' };
@@ -52,7 +52,7 @@ function cria(DIC) {
       return {
         setState: s => Object.entries(s).forEach(([k, v]) => mexe[k](v, e)), set: (src, o = {}) => { e.changes.replace(src, { fits: true, ...('sel' in o ? { selection: o.sel } : {}) }); },
         get state() { return { err: drawing.error.value }; }, get kind() { return history.kind.value.id; }, get src() { return history.source.value; },
-        get M() { const d = drawing.diagram.value; return d && { nodes: d.nodes }; }, opts: () => e.creation.options().map(o => [o.id]), make: (_, shape) => { e.creation.create({ shape }); }, addGroup: () => { e.creation.createGroup(); },
+        objetos: () => [...drawing.map.value.nodes].map(([id, e]) => [id, e.querySelector('rect,circle,polygon,path') ?? e]), get M() { const d = drawing.diagram.value; return d && { nodes: d.nodes }; }, opts: () => e.creation.options().map(o => [o.id]), make: (_, shape) => { e.creation.create({ shape }); }, addGroup: () => { e.creation.createGroup(); },
       };
     },
   });

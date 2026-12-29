@@ -92,11 +92,12 @@ export const useEditorStore = defineStore('editor', () => {
 
   // ---- os diagramas do documento, no editor de diagramas
 
-  function openDiagram(index: number) {
+  /** expande o diagrama só para ver; um que acaba de nascer já abre para editar */
+  function openDiagram(index: number, { canEdit = false } = {}) {
     const source = diagramSourceOf(documents.content, index)
     if (source === undefined) return
     app.popover = null
-    app.openDiagram = { index, source }
+    app.openDiagram = { index, source, canEdit }
   }
 
   function changeDiagram(source: string) {

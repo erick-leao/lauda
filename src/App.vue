@@ -13,21 +13,30 @@ import {
   NewItemMenu,
   useDesktopFolder,
   useDocumentsStore,
+  useFollowLink,
   useMacMenu,
   useWorkspaceShortcuts,
 } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { swallow } from '@/utils/dom'
+import { isExternal } from '@/utils/url'
 
 const app = useAppStore()
 const documents = useDocumentsStore()
 const editor = useEditorStore()
 const outline = useOutlineStore()
+const follow = useFollowLink()
 
 useDesktopFolder()
 useWorkspaceShortcuts()
 useSearchShortcut()
 useMacMenu()
+
+/** um site abre no navegador; para outro documento, o diagrama sai da frente */
+function followFromDiagram(url: string) {
+  if (!isExternal(url)) app.openDiagram = null
+  follow({ url })
+}
 
 useWindowEvent('resize', () => {
   app.windowWidth = window.innerWidth
@@ -54,10 +63,12 @@ useWindowEvent('keydown', (e) => {
       <DiagramEditor
         v-if="app.openDiagram"
         :source="app.openDiagram.source"
+        :can-edit="app.openDiagram.canEdit"
         :name="documents.title"
         :documents="documents.linkTargets"
         :resolve-image="documents.imageAddress"
         @change="editor.changeDiagram"
+        @follow="followFromDiagram"
         @close="app.openDiagram = null"
       />
       <HomeView v-if="app.isHomeOpen" />

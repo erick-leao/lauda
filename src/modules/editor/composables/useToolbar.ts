@@ -24,11 +24,11 @@ export function useToolbar({ source }: EditorSurface, { insertion, formatting, l
   const isOpenedByKeyboard = ref(false)
 
   function openPanel(tool: PanelTool, e: MouseEvent) {
-    // com o cursor num diagrama, o botão abre esse diagrama em vez de criar outro
+    // com o cursor num diagrama, o botão edita esse diagrama em vez de criar outro
     const field = source.value
     const fence = insertion.isInSource.value && field ? fenceAt(field.value, field.selectionStart) : -1
     if (tool === 'diagram' && fence >= 0) {
-      editor.openDiagram(fence)
+      editor.openDiagram(fence, { canEdit: true })
       return
     }
     isOpenedByKeyboard.value = e.detail === 0

@@ -1,4 +1,4 @@
-// A dica e o link dos objetos durante a leitura.
+// A dica e o link dos objetos de um desenho que não está sendo editado.
 import { clamp } from '@/utils/text'
 import { isSafeUrl } from '@/utils/url'
 
@@ -35,11 +35,14 @@ function placeTooltip(tooltip: HTMLElement, target: Element) {
   tooltip.style.top = (y < 8 ? rect.bottom - parent.top + 10 : y) + 'px'
 }
 
-export function attachTooltips(box: HTMLElement, open: (url: string) => void) {
-  const isAttached = openers.has(box)
-  openers.set(box, open)
-  if (isAttached) return
+/** o link do objeto que está neste ponto do desenho */
+export function linkAt(element: Element) {
+  const url = element.closest<SVGGElement>('.tipd[data-url]')?.dataset.url
+  return url && isSafeUrl(url) ? url : undefined
+}
 
+/** mostra a dica do objeto que está debaixo do mouse; devolve a função que deixa de mostrar */
+export function attachTooltips(box: HTMLElement) {
   let tooltip: HTMLElement | null = null
   let shown: Element | null = null
   const hide = () => {
@@ -47,7 +50,7 @@ export function attachTooltips(box: HTMLElement, open: (url: string) => void) {
     tooltip = shown = null
   }
 
-  box.addEventListener('pointermove', (e) => {
+  function show(e: PointerEvent) {
     const target = (e.target as Element).closest<SVGGElement>('.tipd')
     if (!target || (!target.dataset.tip && !target.dataset.url)) {
       hide()
@@ -64,18 +67,35 @@ export function attachTooltips(box: HTMLElement, open: (url: string) => void) {
       fillTooltip(tooltip, target.dataset)
     }
     placeTooltip(tooltip, target)
-  })
-  box.addEventListener('pointerleave', hide)
+  }
+
+  const listeners = new AbortController()
+  const options = { signal: listeners.signal, passive: true }
+  box.addEventListener('pointermove', show, options)
+  // ao clicar, arrastar ou aproximar, o objeto sai de perto dela
+  for (const type of ['pointerdown', 'pointerleave', 'wheel']) box.addEventListener(type, hide, options)
+  return () => {
+    listeners.abort()
+    hide()
+  }
+}
+
+/** no documento: a dica, e o clique em um objeto com link, que o abre em vez de expandir o desenho */
+export function attachReading(box: HTMLElement, open: (url: string) => void) {
+  const isAttached = openers.has(box)
+  openers.set(box, open)
+  if (isAttached) return
+
+  attachTooltips(box)
   box.addEventListener(
     'click',
     (e) => {
       const element = e.target as Element
-      const target = element.closest<SVGGElement>('.tipd[data-url]')
       if (element.closest('a')) e.preventDefault()
-      if (!target || !isSafeUrl(target.dataset.url!)) return
+      const url = linkAt(element)
+      if (!url) return
       e.stopPropagation()
-      hide()
-      openers.get(box)!(target.dataset.url!)
+      openers.get(box)!(url)
     },
     true,
   )

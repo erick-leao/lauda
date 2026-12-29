@@ -21,6 +21,8 @@ export interface OpenDiagram {
   /** a posição dele entre os diagramas do documento */
   index: number
   source: string
+  /** abre no modo de editar, e não só para ver */
+  canEdit: boolean
 }
 
 const preferredTheme = (): Theme => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')

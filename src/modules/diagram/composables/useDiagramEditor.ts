@@ -14,6 +14,7 @@ import { useNotices } from './useNotices'
 import { useOptionPanel } from './useOptionPanel'
 import { usePanelPlace } from './usePanelPlace'
 import { usePositions } from './usePositions'
+import { useReadingTooltips } from './useReadingTooltips'
 import { useSelectionActions } from './useSelectionActions'
 import { useSelectionBar } from './useSelectionBar'
 import { useTextEditing } from './useTextEditing'
@@ -21,21 +22,27 @@ import { useViewport } from './useViewport'
 
 export interface DiagramEditorOptions {
   source: string
+  /** já abre no modo de editar */
+  canEdit: boolean
   /** os outros documentos da pasta, para os links dos objetos */
   documents: () => LinkTarget[]
   resolveImage: (url: string) => string | undefined
   onChange: (source: string) => void
+  /** abre o link de um objeto */
+  onFollow: (url: string) => void
+  onClose: () => void
 }
 
-function createDiagramEditor({ source, documents, resolveImage, onChange }: DiagramEditorOptions) {
+function createDiagramEditor(options: DiagramEditorOptions) {
+  const { documents, resolveImage, onFollow, onClose } = options
   const app = useAppStore()
   const root = shallowRef<HTMLElement | null>(null)
   const focusEditor = () => root.value?.focus({ preventScroll: true })
 
-  const history = useDiagramHistory(source, onChange)
+  const history = useDiagramHistory(options)
   const drawing = useDiagramDrawing(() => ({ dark: app.theme === 'dark', accent: ACCENT, resolveImage }))
   const viewport = useViewport(drawing, history)
-  const state = useEditorState(drawing, !history.isVisual.value)
+  const state = useEditorState(drawing, options.canEdit && !history.isVisual.value)
   const notices = useNotices({ history, drawing, state, viewport })
   const editing = useTextEditing(drawing, viewport)
   const changes = useDiagramChanges({ history, drawing, viewport, state, notices, editing })
@@ -57,12 +64,16 @@ function createDiagramEditor({ source, documents, resolveImage, onChange }: Diag
     positions,
     actions,
     focusEditor,
+    onFollow,
   })
-  const onKeyDown = useDiagramKeyboard({ drawing, viewport, state, changes, creation, actions })
+  const onKeyDown = useDiagramKeyboard({ history, drawing, viewport, state, changes, creation, actions, onClose })
+  useReadingTooltips(history, drawing)
 
-  onMounted(() => {
+  onMounted(async () => {
     focusEditor()
-    changes.redraw({ fits: true })
+    await changes.redraw({ fits: true })
+    // sem desenho, sobra ver o código, que mostra o erro embaixo
+    if (drawing.error.value) state.isCodeOpen.value = true
   })
   watch(
     () => app.theme,
