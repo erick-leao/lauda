@@ -6,11 +6,11 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 ## Em andamento
 
-- Extensão do VS Code: protótipo pronto para o Erick experimentar (#10). Desde 2026-12-29.
+- Extensão do VS Code na loja dele: o pacote 0.1.0 está pronto; faltam o publicador e o primeiro envio, que são do Erick. Desde 2026-12-29.
 
 ## Por fazer
 
-- Extensão do VS Code, se o protótipo agradar: experimentar no Windows, no Mac e com a pasta em outro computador (SSH, WSL); publicar no Marketplace, que é do Erick. Veja [RELEASE.md](RELEASE.md).
+- Extensão do VS Code: experimentar no Mac e com a pasta em outro computador (SSH, WSL); publicar também no Open VSX, para Cursor e VSCodium.
 - Enviar o app para a Microsoft Store. O pacote está pronto e testado (#6); o envio é do Erick.
 - Publicar a primeira imagem do Docker. Sai com o próximo release; veja [RELEASE.md](RELEASE.md).
 - Imprimir. A quebra de página já existe no texto.
@@ -32,5 +32,5 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
-- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8).
+- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10).
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.

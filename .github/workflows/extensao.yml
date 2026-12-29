@@ -1,0 +1,50 @@
+# Publica a extensão na loja do VS Code (Marketplace), só quando uma pessoa manda: "Run workflow" na main, com "publicar" marcado.
+# Sem marcar, só ensaia: monta, testa e guarda o pacote. Não há senha guardada: a loja confia neste arquivo, pelo nome dele
+# (Trusted Publishing, na página do publicador). Se o arquivo mudar de nome, a regra de lá precisa mudar junto.
+name: Extensão do VS Code
+on:
+  workflow_dispatch:
+    inputs:
+      publicar:
+        description: Publicar na loja a versão que está em vscode/package.json
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  pacote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm ci --prefix vscode
+      - run: npm run teste
+      - run: npm run montar:vscode && npm run pacote:vscode
+      - name: Baixar o VS Code
+        run: |
+          curl -fsSL https://update.code.visualstudio.com/latest/linux-x64/stable | tar xz -C "$RUNNER_TEMP"
+          npx playwright install-deps chromium
+      - name: Testes no VS Code
+        run: VSCODE="$RUNNER_TEMP/VSCode-linux-x64/bin/code" xvfb-run -a -s "-screen 0 1440x960x24" npm run teste:vscode
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extensao
+          path: saida/*.vsix
+  publicar:
+    if: inputs.publicar && github.ref == 'refs/heads/main'
+    needs: pacote
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # a prova, para a loja, de que é este workflow deste repositório
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix vscode --ignore-scripts # aqui só o vsce é usado, e nenhum script de instalação roda perto da prova
+      - uses: actions/download-artifact@v4
+        with: { name: extensao, path: pacote }
+      - run: vscode/node_modules/.bin/vsce publish --oidc --packagePath pacote/*.vsix
