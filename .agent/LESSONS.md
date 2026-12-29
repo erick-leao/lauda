@@ -61,6 +61,7 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O repositório usa SHA-256 no Git.** Clone a partir dele; um `git init` comum cria um repositório que não consegue enviar. No CI, use `actions/checkout@v7`.
 - **Não há WebDriver para a janela do Mac.** Os testes usam o app montado com `--features teste`, que nunca vai para as pessoas.
 - **Como administrador, o WebView2 ignora a porta de depuração dada por variável de ambiente.** Por isso existe `tauri.teste-windows.json`.
+- **Um teste que lê o arquivo logo depois de uma espera fixa falha quando o disco está lento**, sobretudo no Windows do GitHub. Espere o arquivo aparecer, como o `gravou` de `testes/app/pastas.js`.
 - **O programa do Windows montado no Linux precisa do `WebView2Loader.dll` ao lado.** O montado no GitHub é um arquivo só.
 
 ## Processo
