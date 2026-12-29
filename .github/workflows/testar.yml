@@ -2,7 +2,7 @@ name: Testar
 on:
   push:
     branches: [main, 'testes-*']
-    paths-ignore: ['*.md', '.agent/**', 'docs/**', 'ferramentas/fotos.js', 'ferramentas/fotos-vscode.js', 'marca/**', LICENSE, '.github/workflows/lancar.yml'] # nada disso entra no app
+    paths-ignore: ['*.md', '.agent/**', 'docs/**', 'ferramentas/fotos.js', 'ferramentas/fotos-vscode.js', 'marca/**', LICENSE, '.github/workflows/lancar.yml', '.github/workflows/extensao.yml'] # nada disso entra no app
   pull_request:
   workflow_dispatch:
 permissions:

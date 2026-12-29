@@ -6,7 +6,7 @@ Edit Markdown already formatted, side by side with the code, and draw Mermaid di
 
 ![Lauda in a VS Code tab: the files on the left, the Markdown code in the middle and the formatted text on the right](https://raw.githubusercontent.com/erick-leao/lauda/main/docs/en/vscode.webp)
 
-This is a prototype. Keep your files in Git, or keep a copy of them.
+This is the first version. Keep your files in Git, or keep a copy of them. Found a problem? Open an [issue](https://github.com/erick-leao/lauda/issues).
 
 ## How to use it
 
@@ -41,7 +41,9 @@ Lauda sends nothing to the internet. It only downloads images that a document it
 
 Edite Markdown já formatado, lado a lado com o código, e desenhe diagramas Mermaid com o mouse. Os arquivos, as abas, o Git e o salvar continuam com o VS Code.
 
-Este é um protótipo. Mantenha os arquivos no Git ou guarde uma cópia.
+![O Lauda numa aba do VS Code: os arquivos à esquerda, o código Markdown no meio e o texto formatado à direita](https://raw.githubusercontent.com/erick-leao/lauda/main/docs/pt/vscode.webp)
+
+Esta é a primeira versão. Mantenha os arquivos no Git ou guarde uma cópia. Achou um problema? Abra uma [issue](https://github.com/erick-leao/lauda/issues).
 
 ## Como usar
 
