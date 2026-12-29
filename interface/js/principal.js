@@ -145,7 +145,7 @@ class Component extends Tela {
     });
   }
   readViz(hard) {
-    const v = this.viz; if (!v) return;
+    const v = this.viz; if (!v || !v.isConnected) return; // página fora da tela: o que está nela não vale como documento
     v.querySelectorAll('.tasks>li').forEach(li => { if (!li.querySelector(':scope>input')) { const b = document.createElement('input'); b.type = 'checkbox'; b.contentEditable = 'false'; b.setAttribute('aria-label', diz('Concluído')); li.prepend(b); } });
     if (v._b === null) { const d = document.createElement('div'); d.innerHTML = toHtml(v._a); v._b = toMd(d); }
     const m = junta(v._a, v._b, toMd(v)); v._md = m; this.save(m, hard);
@@ -355,19 +355,38 @@ class Component extends Tela {
     F.forEach(f => { const x = (f.name || 'imagem.png').match(/^(.*?)(\.\w+)?$/); let n = 'imagens/' + x[1] + (x[2] || '.png'), k = 1; while (this.assets[join(d, n)]) n = 'imagens/' + x[1] + '-' + ++k + (x[2] || '.png'); this.assets[join(d, n)] = URL.createObjectURL(f); this.insert('image', encodeURI(n).replace(/[()]/g, c => c === '(' ? '%28' : '%29'), x[1].replace(/[-_]+/g, ' ')); });
     return true;
   }
+  // tira a citação e deixa o que estava nela, com as linhas e os estilos: o que não é parágrafo nem lista vai junto para um parágrafo
+  tiraCitacao(q) {
+    const s = getSelection(), a = s.anchorNode, o = s.anchorOffset, P = []; let p = null;
+    [...q.childNodes].forEach(c => { if (/^(P|DIV|UL|OL)$/.test(c.nodeName)) { p = null; P.push(c); } else { if (!p) { p = newP(); p.replaceChildren(); P.push(p); } p.append(c); } });
+    if (!P.length) P.push(newP()); q.replaceWith(...P); if (this.viz.contains(a)) s.collapse(a, o); else s.collapse(P[0], 0);
+  }
+  // O navegador às vezes põe a lista dentro de um <p>, de um <span> com estilo ou de um <div> sem classe, ou um item direto dentro de outro.
+  // Tira só o que ele criou: a página (.doc) e a seção (.fbody) têm classe e nunca saem.
+  arrumaListas() {
+    const v = this.viz, s = getSelection(), r = s.rangeCount && s.getRangeAt(0), sai = e => e && e !== v && v.contains(e) && !e.closest('figure') && (e.nodeName === 'P' || /^(SPAN|DIV)$/.test(e.nodeName) && !e.className);
+    const ponto = (n, o) => { while (n.nodeType === 1 && n.childNodes.length) { const c = n.childNodes[o]; if (c) { n = c; o = 0; } else { n = n.lastChild; o = n.nodeType === 3 ? n.length : n.childNodes.length; } } return [n, o]; };
+    const a = r && ponto(r.startContainer, r.startOffset), b = r && (r.collapsed ? a : ponto(r.endContainer, r.endOffset));
+    v.querySelectorAll('span[style]:not([class])').forEach(e => { if (!e.closest('figure,.fx')) e.replaceWith(...e.childNodes); });
+    v.querySelectorAll('ul,ol').forEach(l => { while (sai(l.parentElement)) { const p = l.parentElement; p.replaceWith(...p.childNodes); } });
+    [...v.querySelectorAll('li>li')].reverse().forEach(l => { const p = l.parentElement; while (l.nextSibling) l.append(l.nextSibling); p.after(l); });
+    if (a && v.contains(a[0]) && v.contains(b[0])) s.setBaseAndExtent(...a, ...b);
+  }
   fmtViz(k, url) {
     const v = this.viz, s = getSelection(), ex = (c, a) => document.execCommand(c, false, a); this.tail();
     const b = this.block(), t = s.toString(), li = b && b.closest('li');
     if (b && b.closest('figure')) return; if (/^(h\d|q|ul|ol|task)$/.test(k) && b && b.closest('summary,.cm,.fns,pre')) return;
     if (k === 'b') ex('bold'); else if (k === 'i') ex('italic'); else if (k === 's') ex('strikeThrough');
     else if (/^h\d$/.test(k)) { if (b && b.closest('table')) return; if (li) ex(li.parentElement.nodeName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); ex('formatBlock', b && b.closest(k) ? 'P' : k.toUpperCase()); }
-    else if (k === 'q') { const q = b && b.closest('blockquote'); if (b && b.closest('table')) return; if (q) { const p = document.createElement('p'); p.innerHTML = q.textContent.trim() ? inl(q.textContent.trim()) : '<br>'; q.replaceWith(p); s.collapse(p, p.childNodes.length); } else ex('formatBlock', 'BLOCKQUOTE'); }
+    else if (k === 'q') { const q = b && b.closest('blockquote'); if (b && b.closest('table')) return; if (q) this.tiraCitacao(q); else ex('formatBlock', 'BLOCKQUOTE'); }
     else if (k === 'ul' || k === 'task' || k === 'ol') {
-      if (b && b.closest('table')) return; const u = li && li.closest('ul');
+      if (b && b.closest('table')) return; const u = li && li.closest('ul'), antes = () => { const q = this.block(); if (!q || !s.isCollapsed) return [null, 0]; const z = document.createRange(); z.setStart(q, 0); z.setEnd(s.anchorNode, s.anchorOffset); return [q, z.toString().length]; }, at = antes()[1], tx = s.anchorNode.nodeValue, to = s.anchorOffset;
       if (k === 'ol') ex('insertOrderedList');
       else if (u && (k === 'task') !== (u.className === 'tasks')) { if (k === 'task') u.className = 'tasks'; else { u.removeAttribute('class'); u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); } }
       else { if (u) u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); ex('insertUnorderedList'); if (k === 'task') { const c = this.block(), n = c && c.closest('ul'); if (n) n.className = 'tasks'; } }
-      v.querySelectorAll('p>ul,p>ol,div:not(.dg)>ul,div:not(.dg)>ol').forEach(l => { const p = l.parentElement, r = s.getRangeAt(0), a = [r.startContainer, r.startOffset]; p.replaceWith(...p.childNodes); s.collapse(a[0], a[1]); });
+      this.arrumaListas();
+      // o WebView2 leva o cursor para o começo do item: volta para onde estava
+      const [q, o] = antes(); if (q && o < at) { const W = document.createTreeWalker(q, 4), N = []; while (W.nextNode()) N.push(W.currentNode); const T = N.filter(n => n.nodeValue === tx); let k = at; if (tx && T.length === 1) s.collapse(T[0], to); else for (const n of N) { if (k <= n.length) { s.collapse(n, k); break; } k -= n.length; } }
     }
     else if (k === 'code') ex('insertHTML', '<code>' + esc(t || diz('código')) + '</code>&nbsp;');
     else if (k === 'link') { ex('insertHTML', '<a href="' + esc(safe(url)) + '">' + esc(t || nameOf(dec(url))) + '</a>'); this.dress(); }
@@ -398,7 +417,7 @@ class Component extends Tela {
     if (/^h\d$/.test(k)) { this.fmtViz(k); return; }
     if (CO[k]) {
       const q = b && b.closest('blockquote');
-      if (q) { if (q.dataset.c === k) { const a = s.anchorNode, o = s.anchorOffset, P = [...q.childNodes].map(c => { if (/^(P|DIV)$/.test(c.nodeName)) return c; const p = newP(); p.replaceChildren(c); return p; }); q.replaceWith(...P); if (v.contains(a)) s.collapse(a, o); } else Object.assign(q.dataset, { c: k, t: CO[k][0], i: CO[k][1] }); }
+      if (q) { if (q.dataset.c === k) this.tiraCitacao(q); else Object.assign(q.dataset, { c: k, t: CO[k][0], i: CO[k][1] }); }
       else if (b && /^(P|DIV|H\d)$/.test(b.nodeName) && !b.closest('.fns,.cm') && b.textContent.trim()) { const w = document.createElement('div'); w.innerHTML = coHtml(k, '<p></p>'); const n = w.firstElementChild, a = s.anchorNode, o = s.anchorOffset; n.firstElementChild.append(...b.childNodes); b.replaceWith(n); if (n.contains(a)) s.collapse(a, o); else { s.selectAllChildren(n.firstElementChild); s.collapseToEnd(); } }
       else { const el = this.drop(coHtml(k, '<p><br></p>')); s.collapse(el.firstElementChild, 0); this.see(el); }
       this.dress(); this.readViz(true); this.sync(); return;
