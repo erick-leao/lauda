@@ -20,6 +20,10 @@ export const useRecentsStore = defineStore('recents', () => {
   function forget(path: string) {
     save(stored().filter((item) => item.c !== path))
   }
+  /** acerta cada item depois que arquivos mudaram de lugar; null tira da lista */
+  function update(change: (item: StoredRecent) => StoredRecent | null) {
+    save(stored().flatMap((item) => change(item) ?? []))
+  }
 
-  return { list, remember, forget }
+  return { list, remember, forget, update }
 })

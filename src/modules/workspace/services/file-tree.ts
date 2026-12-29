@@ -39,6 +39,8 @@ export interface TreeSource {
   creating: NewItem | null
 }
 
+const isEmpty = ({ documents, folders }: Branch) => !documents.length && !Object.keys(folders).length
+
 function buildTree({ documents, pages, emptyFolders, creating }: TreeSource): Branch {
   const root: Branch = { folders: {}, documents: [] }
   const branchAt = (folder: string) => {
@@ -68,7 +70,9 @@ export function buildRows(source: TreeSource): TreeRow[] {
     for (const documentPath of branch.documents) {
       const name = nameOf(documentPath)
       const path = inFolder(name)
-      const children = shown.has(name) ? undefined : branch.folders[name]
+      // a pasta de um documento, se não tem nada, não precisa de seta
+      const own = shown.has(name) ? undefined : branch.folders[name]
+      const children = own && (!isEmpty(own) || creating?.folder === path) ? own : undefined
       const isCollapsed = !!closedFolders[path]
       shown.add(name)
       rows.push({
@@ -89,9 +93,8 @@ export function buildRows(source: TreeSource): TreeRow[] {
       if (shown.has(name)) continue
       const path = inFolder(name)
       const page = pages.pageOf.get(path) ?? undefined
-      const isEmpty = !children.documents.length && !Object.keys(children.folders).length
       // uma pasta que só tem a própria página parece um documento
-      const isOnlyPage = !!page && isEmpty && creating?.folder !== path
+      const isOnlyPage = !!page && isEmpty(children) && creating?.folder !== path
       const isCollapsed = !isOnlyPage && !!closedFolders[path]
       rows.push({
         type: 'folder',

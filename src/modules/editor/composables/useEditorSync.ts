@@ -47,7 +47,7 @@ export function useEditorSync(surface: EditorSurface, { insertion, tracker, cont
   // ---- a rolagem de cada documento
 
   /** onde a pessoa estava em cada documento, para o Voltar e o Avançar */
-  const positions = new Map<string, number>()
+  let positions = new Map<string, number>()
   const scroller = () => visualScroller.value ?? sourceScroller.value
 
   watch(
@@ -55,6 +55,15 @@ export function useEditorSync(surface: EditorSurface, { insertion, tracker, cont
     (_, before) => {
       positions.set(before, scroller()?.scrollTop ?? 0)
       hideTools()
+    },
+    { flush: 'sync' },
+  )
+
+  // um documento que mudou de nome continua na mesma altura
+  watch(
+    () => documents.relocation,
+    (relocation) => {
+      if (relocation) positions = new Map([...positions].map(([path, top]) => [relocation.pathOf(path), top]))
     },
     { flush: 'sync' },
   )
@@ -117,6 +126,7 @@ export function useEditorSync(surface: EditorSurface, { insertion, tracker, cont
       () => documents.documents.length,
       () => documents.loadCount,
       () => documents.arrival,
+      () => documents.relocation,
       () => app.theme,
       visual,
       source,

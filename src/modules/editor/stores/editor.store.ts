@@ -53,6 +53,22 @@ export const useEditorStore = defineStore('editor', () => {
     { flush: 'sync' },
   )
 
+  // um documento que mudou de nome leva as mudanças dele, e desfazer não traz de volta um link antigo
+  watch(
+    () => documents.relocation,
+    (relocation) => {
+      if (!relocation) return
+      const { pathOf, relink } = relocation
+      histories = new Map(
+        [...histories].map(([path, { past, future, changedAt }]) => {
+          const update = (content: string) => relink(path, content)
+          return [pathOf(path), { past: past.map(update), future: future.map(update), changedAt }]
+        }),
+      )
+    },
+    { flush: 'sync' },
+  )
+
   function historyOf(path: string) {
     let history = histories.get(path)
     if (!history) histories.set(path, (history = { past: [], future: [], changedAt: 0 }))
