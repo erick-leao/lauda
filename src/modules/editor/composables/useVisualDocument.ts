@@ -5,7 +5,6 @@ import { htmlToMarkdown, markdownToHtml, mergeEdit } from '@/modules/markdown'
 import { attachTooltips, drawDiagram, MermaidUnavailableError } from '@/modules/mermaid'
 import { useDocumentsStore, useFollowLink } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
-import { folderOf, resolveUrl } from '@/utils/path'
 import { ensureParagraphs } from '../services/blocks'
 import { decorateImages, decorateLead, decorateLinks, ensureCheckboxes } from '../services/decorations'
 import { numberFootnotes } from '../services/footnotes'
@@ -45,8 +44,6 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
   /** o que cada figura está mostrando: um desenho que chega atrasado não troca o mais novo */
   const drawing = new WeakMap<Element, string>()
 
-  const imageAddress = (url: string): string | undefined => documents.images[resolveUrl(folderOf(documents.path), url)]
-
   /** refaz o HTML, se o que está na tela não é o que está guardado */
   function render() {
     const element = visual.value
@@ -81,7 +78,7 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
     ensureParagraphs(element)
     numberFootnotes(element)
     decorateLinks(element, (link) => !!documents.resolve(link))
-    decorateImages(element, imageAddress, onResize)
+    decorateImages(element, documents.imageAddress, onResize)
     decorateLead(element)
     drawDiagrams()
     element.querySelectorAll<HTMLElement>('.fx').forEach(drawFormula)
@@ -101,7 +98,7 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
       const show = await drawDiagram(box, source, {
         dark: app.theme === 'dark',
         accent: ACCENT,
-        resolveImage: imageAddress,
+        resolveImage: documents.imageAddress,
       })
       if (drawing.get(figure) !== key || !box.isConnected) return
       show()

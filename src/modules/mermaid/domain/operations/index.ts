@@ -12,4 +12,4 @@ export {
 } from './edges'
 export * from './grid'
 export * from './groups'
-export { addNode, newNodeId, removeNode, setClick, setColor, setShape, setText } from './nodes'
+export { addNode, newNodeId, removeNode, reorderParticipants, setClick, setColor, setShape, setText } from './nodes'

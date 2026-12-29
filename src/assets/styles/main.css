@@ -9,6 +9,7 @@
 @import './document.css';
 @import './drawing.css';
 @import './source.css';
+@import './diagram-editor.css';
 
 @custom-variant mac (&:where(.mac *));
 

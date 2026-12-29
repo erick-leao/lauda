@@ -1,7 +1,6 @@
 // A dica e o link dos objetos durante a leitura.
 import { clamp } from '@/utils/text'
-
-const SAFE_URL = /^(https?:|mailto:|[^:]*$)/i
+import { isSafeUrl } from '@/utils/url'
 
 /** quem abre os links de cada desenho; é também a marca de que ele já tem as dicas */
 const openers = new WeakMap<HTMLElement, (url: string) => void>()
@@ -73,7 +72,7 @@ export function attachTooltips(box: HTMLElement, open: (url: string) => void) {
       const element = e.target as Element
       const target = element.closest<SVGGElement>('.tipd[data-url]')
       if (element.closest('a')) e.preventDefault()
-      if (!target || !SAFE_URL.test(target.dataset.url!)) return
+      if (!target || !isSafeUrl(target.dataset.url!)) return
       e.stopPropagation()
       hide()
       openers.get(box)!(target.dataset.url!)

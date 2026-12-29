@@ -2,6 +2,7 @@
 import { useWindowEvent } from '@/composables/useWindowEvent'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AppHeader from '@/layouts/partials/AppHeader.vue'
+import { DiagramEditor } from '@/modules/diagram'
 import { EditorView, ModeSwitch, useEditorStore } from '@/modules/editor'
 import { HomeView } from '@/modules/home'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
@@ -11,6 +12,7 @@ import {
   FileSidebar,
   NewItemMenu,
   useDesktopFolder,
+  useDocumentsStore,
   useMacMenu,
   useWorkspaceShortcuts,
 } from '@/modules/workspace'
@@ -18,6 +20,7 @@ import { useAppStore } from '@/stores/app.store'
 import { swallow } from '@/utils/dom'
 
 const app = useAppStore()
+const documents = useDocumentsStore()
 const editor = useEditorStore()
 const outline = useOutlineStore()
 
@@ -48,6 +51,15 @@ useWindowEvent('keydown', (e) => {
     <template #overlays>
       <SearchDialog v-if="app.isSearchOpen" />
       <NewItemMenu v-if="app.popover === 'new-item'" />
+      <DiagramEditor
+        v-if="app.openDiagram"
+        :source="app.openDiagram.source"
+        :name="documents.title"
+        :documents="documents.linkTargets"
+        :resolve-image="documents.imageAddress"
+        @change="editor.changeDiagram"
+        @close="app.openDiagram = null"
+      />
       <HomeView v-if="app.isHomeOpen" />
     </template>
   </AppLayout>

@@ -28,6 +28,14 @@ function declareParticipants(diagram: Diagram) {
   ]
 }
 
+/** sequência: muda a ordem das partes no desenho */
+export function reorderParticipants(diagram: Diagram, reorder: (ids: string[]) => string[]) {
+  declareParticipants(diagram)
+  const ids = reorder(diagram.items.flatMap((item) => (item.type === 'node' ? [item.id] : [])))
+  let next = 0
+  diagram.items = diagram.items.map((item) => (item.type === 'node' ? { ...item, id: ids[next++] } : item))
+}
+
 const isDeclared = (diagram: Diagram, id: string) =>
   diagram.items.some((item) => item.type === 'node' && item.id === id)
 

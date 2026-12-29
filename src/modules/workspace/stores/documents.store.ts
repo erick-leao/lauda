@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import type { DocumentLink } from '@/modules/markdown'
 import { useAppStore } from '@/stores/app.store'
-import { foldersAbove } from '@/utils/path'
+import { breadcrumb, folderOf as parentOf, foldersAbove, relativeUrl, resolveUrl } from '@/utils/path'
 import { example } from '../services/example'
 import { initiallyClosed, startingPath } from '../services/documents'
 import { buildRows } from '../services/file-tree'
@@ -56,6 +56,20 @@ export const useDocumentsStore = defineStore('documents', () => {
       currentPath: path.value,
       creating: creating.value,
     }),
+  )
+
+  /** a imagem da pasta que um endereço escrito no documento aberto aponta */
+  const imageAddress = (url: string): string | undefined => images.value[resolveUrl(parentOf(path.value), url)]
+
+  /** os outros documentos, com o endereço que um link do documento aberto usaria para chegar a cada um */
+  const linkTargets = computed(() =>
+    documents.value
+      .filter((document) => document.path !== path.value)
+      .map((document) => ({
+        name: nameOf(document.path),
+        detail: breadcrumb(folderOf(document.path)),
+        url: relativeUrl(parentOf(path.value), document.path),
+      })),
   )
 
   const has = (documentPath: string) => documents.value.some((document) => document.path === documentPath)
@@ -178,6 +192,8 @@ export const useDocumentsStore = defineStore('documents', () => {
     rows,
     nameOf,
     folderOf,
+    imageAddress,
+    linkTargets,
     has,
     resolve,
     toggleFolder,
