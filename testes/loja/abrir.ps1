@@ -1,4 +1,4 @@
-# Instala o pacote da loja numa máquina descartável, abre pelo menu Iniciar e por um arquivo .md, e desinstala.
+﻿# Instala o pacote da loja numa máquina descartável, abre pelo menu Iniciar e por um arquivo .md, e desinstala.
 # Nunca rode no seu computador: o Windows passa a confiar num certificado feito aqui.
 param([string]$Pacote = 'saida/Lauda.msix', [string]$Fotos = 'testes/app/fotos')
 $ErrorActionPreference = 'Stop'
@@ -17,7 +17,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $z = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $Pacote)); $r = New-Object IO.StreamReader ($z.GetEntry('AppxManifest.xml').Open()); [xml]$m = $r.ReadToEnd(); $r.Close(); $z.Dispose()
 $copia = Join-Path $env:RUNNER_TEMP 'Lauda-assinado.msix'; Copy-Item $Pacote $copia -Force
 $cert = New-SelfSignedCertificate -Type Custom -Subject $m.Package.Identity.Publisher -KeyUsage DigitalSignature -FriendlyName 'Teste do Lauda' -CertStoreLocation Cert:\CurrentUser\My -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
-$cer = Join-Path $env:RUNNER_TEMP 'teste.cer'; Export-Certificate $cert -FilePath $cer | Out-Null; Import-Certificate $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+$cer = Join-Path $env:RUNNER_TEMP 'teste.cer'; Export-Certificate -Cert $cert -FilePath $cer | Out-Null; Import-Certificate -FilePath $cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
 $sign = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\signtool.exe' | Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
 & $sign.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $copia; if ($LASTEXITCODE) { throw 'não assinou' }
 

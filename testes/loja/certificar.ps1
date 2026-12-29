@@ -1,4 +1,4 @@
-# Passa o pacote pelo Windows App Certification Kit, que faz as mesmas verificações automáticas da loja.
+﻿# Passa o pacote pelo Windows App Certification Kit, que faz as mesmas verificações automáticas da loja.
 param([string]$Pacote = 'saida/Lauda.msix')
 $kit = 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe'; $rel = Join-Path $env:RUNNER_TEMP 'certificacao.xml'
 & $kit reset | Out-Null

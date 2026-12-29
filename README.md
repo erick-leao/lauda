@@ -18,7 +18,7 @@ This is the first version. It is worth keeping a copy of your folder.
 
 Lauda is not signed yet, so the system shows a warning the first time you open it:
 
-- **Windows:** click **More info**, then **Run anyway**.
+- **Windows:** the browser may hold the download because the file is new. In the list of downloads, choose to keep it. When opening it, click **More info**, then **Run anyway**.
 - **Mac:** drag Lauda to Applications and open it. After the warning, go to **System Settings**, **Privacy & Security**, and click **Open Anyway**.
 - **Linux:** the AppImage must be allowed to run: `chmod +x Lauda-linux.AppImage`.
 
@@ -68,7 +68,7 @@ Light and dark, with three reading styles.
 - Light and dark themes and three reading styles.
 - In English and Portuguese. It follows the language of your computer, and you can change it on the home screen.
 
-Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text.
+Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text. See [Privacy](PRIVACY.md).
 
 ## In the browser, with Docker
 
@@ -121,7 +121,7 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | The browser version, served over HTTP. There, `src/services/browser` does the work of the native part, with the files kept in the browser |
 | `testes/app`, `testes/navegador` | The tests that open the app, or the page, and use it |
-| `ferramentas` | `fotos.js` takes the pictures on this page |
+| `ferramentas` | `fotos.js` takes the pictures on this page, and `loja.js` builds the Microsoft Store package from `src-tauri/loja` |
 
 | Module | What it does | Uses |
 | --- | --- | --- |

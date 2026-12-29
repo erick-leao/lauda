@@ -18,7 +18,7 @@ Esta é a primeira versão. Vale guardar uma cópia da sua pasta.
 
 O Lauda ainda não tem assinatura digital, então o sistema mostra um aviso na primeira vez que você abre:
 
-- **Windows:** clique em **Mais informações** e depois em **Executar assim mesmo**.
+- **Windows:** o navegador pode segurar o arquivo por ele ser novo. Na lista de downloads, escolha manter. Ao abrir, clique em **Mais informações** e depois em **Executar assim mesmo**.
 - **Mac:** arraste o Lauda para Aplicativos e abra. Depois do aviso, vá em **Ajustes do Sistema**, **Privacidade e Segurança**, e clique em **Abrir Mesmo Assim**.
 - **Linux:** o AppImage precisa de permissão para rodar: `chmod +x Lauda-linux.AppImage`.
 
@@ -68,7 +68,7 @@ Claro e escuro, com três estilos de leitura.
 - Tema claro e escuro e três estilos de leitura.
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.
 
-Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto.
+Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto. Veja [Privacidade](PRIVACY.md).
 
 ## No navegador, com Docker
 
@@ -121,7 +121,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | A versão de navegador, servida por HTTP. Nela, `src/services/browser` faz o trabalho da parte nativa, com os arquivos guardados no navegador |
 | `testes/app`, `testes/navegador` | Os testes que abrem o app, ou a página, e usam |
-| `ferramentas` | `fotos.js` tira as fotos desta página |
+| `ferramentas` | `fotos.js` tira as fotos desta página, e `loja.js` monta o pacote da Microsoft Store a partir de `src-tauri/loja` |
 
 | Módulo | O que faz | Usa |
 | --- | --- | --- |
