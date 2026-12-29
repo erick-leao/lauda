@@ -28,6 +28,17 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **Mudou um documento de lugar? Tudo o que é guardado por caminho precisa ir junto:** o que falta salvar, o desfazer, a rolagem, os recentes. Observe `documents.relocation` em vez de guardar o caminho antigo.
 - **O Shell do Windows não entende caminhos que começam com `\\?\`,** que é o que `canonicalize` devolve. Passe por `dunce::simplified`, como em `lixeira.rs`.
 
+## PDF e impressão
+
+- **Sombra, degradê e `filter` viram foto dentro do PDF**, em baixa resolução. Em `paper.css`, contorno é `border`, e os diagramas ficam sem sombra e sem a grade de pontos.
+- **Um diagrama igual ao da tela perde as setas na impressão:** as pontas são achadas pelo `id`, e o primeiro com aquele `id` está escondido. Por isso a folha pede o desenho com `isForPaper`.
+- **O WebKit não conhece `break-after: avoid`.** O título leva um espaço invisível que não pode ser cortado e, antes de uma figura, vai no mesmo grupo que ela (`keepWithNext`).
+- **No GTK, a impressora que grava em arquivo tem o nome traduzido.** `pdf.rs` pega o nome no idioma do sistema.
+- **No Mac, `runOperation` grava páginas em branco, e a impressão sem o tamanho da folha derruba o app.** O jeito certo está em `pdf.rs`.
+- **Uma impressão que falha no Mac mostra um aviso do próprio sistema, e a janela do Lauda perde o teclado.** Por isso `trocar_pronto` confere antes se dá para gravar ali.
+- **No Windows e no Mac, a impressão corta o último pixel da direita.** A folha tem uma folga de 2px, ou o contorno das figuras some.
+- **Links clicáveis dependem do motor:** o do Windows grava todos, o do Mac não grava os de dentro dos diagramas, e o do Linux não grava nenhum.
+
 ## Versão de navegador
 
 - **HTTP comum fora do `localhost` não é um contexto seguro:** faltam OPFS, a área de transferência e outras funções. Teste pelo endereço IP.

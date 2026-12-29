@@ -132,7 +132,7 @@ Deixe as linhas em branco como no exemplo. Para começar aberta, escreva `<detai
 ### Divisões e propriedades
 
 - `---` sozinho na linha desenha uma linha divisória.
-- `<div style="page-break-after: always"></div>` começa uma folha nova na impressão.
+- `<div style="page-break-after: always"></div>` começa uma folha nova no PDF e na impressão.
 - Propriedades em YAML entre duas linhas `---`, no começo do arquivo, aparecem em um quadro cinza no topo. Só use quando outro programa precisar delas.
 
 ## Diagramas

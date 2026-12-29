@@ -6,7 +6,7 @@ import { useAppStore } from '@/stores/app.store'
 import { useFolderStore } from '../stores/folder.store'
 import { useFolderCommands } from './useFolderCommands'
 
-type MenuItem = 'novo' | 'pasta' | 'arquivo' | 'salvar' | 'inicio' | 'buscar' | 'desfazer' | 'refazer'
+type MenuItem = 'novo' | 'pasta' | 'arquivo' | 'salvar' | 'pdf' | 'inicio' | 'buscar' | 'desfazer' | 'refazer'
 
 /** diz se ninguém tratou a tecla */
 const press = (target: Element | null, key: string, shiftKey = false) =>
@@ -34,6 +34,7 @@ export function useMacMenu() {
     pasta: openFolder,
     arquivo: openFile,
     salvar: () => folder.flush(),
+    pdf: () => press(document.querySelector('.app'), 'p'),
     inicio: () => {
       if (!app.openDiagram) app.goHome()
     },

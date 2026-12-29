@@ -66,6 +66,7 @@ Claro e escuro, com três estilos de leitura.
 - Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
 - Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
+- Exporta para PDF com o visual da leitura: diagramas nítidos em qualquer zoom, texto que dá para copiar e quebras de página onde você marcou. Na versão de navegador, pela janela de impressão.
 - Tema claro e escuro e três estilos de leitura.
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.
 
@@ -133,7 +134,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `src/App.vue`, `src/VsCodeApp.vue` | Juntam os módulos na janela, ou numa aba do VS Code |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | O que todos os módulos podem usar: a moldura da janela, peças comuns, o tema, as traduções e o caminho até a parte nativa |
 | `src/assets` | Os estilos e o caderno de exemplo, em cada idioma |
-| `src-tauri` | A parte nativa: abre, lista, grava e move os arquivos (`arquivos.rs`), a Lixeira de cada sistema (`lixeira.rs`) e a barra de menus do Mac (`mac.rs`) |
+| `src-tauri` | A parte nativa: abre, lista, grava e move os arquivos (`arquivos.rs`), a Lixeira de cada sistema (`lixeira.rs`), a gravação em PDF (`pdf.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | A versão de navegador, servida por HTTP. Nela, `src/services/browser` faz o trabalho da parte nativa, com os arquivos guardados no navegador |
 | `vscode` | A extensão do VS Code. Nela, `vscode/src` faz o trabalho da parte nativa, e o texto pertence ao VS Code |
 | `testes/app`, `testes/navegador`, `testes/vscode` | Os testes que abrem o app, a página ou o VS Code, e usam |
@@ -146,6 +147,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `workspace` | A pasta aberta: lista de arquivos, links entre eles, renomear, mover e apagar, salvar e conflitos | `markdown` |
 | `editor` | O editor de texto, formatado e em código | `workspace`, `markdown`, `mermaid` |
 | `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
+| `pdf` | Exportar o documento para PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | A busca na pasta inteira | `workspace`, `markdown` |
 | `home` | A tela inicial | `workspace` |
 | `diagram` | O editor de diagramas | `mermaid` |

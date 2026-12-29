@@ -16,6 +16,7 @@ const MODULES: Record<string, string[]> = {
   workspace: ['markdown'],
   editor: ['workspace', 'markdown', 'mermaid'],
   outline: ['editor', 'workspace', 'markdown'],
+  pdf: ['editor', 'workspace', 'markdown', 'mermaid'],
   search: ['workspace', 'markdown'],
   home: ['workspace'],
   diagram: ['mermaid'],

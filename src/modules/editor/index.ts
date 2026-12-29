@@ -1,4 +1,7 @@
 export type { EditorMode } from './types/editor.types'
+export { decorateImages, decorateLead, linkOf } from './services/decorations'
+export { numberFootnotes } from './services/footnotes'
+export { renderFormula } from './services/formula.service'
 export { useEditorStore } from './stores/editor.store'
 export { default as EditorView } from './views/EditorView.vue'
 export { default as ModeSwitch } from './components/ModeSwitch.vue'

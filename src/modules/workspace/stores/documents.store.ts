@@ -67,9 +67,9 @@ export const useDocumentsStore = defineStore('documents', () => {
     }),
   )
 
-  /** a imagem da pasta que um endereço escrito no documento aberto aponta */
-  function imageAddress(url: string): string | undefined {
-    const imagePath = resolveUrl(parentOf(path.value), url)
+  /** a imagem da pasta que um endereço escrito num documento aponta */
+  function imageAddress(url: string, from = path.value): string | undefined {
+    const imagePath = resolveUrl(parentOf(from), url)
     // no VS Code o texto aparece antes da lista de imagens; se ela não existir, o próprio <img> avisa
     return images.value[imagePath] ?? (isVsCode ? fileUrl(absolutePath(setup!.root, imagePath)) : undefined)
   }

@@ -1,7 +1,7 @@
 //! Leitura e gravação dos arquivos. Tudo passa por aqui e nada sai da pasta aberta.
 use serde::Serialize;
 use std::fs;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::path::{Component, Path, PathBuf};
 use std::time::UNIX_EPOCH;
 
@@ -154,6 +154,35 @@ pub fn gravar(raiz: &Path, rel: &str, dados: &[u8], visto: Option<&str>) -> Resu
     Ok(hora(&p))
 }
 
+/// O caminho escolhido, sempre com .pdf no fim. Se faltava, a janela do sistema não perguntou se podia trocar o que já
+/// existe com o nome completo: nesse caso o PDF ganha um número.
+pub fn destino_pdf(escolhido: &Path) -> PathBuf {
+    if escolhido.extension().is_some_and(|e| e.eq_ignore_ascii_case("pdf")) { return escolhido.into(); }
+    let nome = escolhido.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    let com = |n: String| escolhido.with_file_name(n + ".pdf");
+    let livre = std::iter::once(com(nome.clone())).chain((2..1000).map(|i| com(format!("{nome} {i}")))).find(|p| !p.exists());
+    livre.unwrap_or_else(|| com(nome))
+}
+
+/// Deixa `faz` escrever um PDF ao lado do destino e só então troca: se algo der errado, o que havia ali continua.
+pub fn trocar_pronto(destino: &Path, faz: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
+    let nome = destino.file_name().ok_or("caminho inválido")?.to_string_lossy().into_owned();
+    let tmp = destino.with_file_name(format!(".{nome}.{}.pdf", std::process::id()));
+    // um lugar em que não dá para gravar é recusado aqui: a impressão do Mac mostraria um aviso próprio e ficaria com o teclado
+    fs::File::create(&tmp).and_then(|_| fs::remove_file(&tmp)).map_err(|e| e.to_string())?;
+    let feito = faz(&tmp).and_then(|()| {
+        let mut inicio = [0; 5];
+        let leu = fs::File::open(&tmp).and_then(|mut f| f.read_exact(&mut inicio));
+        if leu.is_err() || &inicio != b"%PDF-" { return Err("o arquivo não pôde ser gravado".into()); }
+        match fs::rename(&tmp, destino) {
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => Err("ele está aberto em outro programa ou protegido".into()),
+            r => r.map_err(|e| e.to_string()),
+        }
+    });
+    if feito.is_err() { let _ = fs::remove_file(&tmp); }
+    feito
+}
+
 /// O caminho de um arquivo ou pasta, com o nome como foi pedido: `dentro` devolveria o nome que já está no disco,
 /// e trocar só as maiúsculas não faria nada.
 fn lugar(raiz: &Path, rel: &str) -> Result<PathBuf, String> {
@@ -254,6 +283,30 @@ mod testes {
         assert_eq!(gravar(&d, "Notas/a.md", b"tres", Some(&t2)).unwrap_err(), "mudou");
         assert_eq!(fs::read_to_string(d.join("Notas/a.md")).unwrap(), "de fora");
         assert_eq!(fs::read_dir(d.join("Notas")).unwrap().count(), 1);
+    }
+    #[test]
+    fn pdf_sempre_com_a_extensao() {
+        let d = pasta("extensao");
+        assert_eq!(destino_pdf(&d.join("Dia 1.PDF")), d.join("Dia 1.PDF"));
+        assert_eq!(destino_pdf(&d.join("v1.2")), d.join("v1.2.pdf"));
+        fs::write(d.join("Dia 1.pdf"), "outro").unwrap();
+        assert_eq!(destino_pdf(&d.join("Dia 1.pdf")), d.join("Dia 1.pdf"));
+        assert_eq!(destino_pdf(&d.join("Dia 1")), d.join("Dia 1 2.pdf"));
+    }
+    #[test]
+    fn pdf_que_falha_nao_apaga_o_que_havia() {
+        let d = pasta("troca");
+        let p = d.join("a.pdf");
+        fs::write(&p, "o de antes").unwrap();
+        assert!(trocar_pronto(&p, |_| Err("não deu".into())).is_err());
+        assert!(trocar_pronto(&p, |_| Ok(())).is_err());
+        assert!(trocar_pronto(&d.join("não existe/a.pdf"), |_| panic!("não chega a imprimir")).is_err());
+        assert!(trocar_pronto(&p, |t| fs::write(t, "").map_err(|e| e.to_string())).is_err());
+        assert!(trocar_pronto(&p, |t| fs::write(t, "outra coisa").map_err(|e| e.to_string())).is_err());
+        assert_eq!(fs::read_to_string(&p).unwrap(), "o de antes");
+        trocar_pronto(&p, |t| fs::write(t, "%PDF-1.7 novo").map_err(|e| e.to_string())).unwrap();
+        assert_eq!(fs::read_to_string(&p).unwrap(), "%PDF-1.7 novo");
+        assert_eq!(fs::read_dir(&d).unwrap().count(), 1);
     }
     #[test]
     fn lista_e_le() {

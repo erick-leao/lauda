@@ -75,7 +75,7 @@ jobs:
           path: testes/app/fotos
           if-no-files-found: ignore
       - name: Fotos no log
-        if: always() && startsWith(github.ref_name, 'testes-')
+        if: always() && (startsWith(github.ref_name, 'testes-') || github.event_name == 'workflow_dispatch')
         run: node testes/app/fotos-no-log.js
   # a imagem do Docker de verdade, usada por três navegadores. O endereço é o do contêiner, e não localhost:
   # num http comum o navegador nega algumas funções, e é assim que muita gente vai abrir

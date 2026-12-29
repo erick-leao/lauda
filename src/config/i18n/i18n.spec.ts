@@ -31,8 +31,9 @@ function textsInInterface() {
 /** os que o programa em Rust manda: o menu do Mac e as mensagens de erro */
 function textsInProgram() {
   const menu = [...read('src-tauri/src/mac.rs').matchAll(/\bt\("([^"]+)"\)/g)]
-  const [files] = read('src-tauri/src/arquivos.rs').split('#[cfg(test)]')
-  const program = read('src-tauri/src/main.rs') + files + read('src-tauri/src/lixeira.rs')
+  const program = ['main', 'pdf', 'arquivos', 'lixeira']
+    .map((name) => read(`src-tauri/src/${name}.rs`).split('#[cfg(test)]')[0])
+    .join('\n')
   const errors = [...program.matchAll(/(?:Err\(|ok_or\(|\|\| )"([^"]+)"/g)]
   return [...menu, ...errors].map((match) => match[1])
 }

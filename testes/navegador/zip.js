@@ -106,6 +106,19 @@ function ok(nome, certo, visto) {
     await botao('foto').click();
     await pagina.waitForFunction(() => document.querySelector('.doc img')?.naturalWidth === 512);
     ok('mostra a imagem que veio no ZIP', true);
+    // a janela de impressão não aparece aqui: confere o que ela receberia
+    await pagina.evaluate(() => {
+      window.print = () => {
+        const folha = document.querySelector('.paper');
+        window.__folha = [document.title, folha.querySelector('h1').innerText, folha.querySelector('img').naturalWidth, getComputedStyle(folha).backgroundColor].join();
+        setTimeout(() => dispatchEvent(new Event('afterprint')), 50);
+      };
+    });
+    await botao('Imprimir ou salvar em PDF').click();
+    await pagina.waitForFunction(() => window.__folha && !document.querySelector('.paper'));
+    const folha = await pagina.evaluate(() => window.__folha);
+    ok('imprime só o documento, com a imagem', folha === 'foto,Foto,512,rgb(255, 255, 255)', folha);
+    ok('depois de imprimir, a aba volta ao título', (await pagina.title()) === 'foto · Lauda', await pagina.title());
     await pagina.evaluate(() => {
       const tela = document.createElement('canvas');
       tela.width = tela.height = 9;
