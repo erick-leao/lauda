@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
 import { t, tn } from '@/config/i18n'
+import { isBrowser } from '@/config/platform'
 import { useEditorStore } from '@/modules/editor'
 import { countWords, minutesToRead } from '@/modules/markdown'
 import { useDocumentsStore, useFolderStore } from '@/modules/workspace'
@@ -27,7 +28,8 @@ const headings = computed(() =>
 
 const saveLabel = computed(() => {
   if (!folder.isOnDisk) return t('Exemplo: nada é salvo')
-  return { saved: t('Salvo no computador'), saving: t('Salvando…'), error: t('Não salvo') }[folder.saveState]
+  const saved = isBrowser ? t('Salvo neste navegador') : t('Salvo no computador')
+  return { saved, saving: t('Salvando…'), error: t('Não salvo') }[folder.saveState]
 })
 const stats = computed(() => {
   const words = countWords(documents.content)

@@ -1,6 +1,5 @@
 import { useWindowEvent } from '@/composables/useWindowEvent'
-import { hasModifier, isMac } from '@/config/platform'
-import { isDesktop } from '@/services/native/client'
+import { hasModifier, isBrowser, isMac } from '@/config/platform'
 import { useAppStore } from '@/stores/app.store'
 import { useDocumentsStore } from '../stores/documents.store'
 import { useFolderStore } from '../stores/folder.store'
@@ -16,7 +15,7 @@ export function useWorkspaceShortcuts() {
   const app = useAppStore()
   const documents = useDocumentsStore()
   const folder = useFolderStore()
-  const { openFolder, openFile, newDocument } = useFolderCommands()
+  const { openFolder, openFile, openZip, newDocument } = useFolderCommands()
 
   useWindowEvent('keydown', (e) => {
     const step = historyStepOf(e)
@@ -25,15 +24,15 @@ export function useWorkspaceShortcuts() {
     documents.step(step)
   })
 
-  if (!isDesktop) return
   useWindowEvent(
     'keydown',
     (e) => {
       if (!hasModifier(e) || e.altKey) return
       const key = e.key.toLowerCase()
       if (key === 's') folder.flush()
-      else if (key === 'o') (e.shiftKey ? openFile : openFolder)()
-      else if (key === 'n') newDocument()
+      else if (key === 'o') (isBrowser ? openZip : e.shiftKey ? openFile : openFolder)()
+      // no navegador a tecla N com Ctrl é dele: abre outra janela
+      else if (key === 'n' && !isBrowser) newDocument()
       else return
       e.preventDefault()
     },

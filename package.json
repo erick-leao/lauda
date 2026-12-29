@@ -9,6 +9,7 @@
     "teste": "vitest run",
     "formatar": "prettier --write src",
     "teste:app": "node testes/app/tudo.js",
+    "teste:navegador": "node testes/navegador/zip.js",
     "tauri": "tauri"
   },
   "dependencies": {
@@ -16,6 +17,7 @@
     "@fontsource-variable/jetbrains-mono": "6.0.1",
     "@fontsource-variable/newsreader": "6.0.2",
     "@fontsource/stix-two-math": "6.0.0",
+    "@zip.js/zip.js": "2.27.0",
     "katex": "0.19.4",
     "mermaid": "12.4.1",
     "pinia": "4.1.1",
@@ -27,7 +29,9 @@
     "@tauri-apps/cli": "2.13.1",
     "@types/node": "22.20.8",
     "@vitejs/plugin-vue": "6.1.2",
+    "fake-indexeddb": "6.2.9",
     "happy-dom": "21.0.4",
+    "playwright": "1.63.0",
     "prettier": "3.10.3",
     "tailwindcss": "4.3.5",
     "typescript": "6.0.3",

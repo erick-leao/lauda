@@ -31,11 +31,18 @@ function textsInProgram() {
   const menu = [...read('src-tauri/src/mac.rs').matchAll(/\bt\("([^"]+)"\)/g)]
   const program = read('src-tauri/src/main.rs') + read('src-tauri/src/arquivos.rs').split('#[cfg(test)]')[0]
   const errors = [...program.matchAll(/(?:Err\(|ok_or\(|\|\| )"([^"]+)"/g)]
-  // "existe" e "mudou" são sinais para a interface, não mensagens
-  return [...menu, ...errors].map((match) => match[1]).filter((text) => !/^(existe|mudou)$/.test(text))
+  return [...menu, ...errors].map((match) => match[1])
 }
 
-const texts = new Set([...textsInInterface(), ...textsInProgram()])
+/** na versão de navegador, os mesmos comandos recusam com CommandError */
+const textsInBrowser = () => [...sources.matchAll(/new CommandError\('([^']+)'\)/g)].map((match) => match[1])
+
+/** sinais para a interface, não mensagens */
+const isSignal = (text: string) => /^(existe|mudou|sumiu)$/.test(text)
+
+const texts = new Set(
+  [...textsInInterface(), ...textsInProgram(), ...textsInBrowser()].filter((text) => !isSignal(text)),
+)
 const placeholders = (text: string) => (text.match(/\{\d\}/g) ?? []).sort().join()
 
 describe.each(Object.entries(DICTIONARIES))('%s', (_, dictionary) => {

@@ -2,10 +2,12 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { t } from '@/config/i18n'
+import { isBrowser } from '@/config/platform'
 import { preferences } from '@/services/storage/preferences'
 import { useAppStore } from '@/stores/app.store'
 import { nameOf, titleOf } from '@/utils/path'
 import { sortDocuments } from '../services/documents'
+import { example } from '../services/example'
 import {
   absolutePath,
   alreadyExists,
@@ -75,7 +77,9 @@ export const useFolderStore = defineStore('folder', () => {
       root.value = null
       emptyRoot.value = folder
       app.isHomeOpen = true
-      app.homeError = t('A pasta “{0}” ainda não tem documentos. “Novo documento” cria o primeiro nela.', folder.name)
+      app.homeError = isBrowser
+        ? t('O ZIP “{0}” não tem documentos Markdown. “Novo documento” cria o primeiro nele.', folder.name)
+        : t('A pasta “{0}” ainda não tem documentos. “Novo documento” cria o primeiro nela.', folder.name)
       return
     }
 
@@ -92,7 +96,19 @@ export const useFolderStore = defineStore('folder', () => {
     app.isHomeOpen = false
     app.homeError = null
     app.notice = folder.isTruncated ? t('Pasta muito grande: mostrei só uma parte dos arquivos.') : null
-    if (!selected) recents.remember({ c: folder.root, k: 'dir', n: folder.name, s: folder.files.length })
+    if (!selected && !isBrowser) recents.remember({ c: folder.root, k: 'dir', n: folder.name, s: folder.files.length })
+  }
+
+  /** o caderno de exemplo, no lugar da pasta que estava aberta */
+  function openExample() {
+    if (root.value !== null) {
+      root.value = null
+      pending.clear()
+      documents.images = { ...example.images }
+      documents.load(example.name, example.documents, { selected: example.firstPath, emptyFolders: [] })
+    }
+    app.isHomeOpen = false
+    app.homeError = null
   }
 
   /** o caminho completo de um documento, como o sistema escreve */
@@ -285,6 +301,7 @@ export const useFolderStore = defineStore('folder', () => {
     isOnDisk,
     hasUnsaved,
     open,
+    openExample,
     fullPathOf,
     edit,
     createDocument,

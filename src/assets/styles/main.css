@@ -12,6 +12,7 @@
 @import './diagram-editor.css';
 
 @custom-variant mac (&:where(.mac *));
+@custom-variant web (&:where(.web *));
 
 /* As classes do Tailwind usam só as cores, letras e sombras do Lauda. */
 @theme inline {

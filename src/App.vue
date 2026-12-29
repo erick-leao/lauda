@@ -11,6 +11,7 @@ import {
   DocumentNavigation,
   FileSidebar,
   NewItemMenu,
+  useBrowserFolder,
   useDesktopFolder,
   useDocumentsStore,
   useFollowLink,
@@ -28,6 +29,7 @@ const outline = useOutlineStore()
 const follow = useFollowLink()
 
 useDesktopFolder()
+useBrowserFolder()
 useWorkspaceShortcuts()
 useSearchShortcut()
 useMacMenu()

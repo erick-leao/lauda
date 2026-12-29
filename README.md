@@ -70,6 +70,22 @@ Light and dark, with three reading styles.
 
 Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text.
 
+## In the browser, with Docker
+
+Anyone can put Lauda on a server, or on their own computer, and use it in the browser:
+
+```sh
+git clone https://github.com/erick-leao/lauda.git
+cd lauda
+docker compose up -d
+```
+
+Open <http://localhost:8080>, choose a ZIP with your files, edit, and download everything back in a ZIP. What Lauda does not show, such as other files, dates and empty folders, comes back as it was.
+
+The server only delivers the page: there are no accounts, and your files never reach it. They stay in the browser you are using, even if you close the page, until you delete them there. A browser can clear what it stores, so download the ZIP when you finish.
+
+It works over plain HTTP. To offer it on the internet, put it behind a proxy with HTTPS, such as Caddy or Traefik.
+
 ## Running from source
 
 You need [Node 22](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
@@ -87,9 +103,10 @@ The program is written to `src-tauri/target/release/`. On a Mac, replace `--no-b
 npm run teste                                        # the rules: Markdown, diagrams, saving, conflicts, translations
 npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # reading and writing files
 npm run teste:app                                    # opens the app and really uses it
+npm run teste:navegador                              # the same for the browser version, already open at localhost:8080
 ```
 
-The last one opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing.
+`teste:app` opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing. `teste:navegador` uses Playwright: run `npx playwright install chromium` once.
 
 ## How the code is organized
 
@@ -102,7 +119,8 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | What every module can use: the window frame, shared pieces, the theme, the translations and the way to the native part |
 | `src/assets` | The styles and the sample notebook, in each language |
 | `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
-| `testes/app` | The tests that open the app and use it |
+| `docker`, `Dockerfile`, `compose.yaml` | The browser version, served over HTTP. There, `src/services/browser` does the work of the native part, with the files kept in the browser |
+| `testes/app`, `testes/navegador` | The tests that open the app, or the page, and use it |
 | `ferramentas` | `fotos.js` takes the pictures on this page |
 
 | Module | What it does | Uses |
@@ -136,7 +154,7 @@ The texts in the code are in Portuguese, and each file in `src/config/i18n` maps
 
 ## Libraries
 
-[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org) and [Tailwind CSS](https://tailwindcss.com). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org), [Tailwind CSS](https://tailwindcss.com) and [zip.js](https://gildas-lormeau.github.io/zip.js/). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
 ## License
 

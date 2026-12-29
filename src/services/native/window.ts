@@ -10,7 +10,10 @@ export const appWindow = {
   /** fecha sem perguntar de novo */
   destroy: () => current?.destroy(),
   startDragging: () => current?.startDragging(),
-  setTitle: (title: string) => current?.setTitle(title),
+  setTitle(title: string) {
+    if (current) current.setTitle(title)
+    else document.title = title
+  },
   isFullscreen: async () => (await current?.isFullscreen()) ?? false,
   /** a pessoa pediu para fechar: quem recebe pode segurar com preventDefault() */
   onCloseRequested: (handler: (e: { preventDefault: () => void }) => void | Promise<void>) =>

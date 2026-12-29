@@ -77,3 +77,28 @@ jobs:
       - name: Fotos no log
         if: always() && startsWith(github.ref_name, 'testes-')
         run: node testes/app/fotos-no-log.js
+  # a imagem do Docker de verdade, usada por três navegadores. O endereço é o do contêiner, e não localhost:
+  # num http comum o navegador nega algumas funções, e é assim que muita gente vai abrir
+  navegador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: docker build -t lauda .
+      - run: docker run -d --name lauda --read-only --tmpfs /tmp lauda
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Testes no navegador
+        run: |
+          export LAUDA_URL="http://$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' lauda):8080/"
+          ruim=0
+          for n in chromium firefox webkit; do NAVEGADOR=$n npm run -s teste:navegador || ruim=1; done
+          exit $ruim
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fotos-navegador
+          path: testes/app/fotos
+          if-no-files-found: ignore
