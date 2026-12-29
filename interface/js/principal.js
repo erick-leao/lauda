@@ -374,11 +374,13 @@ class Component extends Tela {
     else if (/^h\d$/.test(k)) { if (b && b.closest('table')) return; if (li) ex(li.parentElement.nodeName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); ex('formatBlock', b && b.closest(k) ? 'P' : k.toUpperCase()); }
     else if (k === 'q') { const q = b && b.closest('blockquote'); if (b && b.closest('table')) return; if (q) { const p = document.createElement('p'); p.innerHTML = q.textContent.trim() ? inl(q.textContent.trim()) : '<br>'; q.replaceWith(p); s.collapse(p, p.childNodes.length); } else ex('formatBlock', 'BLOCKQUOTE'); }
     else if (k === 'ul' || k === 'task' || k === 'ol') {
-      if (b && b.closest('table')) return; const u = li && li.closest('ul');
+      if (b && b.closest('table')) return; const u = li && li.closest('ul'), antes = () => { const q = this.block(); if (!q || !s.isCollapsed) return [null, 0]; const z = document.createRange(); z.setStart(q, 0); z.setEnd(s.anchorNode, s.anchorOffset); return [q, z.toString().length]; }, at = antes()[1], tx = s.anchorNode.nodeValue, to = s.anchorOffset;
       if (k === 'ol') ex('insertOrderedList');
       else if (u && (k === 'task') !== (u.className === 'tasks')) { if (k === 'task') u.className = 'tasks'; else { u.removeAttribute('class'); u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); } }
       else { if (u) u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); ex('insertUnorderedList'); if (k === 'task') { const c = this.block(), n = c && c.closest('ul'); if (n) n.className = 'tasks'; } }
       this.arrumaListas();
+      // o WebView2 leva o cursor para o começo do item: volta para onde estava
+      const [q, o] = antes(); if (q && o < at) { const W = document.createTreeWalker(q, 4), N = []; while (W.nextNode()) N.push(W.currentNode); const T = N.filter(n => n.nodeValue === tx); let k = at; if (tx && T.length === 1) s.collapse(T[0], to); else for (const n of N) { if (k <= n.length) { s.collapse(n, k); break; } k -= n.length; } }
     }
     else if (k === 'code') ex('insertHTML', '<code>' + esc(t || diz('código')) + '</code>&nbsp;');
     else if (k === 'link') { ex('insertHTML', '<a href="' + esc(safe(url)) + '">' + esc(t || nameOf(dec(url))) + '</a>'); this.dress(); }

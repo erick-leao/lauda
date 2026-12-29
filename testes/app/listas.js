@@ -29,6 +29,7 @@ module.exports = () => require('./driver.js')('listas', async t => {
     const p = 'c' + i + '.md'; await ex(p => { __app.open(__app.state.docs.findIndex(d => d.p === p)); }, p); await w(300);
     await ex(onde => { const v = __app.viz, W = document.createTreeWalker(v, 4); let n; while ((n = W.nextNode()) && n.nodeValue.trim() !== onde); v.focus(); getSelection().collapse(n, n.nodeValue.length); __app.sync(); }, onde);
     if (k) await ex(k => { __app.fmtViz(k); }, k); else { await key('Enter'); await type('- novo'); }
+    const cur = await ex(() => { const s = getSelection(), n = s.anchorNode; return n && n.nodeType === 3 ? n.nodeValue.slice(0, s.anchorOffset).trim() : null; }); ok(nome + ': cursor no mesmo lugar', cur === (k ? onde : 'novo'), cur);
     await w(1100); const m = rd(p), tela = await ex(() => [!!document.querySelector('.doc'), __app.viz.isConnected, __app.viz.textContent.length]);
     ok(nome, tela[0] && tela[1] && palavras(m) === palavras(k ? antes : antes + ' novo') && (!quero || m === quero), [tela, m]); if (i === 0) await foto('1');
   }
