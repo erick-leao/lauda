@@ -355,6 +355,12 @@ class Component extends Tela {
     F.forEach(f => { const x = (f.name || 'imagem.png').match(/^(.*?)(\.\w+)?$/); let n = 'imagens/' + x[1] + (x[2] || '.png'), k = 1; while (this.assets[join(d, n)]) n = 'imagens/' + x[1] + '-' + ++k + (x[2] || '.png'); this.assets[join(d, n)] = URL.createObjectURL(f); this.insert('image', encodeURI(n).replace(/[()]/g, c => c === '(' ? '%28' : '%29'), x[1].replace(/[-_]+/g, ' ')); });
     return true;
   }
+  // tira a citação e deixa o que estava nela, com as linhas e os estilos: o que não é parágrafo nem lista vai junto para um parágrafo
+  tiraCitacao(q) {
+    const s = getSelection(), a = s.anchorNode, o = s.anchorOffset, P = []; let p = null;
+    [...q.childNodes].forEach(c => { if (/^(P|DIV|UL|OL)$/.test(c.nodeName)) { p = null; P.push(c); } else { if (!p) { p = newP(); p.replaceChildren(); P.push(p); } p.append(c); } });
+    if (!P.length) P.push(newP()); q.replaceWith(...P); if (this.viz.contains(a)) s.collapse(a, o); else s.collapse(P[0], 0);
+  }
   // O navegador às vezes põe a lista dentro de um <p>, de um <span> com estilo ou de um <div> sem classe, ou um item direto dentro de outro.
   // Tira só o que ele criou: a página (.doc) e a seção (.fbody) têm classe e nunca saem.
   arrumaListas() {
@@ -372,7 +378,7 @@ class Component extends Tela {
     if (b && b.closest('figure')) return; if (/^(h\d|q|ul|ol|task)$/.test(k) && b && b.closest('summary,.cm,.fns,pre')) return;
     if (k === 'b') ex('bold'); else if (k === 'i') ex('italic'); else if (k === 's') ex('strikeThrough');
     else if (/^h\d$/.test(k)) { if (b && b.closest('table')) return; if (li) ex(li.parentElement.nodeName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'); ex('formatBlock', b && b.closest(k) ? 'P' : k.toUpperCase()); }
-    else if (k === 'q') { const q = b && b.closest('blockquote'); if (b && b.closest('table')) return; if (q) { const p = document.createElement('p'); p.innerHTML = q.textContent.trim() ? inl(q.textContent.trim()) : '<br>'; q.replaceWith(p); s.collapse(p, p.childNodes.length); } else ex('formatBlock', 'BLOCKQUOTE'); }
+    else if (k === 'q') { const q = b && b.closest('blockquote'); if (b && b.closest('table')) return; if (q) this.tiraCitacao(q); else ex('formatBlock', 'BLOCKQUOTE'); }
     else if (k === 'ul' || k === 'task' || k === 'ol') {
       if (b && b.closest('table')) return; const u = li && li.closest('ul'), antes = () => { const q = this.block(); if (!q || !s.isCollapsed) return [null, 0]; const z = document.createRange(); z.setStart(q, 0); z.setEnd(s.anchorNode, s.anchorOffset); return [q, z.toString().length]; }, at = antes()[1], tx = s.anchorNode.nodeValue, to = s.anchorOffset;
       if (k === 'ol') ex('insertOrderedList');
@@ -411,7 +417,7 @@ class Component extends Tela {
     if (/^h\d$/.test(k)) { this.fmtViz(k); return; }
     if (CO[k]) {
       const q = b && b.closest('blockquote');
-      if (q) { if (q.dataset.c === k) { const a = s.anchorNode, o = s.anchorOffset, P = [...q.childNodes].map(c => { if (/^(P|DIV)$/.test(c.nodeName)) return c; const p = newP(); p.replaceChildren(c); return p; }); q.replaceWith(...P); if (v.contains(a)) s.collapse(a, o); } else Object.assign(q.dataset, { c: k, t: CO[k][0], i: CO[k][1] }); }
+      if (q) { if (q.dataset.c === k) this.tiraCitacao(q); else Object.assign(q.dataset, { c: k, t: CO[k][0], i: CO[k][1] }); }
       else if (b && /^(P|DIV|H\d)$/.test(b.nodeName) && !b.closest('.fns,.cm') && b.textContent.trim()) { const w = document.createElement('div'); w.innerHTML = coHtml(k, '<p></p>'); const n = w.firstElementChild, a = s.anchorNode, o = s.anchorOffset; n.firstElementChild.append(...b.childNodes); b.replaceWith(n); if (n.contains(a)) s.collapse(a, o); else { s.selectAllChildren(n.firstElementChild); s.collapseToEnd(); } }
       else { const el = this.drop(coHtml(k, '<p><br></p>')); s.collapse(el.firstElementChild, 0); this.see(el); }
       this.dress(); this.readViz(true); this.sync(); return;

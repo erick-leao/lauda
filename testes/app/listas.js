@@ -16,6 +16,7 @@ const CASOS = [
   ['subir um item de dentro de outro', SUB, 'sub', 'ul', '# Sub\n\n- um\n- sub\n  - neto\n  - outro\n- dois\n\nFim\n'],
   ['numerar um item de dentro de outro', SUB, 'outro', 'ol', null],
   ['lista dentro de citação', CITA, 'dois', 'ul', CITA.replace('dois', '- dois')],
+  ['desfazer a citação', CITA.replace('um', '**um**').replace('dois', 'dois\n> três'), 'três', 'q', '# Cita\n\n**um**\n\ndois\ntrês\n\nFim\n'],
   ['citação em um item', LISTA, 'leite', 'q', null],
   ['digitar "- "', LISTA, 'Fim', null, LISTA + '\n- novo\n'],
   ['dentro de seção recolhível', DOBRA, 'Dentro', 'ul', null],
