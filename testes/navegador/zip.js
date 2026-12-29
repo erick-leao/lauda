@@ -42,6 +42,15 @@ function ok(nome, certo, visto) {
 
   const navegador = await playwright[MOTOR].launch();
   const contexto = await navegador.newContext({ locale: 'pt-BR', viewport: { width: 1360, height: 860 }, acceptDownloads: true });
+  // o nome que o Lauda pede para o arquivo baixado: o WebKit do Playwright troca o espaço por "_" ao salvar,
+  // o que o WebKitGTK de verdade não faz, então o nome do arquivo no disco não serve para conferir
+  await contexto.addInitScript(() => {
+    const clica = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download) window.__nomePedido = this.download;
+      return clica.call(this);
+    };
+  });
   const pagina = await contexto.newPage();
   pagina.setDefaultTimeout(8000);
   const erros = [];
@@ -64,7 +73,7 @@ function ok(nome, certo, visto) {
     const chegada = pagina.waitForEvent('download');
     await botao('Baixar ZIP').click();
     const arquivo = await chegada;
-    return { nome: arquivo.suggestedFilename(), dentro: await desmonta(await arquivo.path()) };
+    return { nome: await pagina.evaluate(() => window.__nomePedido), dentro: await desmonta(await arquivo.path()) };
   }
   const vaiParaInicio = () => botao('Tela inicial do Lauda').click();
 
