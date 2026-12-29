@@ -1747,16 +1747,21 @@ version = "0.1.0"
 dependencies = [
  "dunce",
  "gio",
+ "gtk",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
+ "objc2-web-kit",
  "serde",
  "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-opener",
+ "webkit2gtk",
+ "webview2-com",
  "windows",
+ "windows-core",
 ]
 
 [[package]]

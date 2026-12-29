@@ -1,0 +1,152 @@
+/* A folha do PDF, montada por modules/pdf. Fica fora da tela até a impressão, em que só ela aparece. */
+.paper {
+  position: absolute;
+  top: 0;
+  left: -100000px;
+  /* no Windows e no Mac, a impressão corta o último pixel da direita, que seria o contorno das figuras */
+  padding-right: 2px;
+  background: #fff;
+}
+.paper * {
+  animation: none !important;
+  transition: none !important;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+@media print {
+  html.on-paper,
+  html.on-paper body {
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  html.on-paper body > :not(.paper) {
+    display: none !important;
+  }
+  .paper {
+    position: static;
+    width: auto !important;
+  }
+}
+
+/* ---- onde a página pode acabar */
+
+.paper .doc {
+  orphans: 3;
+  widows: 3;
+}
+.paper .doc :is(figure, tr, summary, .whole) {
+  break-inside: avoid;
+}
+/* O título não fica sozinho no pé da página. O WebKit não conhece break-after: avoid, então o título
+   leva junto um espaço invisível, do tamanho de umas linhas, que não pode ser separado dele. */
+.paper .doc :is(h1, h2, h3, h4, h5, h6) {
+  break-inside: avoid;
+  break-after: avoid;
+}
+.paper .doc :is(h1, h2, h3, h4, h5, h6)::after {
+  content: '';
+  display: block;
+  height: 96px;
+  margin-bottom: -96px;
+}
+.paper .doc hr.pb {
+  height: 0;
+  margin: 0;
+  background: none;
+  break-after: page;
+}
+.paper .doc hr.pb::before {
+  content: none;
+}
+.paper .doc hr.pb + *,
+.paper .doc hr.pb + .whole > :first-child {
+  margin-top: 0;
+}
+
+/* ---- o que muda no papel */
+
+.paper .doc h1 {
+  font-size: 2.7em;
+}
+.paper .doc a.ext::after {
+  content: none;
+}
+.paper .doc .fnr a {
+  color: inherit;
+  text-decoration: none;
+}
+.paper .dgv a:not([*|href]) {
+  text-decoration: none;
+}
+/* não há como rolar para o lado */
+.paper .doc pre {
+  overflow: visible;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.paper .doc pre[data-lang] {
+  padding-top: 13px;
+}
+.paper .doc pre[data-lang]::before {
+  position: static;
+  display: block;
+  margin-bottom: 8px;
+}
+/* a tabela que passa de uma página perde a moldura, que ficaria aberta em cada corte */
+.paper .doc table:not(.whole) {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.paper .doc table:not(.whole) :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+.paper .doc :is(pre, blockquote, .fold) {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.paper .doc .fold > summary {
+  padding-left: 1.2em;
+}
+.paper .doc .fold > summary::before {
+  content: none;
+}
+.paper .doc .fbody {
+  padding-left: 1.2em;
+}
+.paper .doc .fo {
+  overflow: visible;
+}
+/* Sombra e degradê viram foto dentro do PDF, em baixa resolução: contorno é borda, e a grade de pontos some. */
+.paper .doc .im img {
+  box-shadow: none;
+}
+.paper .doc kbd {
+  border: 1px solid color-mix(in srgb, var(--sub) 38%, transparent);
+  border-bottom-width: 2px;
+  box-shadow: none;
+}
+.paper .doc .im img.tall {
+  width: auto;
+  max-height: var(--figure-height);
+  margin: 0 auto;
+}
+.paper .doc .dg {
+  min-height: 0;
+  padding: 26px 14px;
+  border: 1px solid var(--line);
+  background: var(--cv);
+  box-shadow: none;
+}
+.paper .doc .dg svg {
+  max-height: var(--figure-height);
+}
+.paper .dgv .nd {
+  filter: none;
+}
+.paper .dgv :is(.edge-step-dot, .edge-step-highlight) {
+  display: none;
+}

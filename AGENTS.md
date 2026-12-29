@@ -23,10 +23,10 @@ Pilha: Tauri 2 e Rust na parte nativa; Vue 3, TypeScript, Pinia e Tailwind CSS 4
 
 | Pasta | O que tem |
 | --- | --- |
-| `src/modules/` | O app, uma pasta por assunto: `mermaid`, `markdown`, `workspace`, `editor`, `outline`, `search`, `home`, `diagram` |
+| `src/modules/` | O app, uma pasta por assunto: `mermaid`, `markdown`, `workspace`, `editor`, `outline`, `pdf`, `search`, `home`, `diagram` |
 | `src/App.vue`, `src/VsCodeApp.vue` | Juntam os módulos na janela, ou numa aba do VS Code |
 | Resto de `src/` | O que é de todos: moldura, peças comuns, tema, traduções, caminho até o Rust |
-| `src-tauri/src/` | A parte nativa: comandos (`main.rs`), leitura e gravação (`arquivos.rs`), a Lixeira (`lixeira.rs`), barra de menus do Mac (`mac.rs`) |
+| `src-tauri/src/` | A parte nativa: comandos (`main.rs`), leitura e gravação (`arquivos.rs`), a Lixeira (`lixeira.rs`), PDF (`pdf.rs`), barra de menus do Mac (`mac.rs`) |
 | `vscode/` | A extensão do VS Code: `vscode/src/` faz ali o papel do Rust |
 | `testes/` | Testes que abrem o app (`app`), a página (`navegador`), a extensão (`vscode`) e o pacote da loja (`loja`) |
 | `ferramentas/`, `docker/`, `.github/workflows/` | Fotos do README, pacotes da loja e do VS Code, servidor da versão de navegador, CI |

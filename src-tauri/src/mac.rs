@@ -43,6 +43,7 @@ pub fn menu(app: &AppHandle, textos: &HashMap<String, String>) -> tauri::Result<
         .item(&it("arquivo", t("Abrir Arquivo…"), "Cmd+Shift+O")?)
         .separator()
         .item(&it("salvar", t("Salvar"), "Cmd+S")?)
+        .item(&it("pdf", t("Exportar PDF…"), "Cmd+P")?)
         .separator()
         .close_window_with_text(t("Fechar Janela"))
         .build()?;

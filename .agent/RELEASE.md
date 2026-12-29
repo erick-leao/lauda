@@ -26,8 +26,8 @@
 ## Extensão do VS Code
 
 - A versão fica em `vscode/package.json`, separada da do app. `npm run montar:vscode && npm run pacote:vscode` monta `saida/lauda-vscode-X.Y.Z.vsix`; o "Testar" também guarda esse arquivo em cada execução.
-- O publicador é criado pelo Erick em `marketplace.visualstudio.com/manage`, e o ID dele tem de ser o `publisher` do `package.json`, hoje `liontech`. O ID é permanente, e trocar o `publisher` ou o `name` cria outra extensão, sem os ajustes de quem já usa.
-- O primeiro envio é à mão, nessa página. Os seguintes saem do workflow **Extensão do VS Code**, com "publicar" marcado, depois de criada lá uma regra de Trusted Publishing para `erick-leao/lauda` e o arquivo `extensao.yml`. Sem marcar, ele só ensaia.
+- Na loja, o publicador é o **LionTech** (`liontech`), o mesmo nome da Microsoft Store. Não troque o `publisher` nem o `name` do `package.json`: viraria outra extensão, sem os ajustes de quem já usa.
+- Para publicar, com o ok do Erick, rode o workflow **Extensão do VS Code** na `main` com "publicar" marcado. Sem marcar, ele só ensaia. Não há senha: a loja confia no arquivo `extensao.yml` deste repositório, por uma regra de Trusted Publishing na página do publicador. Se o arquivo mudar de nome, a regra muda junto.
 - Suba a versão e o `vscode/CHANGELOG.md` antes: a loja não aceita a mesma versão duas vezes, nem um nome que outra extensão já usa.
 - Quem usa Cursor, VSCodium e parecidos baixa do Open VSX, que é outro cadastro.
 
