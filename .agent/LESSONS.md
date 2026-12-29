@@ -1,0 +1,45 @@
+# Lições: erros que já custaram caro
+
+Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
+
+**Como manter:** entra o que outro agente erraria de novo e que o código sozinho não conta. Uma ou duas frases, com o arquivo onde a solução mora. Tire a linha quando a causa deixar de existir.
+
+## Editor e `contenteditable`
+
+- **Um elemento fora da página lê como vazio, e salvar dele apaga o arquivo.** Já aconteceu ao criar uma lista. Toda leitura do Visual passa por `readBack`, em `useVisualDocument.ts`, que confere `isConnected`.
+- **WebKit (Linux e Mac) e Chromium (Windows) fazem coisas diferentes no mesmo `execCommand`.** Títulos, citações e listas têm código próprio em `block-format.ts` e `lists.ts`. Teste nos dois motores.
+- **Comando de lista leva o cursor embora.** Envolva com `keepCaretInText` e arrume com `tidyLists`.
+- **O navegador joga fora os comentários escondidos ao juntar parágrafos.** Guarde e reponha com `holdComments`, em `hidden-comments.ts`.
+- **No Mac, o sistema troca `--` por travessão e as aspas retas por curvas.** `digitacao()`, em `mac.rs`, desliga isso.
+
+## Diagramas
+
+- **No WebKit, `getScreenCTM()` ignora a escala do CSS**, e os objetos pulam ao arrastar com zoom. Use `matrixBetween` e `screenToLocal`, em `mermaid/services/drawing/geometry.ts`.
+- **Erro que só aparece no Linux provavelmente existe no Mac também:** é o mesmo motor.
+- **O WebKit do macOS 13 não tem `Object.groupBy`**, que o Mermaid usa. Está em `src/boot/polyfills.ts`.
+- **Desenho que chega atrasado troca o mais novo.** Antes de mostrar, confira se ele ainda é o pedido atual, como em `drawFigure`.
+
+## Arquivos
+
+- **O arquivo pode mudar fora do Lauda a qualquer hora.** Grave sempre com a data vista por último e trate `mudou` e `existe`.
+- **O Finder grava "é" como duas letras.** Caminho que vem do Rust passa por `normalizePath`, em `workspace.mapper.ts`.
+- **Arquivo que não está em UTF-8 abre só para leitura.** Gravar estragaria os acentos.
+- **As chaves de `preferences.ts` (`rec`, `look`, `volta`…) já estão nos computadores das pessoas.** Não renomeie.
+
+## Versão de navegador
+
+- **HTTP comum fora do `localhost` não é um contexto seguro:** faltam OPFS, a área de transferência e outras funções. Teste pelo endereço IP.
+- **O Safari em janela privada recusa `Blob` no IndexedDB.** Guarde `ArrayBuffer`.
+
+## Ferramentas e versões
+
+- **O TypeScript fica na 6.x:** o `vue-tsc` 3.4.5 não roda com a 7 (conferido em 2026-12-29).
+- **O repositório usa SHA-256 no Git.** Clone a partir dele; um `git init` comum cria um repositório que não consegue enviar. No CI, use `actions/checkout@v7`.
+- **Não há WebDriver para a janela do Mac.** Os testes usam o app montado com `--features teste`, que nunca vai para as pessoas.
+- **Como administrador, o WebView2 ignora a porta de depuração dada por variável de ambiente.** Por isso existe `tauri.teste-windows.json`.
+- **O programa do Windows montado no Linux precisa do `WebView2Loader.dll` ao lado.** O montado no GitHub é um arquivo só.
+
+## Processo
+
+- **Pull request verde não garante a `main` verde.** O job do Mac pode falhar depois do merge; espere ele terminar.
+- **Foto tirada de um app velho engana.** Monte de novo antes de fotografar.

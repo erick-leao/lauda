@@ -1,0 +1,52 @@
+# Memória: o que já foi decidido
+
+Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Erick: só ele muda. O resto foi escolha feita durante o trabalho e pode ser revisto com um bom motivo.
+
+**Como manter:** uma linha por decisão, com o motivo e a data. Se mudar, troque a linha em vez de somar outra. O que está por fazer vai para [TRACKING.md](TRACKING.md); armadilha técnica, para [LESSONS.md](LESSONS.md). Nada pessoal: o repositório é público.
+
+## Produto
+
+- **[E]** Um app bonito e elegante, perto dos critérios da Apple, para editar, ver e navegar em Markdown. (2026-12-28)
+- **[E]** Leve e, se possível, sem instalação. Windows e Linux primeiro; o Mac entrou no mesmo dia. (2026-12-28)
+- **[E]** Edita no texto formatado e também no código. (2026-12-28)
+- **[E]** O que só funciona no Lauda incomoda: prefira o que outros leitores entendem e, quando não der, avise na tela. (2026-12-28)
+- **[E]** Português e inglês, com README nos dois idiomas, para chegar a mais gente. (2026-12-28)
+- **[E]** Versão de navegador em Docker: carrega um ZIP, edita e baixa tudo de volta. (2026-12-29) Os arquivos ficam no navegador, sem contas, e o servidor só entrega a página.
+
+## Técnica
+
+- **[E]** Tauri em vez de Electron, por ser o mais leve. (2026-12-28)
+- **[E]** Vue com Composition API, TypeScript e Tailwind, com tela e lógica separadas, e um módulo por assunto. (2026-12-28) O código em Preact saiu na migração de 2026-12-29.
+- **[E]** Licença GPL 3.0: quem distribuir uma versão modificada precisa abrir o código. (2026-12-28)
+- **[E]** Versão nova só quando estiver usável e estável. (2026-12-28)
+- **[E]** No Windows, a saída para o aviso de app desconhecido é a Microsoft Store, que assina de graça. (2026-12-29) Certificado feito em casa vale o mesmo que nenhum.
+
+## Texto e leitura
+
+- **[E]** A leitura precisa ser bonita, e não básica. (2026-12-28) Três estilos: Editorial (padrão), Moderno e Livro.
+- **[E]** Imagem e diagrama nunca passam da largura da coluna de texto. (2026-12-28)
+- **[E]** Comentários HTML não aparecem no Visual, só no Código. (2026-12-28)
+- **[E]** Os avisos (`> [!TIP]` e os outros quatro) ficam, com uma linha no menu dizendo onde a caixa colorida aparece. (2026-12-28)
+- Sublinhado é `<ins>`, destaque é `<mark>`, quebra de página é uma `div` com `page-break-after`. `==texto==` é lido e mantido.
+
+## Tabelas
+
+- **[E]** Ao inserir, uma grade para escolher linhas e colunas, como no Word. (2026-12-28)
+- **[E]** Nada de botões redondos de + e − em volta da tabela: ícones que mostram a direção. (2026-12-28)
+
+## Lista de arquivos
+
+- **[E]** Um + em cada item cria um filho dentro dele. (2026-12-28) Os filhos de um documento moram na pasta com o mesmo nome ao lado (`Dia 2.md` e `Dia 2/`), e a lista mostra os dois como um item só.
+- **[E]** O nome da pasta abre a página dela: `X/index.md`, `X/X.md` ou `X.md` ao lado. Esse arquivo sai da lista. (2026-12-28)
+
+## Diagramas
+
+- **[E]** O editor de fluxograma cobre o que a documentação do Mermaid oferece: grupos, tipos de linha, animação, formas, dicas e links. (2026-12-28)
+- **[E]** Um clique só expande o diagrama; o botão Editar liga a edição. Sem ele, dá para ver o código, mas não mudar. (2026-12-28) Um diagrama novo já abre para editar.
+- Três modos de posição: Automática (igual em todo lugar), Grade (do próprio Mermaid, 12.3 ou mais novo) e Livre (comentário `%% layout`, que só o Lauda lê, com aviso na tela).
+- Cronograma, pizza e linha do tempo são editados só pelo código, com o desenho ao lado.
+
+## Marca
+
+- **[E]** O nome é Lauda, e nome e logo precisam ter uma ideia por trás. (2026-12-28) Lauda é a face de uma folha: uma folha, duas faces, o código e a leitura. No logo, a margem da folha forma o L.
+- Os SVGs de verdade estão em `marca/`.
