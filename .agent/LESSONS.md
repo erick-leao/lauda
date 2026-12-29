@@ -31,6 +31,15 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **HTTP comum fora do `localhost` não é um contexto seguro:** faltam OPFS, a área de transferência e outras funções. Teste pelo endereço IP.
 - **O Safari em janela privada recusa `Blob` no IndexedDB.** Guarde `ArrayBuffer`.
 
+## Extensão do VS Code
+
+- **Colar chega de dentro de um `execCommand` do próprio VS Code, e o Chromium ignora um `execCommand` dentro de outro.** Nada era colado, e só no VS Code de verdade. `whenAllowed`, em `usePasteAndDrop.ts`, espera o de fora terminar.
+- **Cada `applyEdit` é um passo no desfazer.** Entregar letra por letra faria o Ctrl+Z voltar uma letra de cada vez; por isso a entrega espera uma pausa.
+- **`mergeEdit` serve para levar a edição do Visual ao arquivo, e não para juntar duas pessoas escrevendo:** uma linha nova ao lado de outra mudada sumia. Para isso existe `joinEdits`, em `merge.ts`.
+- **Tecla que o Lauda já tratou chega também ao VS Code**, e o Ctrl+B punha negrito e fechava a lista de arquivos. `boot/vscode.ts` segura as que têm `defaultPrevented`.
+- **O VS Code põe estilos dele na página** (`_defaultStyles`), que mudam o texto do documento. `boot/vscode.ts` os tira.
+- **`update.code.visualstudio.com` pode estar bloqueado** onde o agente roda. O mesmo VS Code está em `packages.microsoft.com`, num `.deb` que basta extrair.
+
 ## Ferramentas e versões
 
 - **O TypeScript fica na 6.x:** o `vue-tsc` 3.4.5 não roda com a 7 (conferido em 2026-12-29).

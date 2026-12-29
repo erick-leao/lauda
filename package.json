@@ -10,6 +10,9 @@
     "formatar": "prettier --write src",
     "teste:app": "node testes/app/tudo.js",
     "teste:navegador": "node testes/navegador/zip.js",
+    "montar:vscode": "vue-tsc --noEmit && tsc -p vscode && vite build -c vite.vscode.config.mts --mode page && vite build -c vite.vscode.config.mts --mode extension",
+    "pacote:vscode": "node ferramentas/vscode.js",
+    "teste:vscode": "node testes/vscode/tudo.js",
     "tauri": "tauri"
   },
   "dependencies": {

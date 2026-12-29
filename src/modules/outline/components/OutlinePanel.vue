@@ -29,7 +29,7 @@ const headings = computed(() =>
 const saveLabel = computed(() => {
   if (!folder.isOnDisk) return t('Exemplo: nada é salvo')
   const saved = isBrowser ? t('Salvo neste navegador') : t('Salvo no computador')
-  return { saved, saving: t('Salvando…'), error: t('Não salvo') }[folder.saveState]
+  return { saved, saving: t('Salvando…'), unsaved: t('Não salvo'), error: t('Não salvo') }[folder.saveState]
 })
 const stats = computed(() => {
   const words = countWords(documents.content)

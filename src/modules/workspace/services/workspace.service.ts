@@ -1,4 +1,5 @@
 // Os arquivos do computador, pelos comandos do programa (src-tauri/src/main.rs).
+import { isVsCode } from '@/config/platform'
 import { fileUrl, invoke } from '@/services/native/client'
 import type { FileInfo } from '../types/workspace.types'
 import {
@@ -47,7 +48,7 @@ export const workspaceService = {
     invoke<string>('gravar', { base: root, p: path, m: toFileText(content, info), visto: info.modifiedAt }),
 
   writeImage: (path: string, bytes: ArrayBuffer) =>
-    invoke('gravar_imagem', { p: path, dados: [...new Uint8Array(bytes)] }),
+    invoke('gravar_imagem', { p: path, dados: isVsCode ? new Uint8Array(bytes) : [...new Uint8Array(bytes)] }),
 
   /** o arquivo ou pasta com que o programa foi chamado, uma vez só */
   takeRequested: () => invoke<string | null>('pedido'),

@@ -6,6 +6,7 @@ import { attachReading, drawDiagram, MermaidUnavailableError } from '@/modules/m
 import { useDocumentsStore, useFollowLink } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { ensureParagraphs } from '../services/blocks'
+import { keepCaret } from '../services/caret-offset'
 import { decorateImages, decorateLead, decorateLinks, ensureCheckboxes } from '../services/decorations'
 import { numberFootnotes } from '../services/footnotes'
 import { renderFormula } from '../services/formula.service'
@@ -17,7 +18,7 @@ interface Shown {
   path: string
   /** o texto que está na tela, já com o que a pessoa mudou */
   content: string
-  /** quantos documentos havia: um a mais pode ser o destino de um link */
+  /** quantos documentos havia quando os links foram marcados: um a mais pode ser o destino de um deles */
   documentCount: number
   /** o texto como estava quando foi mostrado, e o mesmo texto depois de ir e voltar do HTML */
   original: string
@@ -53,17 +54,22 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
       shown = null
       return
     }
-    const isCurrent =
-      shown?.element === element &&
-      shown.path === path &&
-      shown.content === content &&
-      shown.documentCount === documentCount
-    if (!isCurrent) {
+    const isSameDocument = shown?.element === element && shown.path === path
+    if (!shown || !isSameDocument || shown.content !== content) {
+      // o texto mudou por fora com a pessoa escrevendo nele: o cursor continua no mesmo lugar
+      const putCaretBack = isSameDocument && document.activeElement === element ? keepCaret(element) : null
       element.innerHTML = markdownToHtml(content)
       shown = { element, path, content, documentCount, original: content, normalized: null }
       onReplace()
       decorate()
-    } else if (drawnTheme !== app.theme) drawDiagrams()
+      putCaretBack?.()
+      return
+    }
+    if (shown.documentCount !== documentCount) {
+      shown.documentCount = documentCount
+      markLinks(element)
+    }
+    if (drawnTheme !== app.theme) drawDiagrams()
   }
 
   /** descarta o que está na tela: a mudança foi recusada */
@@ -72,12 +78,15 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
     render()
   }
 
+  const markLinks = (element: HTMLElement) =>
+    decorateLinks(element, (link) => !!documents.resolve(link) || documents.opensInVsCode(link))
+
   function decorate() {
     const element = visual.value
     if (!element) return
     ensureParagraphs(element)
     numberFootnotes(element)
-    decorateLinks(element, (link) => !!documents.resolve(link))
+    markLinks(element)
     decorateImages(element, documents.imageAddress, onResize)
     decorateLead(element)
     drawDiagrams()

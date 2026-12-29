@@ -34,6 +34,10 @@ export function resolveLink(
   return page === null ? null : { path: page, anchor }
 }
 
+/** um link para algo que não é Markdown, como um arquivo de código */
+export const isOtherFile = ({ url }: DocumentLink) =>
+  !!url && /\.\w+$/.test(url.split('#')[0]) && !/\.(md|markdown)$/i.test(url.split('#')[0])
+
 /** o documento que um link sem destino criaria */
 export function pathForLink(link: DocumentLink, from: string) {
   const name = link.wiki ? link.wiki + '.md' : decodeUrl(link.url!.split('#')[0])

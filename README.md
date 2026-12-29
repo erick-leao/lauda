@@ -86,6 +86,19 @@ The server only delivers the page: there are no accounts, and your files never r
 
 It works over plain HTTP. To offer it on the internet, put it behind a proxy with HTTPS, such as Caddy or Traefik.
 
+## In VS Code
+
+<img src="docs/en/vscode.webp" alt="Lauda in a VS Code tab: the files on the left, the Markdown code in the middle and the formatted text on the right">
+
+Lauda also works as a VS Code extension. The files, the tabs, saving and undoing stay with VS Code, and Lauda brings the formatted text, the code side by side, the outline and the diagrams. It is a prototype and is not in the Marketplace yet, so for now you build the package:
+
+```sh
+npm ci && npm ci --prefix vscode
+npm run montar:vscode && npm run pacote:vscode
+```
+
+In VS Code, open the Extensions view, click **···**, choose **Install from VSIX…** and pick the file in `saida/`. Then open a `.md` file and click the Lauda icon at the top right of the tab. See the [extension page](vscode/README.md) for the settings.
+
 ## Running from source
 
 You need [Node 22](https://nodejs.org), [Rust](https://rustup.rs) and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
@@ -104,9 +117,10 @@ npm run teste                                        # the rules: Markdown, diag
 npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # reading and writing files
 npm run teste:app                                    # opens the app and really uses it
 npm run teste:navegador                              # the same for the browser version, already open at localhost:8080
+npm run teste:vscode                                 # the same for the VS Code extension, with its package already built
 ```
 
-`teste:app` opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing. `teste:navegador` uses Playwright: run `npx playwright install chromium` once.
+`teste:app` opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing. `teste:navegador` uses Playwright: run `npx playwright install chromium` once. `teste:vscode` opens a separate VS Code, without touching yours; `VSCODE` points to another `code` command.
 
 ## How the code is organized
 
@@ -115,13 +129,14 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | Folder | What is in it |
 | --- | --- |
 | `src/modules` | The app, one folder per subject (below) |
-| `src/App.vue` | Puts the modules together in the window |
+| `src/App.vue`, `src/VsCodeApp.vue` | Put the modules together in the window, or in a VS Code tab |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | What every module can use: the window frame, shared pieces, the theme, the translations and the way to the native part |
 | `src/assets` | The styles and the sample notebook, in each language |
 | `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | The browser version, served over HTTP. There, `src/services/browser` does the work of the native part, with the files kept in the browser |
-| `testes/app`, `testes/navegador` | The tests that open the app, or the page, and use it |
-| `ferramentas` | `fotos.js` takes the pictures on this page, and `loja.js` builds the Microsoft Store package from `src-tauri/loja` |
+| `vscode` | The VS Code extension. There, `vscode/src` does the work of the native part, and the text belongs to VS Code |
+| `testes/app`, `testes/navegador`, `testes/vscode` | The tests that open the app, the page or VS Code, and use it |
+| `ferramentas` | `fotos.js` and `fotos-vscode.js` take the pictures on this page, `loja.js` builds the Microsoft Store package from `src-tauri/loja`, and `vscode.js` builds the extension package |
 
 | Module | What it does | Uses |
 | --- | --- | --- |

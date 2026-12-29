@@ -12,3 +12,6 @@ export const DEFAULT_LOOK: ReadingLook = { style: 'editorial', size: 2, width: '
 /** a partir daqui os painéis dos lados cabem junto com o texto */
 export const WIDE_FROM = 820
 export const OUTLINE_FROM = 1120
+/** numa aba do VS Code não há lista de arquivos ao lado do texto: cabe mais em menos */
+export const TAB_WIDE_FROM = 700
+export const TAB_OUTLINE_FROM = 880

@@ -2,7 +2,7 @@
 
 *Português logo abaixo.*
 
-This applies to the Lauda app for Windows, Mac and Linux.
+This applies to the Lauda app for Windows, Mac and Linux, and to the Lauda extension for VS Code.
 
 - **Lauda collects nothing about you.** There is no account, no usage statistics, no ads and no error reports sent to anyone.
 - **Your documents stay on your computer**, in the folder you chose, as plain `.md` files.
@@ -16,7 +16,7 @@ Questions? Open an [issue](https://github.com/erick-leao/lauda/issues).
 
 # Privacidade
 
-Vale para o app Lauda no Windows, no Mac e no Linux.
+Vale para o app Lauda no Windows, no Mac e no Linux, e para a extensão do Lauda no VS Code.
 
 - **O Lauda não coleta nada sobre você.** Não há conta, estatística de uso, anúncio nem relatório de erro enviado a ninguém.
 - **Os documentos ficam no seu computador**, na pasta que você escolheu, em arquivos `.md` comuns.

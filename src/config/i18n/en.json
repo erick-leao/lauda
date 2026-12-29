@@ -564,5 +564,10 @@
   "o caderno foi apagado deste navegador": "the notebook was deleted from this browser",
   "não é um arquivo ZIP, ou está danificado": "it is not a ZIP file, or it is damaged",
   "o ZIP tem senha": "the ZIP has a password",
-  "o que está no ZIP passa de 500 MB": "the contents of the ZIP are over 500 MB"
+  "o que está no ZIP passa de 500 MB": "the contents of the ZIP are over 500 MB",
+  "Este trecho também mudou fora do Lauda. Ficou o que você escreveu; desfazer traz o outro.": "This part also changed outside Lauda. What you wrote was kept; undo brings back the other version.",
+  "caminho fora da pasta": "the path is outside the folder",
+  "comando desconhecido": "unknown command",
+  "o VS Code não aceitou a mudança": "VS Code did not accept the change",
+  "só o documento aberto pode ser mudado": "only the open document can be changed"
 }

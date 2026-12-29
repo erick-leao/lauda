@@ -1,6 +1,7 @@
 // O que o resto do app precisa saber do editor: o modo, os títulos, o que está ligado na barra e o histórico de mudanças.
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
+import { isVsCode } from '@/config/platform'
 import { headingsOf } from '@/modules/markdown'
 import { useDocumentsStore, useFolderStore } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
@@ -77,8 +78,17 @@ export const useEditorStore = defineStore('editor', () => {
     history.future = []
   }
 
+  /** no VS Code a história é dele: o Lauda pede o passo e vê o que mudou */
+  async function travelInVsCode(direction: 'undo' | 'redo') {
+    const before = documents.content
+    await folder.travel(direction)
+    const after = documents.content
+    return before === after ? null : { before, after }
+  }
+
   /** desfaz ou refaz; devolve o texto de antes e o de agora, ou null se não há o que fazer */
-  function travel(direction: 'undo' | 'redo') {
+  async function travel(direction: 'undo' | 'redo') {
+    if (isVsCode) return travelInVsCode(direction)
     const history = historyOf(documents.path)
     const [from, to] = direction === 'undo' ? [history.past, history.future] : [history.future, history.past]
     const after = from.pop()

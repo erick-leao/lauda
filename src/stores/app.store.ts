@@ -2,7 +2,8 @@
 // Um módulo pede algo a outro que ele não conhece deixando a intenção aqui.
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { DEFAULT_LOOK, OUTLINE_FROM, WIDE_FROM } from '@/config/theme'
+import { isVsCode } from '@/config/platform'
+import { DEFAULT_LOOK, OUTLINE_FROM, TAB_OUTLINE_FROM, TAB_WIDE_FROM, WIDE_FROM } from '@/config/theme'
 import type { ReadingLook, Theme } from '@/types/reading.types'
 import { preferences } from '@/services/storage/preferences'
 
@@ -29,8 +30,8 @@ const preferredTheme = (): Theme => (matchMedia('(prefers-color-scheme: dark)').
 
 export const useAppStore = defineStore('app', () => {
   const windowWidth = ref(window.innerWidth)
-  const isWide = computed(() => windowWidth.value >= WIDE_FROM)
-  const hasRoomForOutline = computed(() => windowWidth.value >= OUTLINE_FROM)
+  const isWide = computed(() => windowWidth.value >= (isVsCode ? TAB_WIDE_FROM : WIDE_FROM))
+  const hasRoomForOutline = computed(() => windowWidth.value >= (isVsCode ? TAB_OUTLINE_FROM : OUTLINE_FROM))
 
   const theme = ref<Theme>(preferences.get('theme') ?? preferredTheme())
   const look = ref<ReadingLook>(preferences.getLook() ?? DEFAULT_LOOK)

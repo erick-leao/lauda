@@ -1,3 +1,4 @@
+import { isVsCode } from '@/config/platform'
 import { markdownToHtml } from '@/modules/markdown'
 import { isIn } from '../services/blocks'
 import { getCaret } from '../services/selection'
@@ -12,6 +13,9 @@ interface Parts {
   content: VisualDocument
   images: Images
 }
+
+/** no VS Code o colar chega de dentro de um execCommand dele, e o Chromium ignora outro enquanto o primeiro não acaba */
+const whenAllowed = (insert: () => void) => (isVsCode ? setTimeout(insert) : insert())
 
 export function usePasteAndDrop({ insertion, tracker, content, images }: Parts) {
   const insert = (command: 'insertText' | 'insertHTML', value: string) => document.execCommand(command, false, value)
@@ -34,13 +38,14 @@ export function usePasteAndDrop({ insertion, tracker, content, images }: Parts) 
     if (images.hasImage(files)) {
       e.preventDefault()
       insertion.set(getCaret().getRangeAt(0).cloneRange())
-      images.addFiles(files)
+      const pasted = [...files]
+      whenAllowed(() => images.addFiles(pasted))
       return
     }
     const text = e.clipboardData!.getData('text/plain').replace(/\r\n?/g, '\n')
     if (!text) return
     e.preventDefault()
-    pasteText(text)
+    whenAllowed(() => pasteText(text))
   }
 
   function onDragOver(e: DragEvent) {

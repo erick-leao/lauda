@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/config/i18n'
-import { isBrowser } from '@/config/platform'
+import { hasOwnWindow } from '@/config/platform'
 import { ACCENT } from '@/config/theme'
 import { useAppStore } from '@/stores/app.store'
 import LookMenu from './partials/LookMenu.vue'
@@ -38,6 +38,6 @@ function closePopover(e: MouseEvent) {
       </div>
     </main>
     <slot name="overlays" />
-    <WindowButtons v-if="!isBrowser" />
+    <WindowButtons v-if="hasOwnWindow" />
   </div>
 </template>

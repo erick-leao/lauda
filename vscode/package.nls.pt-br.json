@@ -1,0 +1,7 @@
+{
+  "description": "Edite Markdown já formatado, lado a lado com o código, e desenhe diagramas Mermaid com o mouse.",
+  "open": "Abrir no Lauda",
+  "openText": "Abrir no editor de texto",
+  "languageAuto": "O mesmo do VS Code",
+  "language": "O idioma do Lauda. Vale para as abas que você abrir daqui em diante."
+}

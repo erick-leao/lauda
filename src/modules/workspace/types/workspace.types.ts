@@ -55,7 +55,8 @@ export interface Arrival {
   focusEnd?: boolean
 }
 
-export type SaveState = 'saved' | 'saving' | 'error'
+/** 'unsaved' só existe no VS Code: ele já tem o texto, e a pessoa ainda não salvou */
+export type SaveState = 'saved' | 'saving' | 'unsaved' | 'error'
 
 export interface ResolvedLink {
   path: string

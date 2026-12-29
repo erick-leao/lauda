@@ -36,6 +36,8 @@ export function useDocumentLinks() {
         open: () => documents.open(found.path, { anchor: found.anchor }),
       }
     const target = (link.wiki || link.url)!
+    if (documents.opensInVsCode(link))
+      return { key: target, name: nameOf(decodeUrl(target.split('#')[0])), open: () => follow(link) }
     return {
       key: 'x' + target,
       name: t('{0} (não existe)', nameOf(decodeUrl(target))),
