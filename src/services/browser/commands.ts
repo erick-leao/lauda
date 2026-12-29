@@ -2,6 +2,7 @@
 // mesmos nomes, mesmas respostas e mesmas recusas. O "caminho" de um caderno é o nome dele.
 import { messageOf } from './errors'
 import * as notebooks from './notebooks'
+import { printPage } from './print'
 
 /** o caderno aberto, de que os outros comandos falam */
 let root = ''
@@ -50,6 +51,11 @@ const COMMANDS = {
   gravar_imagem: ({ p, dados }: { p: string; dados: number[] }) =>
     notebooks.writeFile(root, p, new Uint8Array(dados).buffer, null),
   criar_pasta: ({ p }: { p: string }) => notebooks.createFolder(root, p),
+  // o lugar, o nome e o papel são escolhidos na janela de impressão
+  async exportar_pdf() {
+    await printPage()
+    return ''
+  },
 }
 
 export async function run(name: string, args: unknown = {}): Promise<unknown> {

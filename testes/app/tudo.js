@@ -8,6 +8,6 @@ async function final() {
 }
 (async () => {
   let r = process.env.LAUDA_FINAL ? await final() : 0;
-  for (const f of ['edicao', 'listas', 'arquivos', 'pastas', 'comentarios', 'diagramas', 'idioma', ...(process.platform === 'darwin' ? ['mac'] : [])]) r += await require('./' + f + '.js')();
+  for (const f of ['edicao', 'listas', 'arquivos', 'pastas', 'pdf', 'comentarios', 'diagramas', 'idioma', ...(process.platform === 'darwin' ? ['mac'] : [])]) r += await require('./' + f + '.js')();
   process.exit(r ? 1 : 0);
 })();

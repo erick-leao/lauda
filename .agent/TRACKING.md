@@ -12,7 +12,7 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 - Enviar o app para a Microsoft Store. O pacote está pronto e testado (#6); o envio é do Erick.
 - Publicar a primeira imagem do Docker. Sai com o próximo release; veja [RELEASE.md](RELEASE.md).
-- Imprimir. A quebra de página já existe no texto.
+- Imprimir direto do programa. A folha do PDF já serve; falta mandar para a impressora. Na versão de navegador já funciona.
 - Abrir `.md` direto do sistema no Windows (fora da loja) e no Linux. No Mac e no pacote da loja já funciona.
 - Assinatura digital no Mac, que hoje mostra aviso de desenvolvedor desconhecido. A da Apple é paga.
 

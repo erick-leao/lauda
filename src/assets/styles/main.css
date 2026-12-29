@@ -10,6 +10,7 @@
 @import './drawing.css';
 @import './source.css';
 @import './diagram-editor.css';
+@import './paper.css';
 
 @custom-variant mac (&:where(.mac *));
 @custom-variant web (&:where(.web *));

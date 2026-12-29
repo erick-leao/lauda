@@ -65,6 +65,7 @@ Light and dark, with three reading styles.
 - Saves by itself and changes only the part of the file you edited. If the file was changed by another program, it keeps both versions.
 - Tables, images, task lists, callouts, footnotes, LaTeX formulas and collapsible sections.
 - Mermaid diagrams edited on the drawing itself: drag to connect, change shapes, group.
+- Exports to PDF with the look of the reading view: diagrams that stay sharp at any zoom, text you can copy, and page breaks where you put them. In the browser version, through the print window.
 - Light and dark themes and three reading styles.
 - In English and Portuguese. It follows the language of your computer, and you can change it on the home screen.
 
@@ -118,7 +119,7 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `src/App.vue` | Puts the modules together in the window |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | What every module can use: the window frame, shared pieces, the theme, the translations and the way to the native part |
 | `src/assets` | The styles and the sample notebook, in each language |
-| `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
+| `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`), writes PDF (`pdf.rs`) and the Mac menu bar (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | The browser version, served over HTTP. There, `src/services/browser` does the work of the native part, with the files kept in the browser |
 | `testes/app`, `testes/navegador` | The tests that open the app, or the page, and use it |
 | `ferramentas` | `fotos.js` takes the pictures on this page, and `loja.js` builds the Microsoft Store package from `src-tauri/loja` |
@@ -130,6 +131,7 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `workspace` | The open folder: list of files, links between them, saving and conflicts | `markdown` |
 | `editor` | The text editor, formatted and in code | `workspace`, `markdown`, `mermaid` |
 | `outline` | The panel with headings and links | `editor`, `workspace`, `markdown` |
+| `pdf` | Export the document to PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Search in the whole folder | `workspace`, `markdown` |
 | `home` | The home screen | `workspace` |
 | `diagram` | The diagram editor | `mermaid` |

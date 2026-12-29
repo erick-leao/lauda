@@ -2,6 +2,7 @@
 mod arquivos;
 #[cfg(target_os = "macos")]
 mod mac;
+mod pdf;
 #[cfg(all(target_os = "macos", feature = "teste"))]
 mod teste_mac;
 use arquivos::{Doc, Lista};
@@ -31,12 +32,14 @@ struct Aberta {
 }
 
 #[tauri::command(async)]
-fn escolher(app: AppHandle, tipo: String, titulo: String, nome: String) -> Option<String> {
-    let d = app.dialog().file().set_title(titulo);
+fn escolher(app: AppHandle, raiz: State<Raiz>, tipo: String, titulo: String, nome: String, pasta: Option<String>) -> Option<String> {
+    let mut d = app.dialog().file().set_title(titulo);
+    if let Some(p) = pasta.and_then(|p| raiz.pega().ok().map(|r| r.join(p))).filter(|p| p.is_dir()) { d = d.set_directory(p); }
     let md = |d: tauri_plugin_dialog::FileDialogBuilder<_>| d.add_filter("Markdown", &["md", "markdown"]);
     let p = match tipo.as_str() {
         "pasta" => d.blocking_pick_folder(),
         "arquivo" => md(d).blocking_pick_file(),
+        "pdf" => d.add_filter("PDF", &["pdf"]).set_file_name(nome).blocking_save_file(),
         _ => md(d).set_file_name(nome).blocking_save_file(),
     }?;
     Some(p.into_path().ok()?.to_string_lossy().into_owned())
@@ -96,6 +99,25 @@ fn gravar_imagem(raiz: State<Raiz>, p: String, dados: Vec<u8>) -> Result<String,
 fn criar_pasta(raiz: State<Raiz>, p: String) -> Result<(), String> {
     std::fs::create_dir_all(arquivos::dentro(&raiz.pega()?, &p)?).map_err(|e| e.to_string())
 }
+/// O último PDF gravado: só ele a interface pode pedir para abrir.
+#[derive(Default)]
+struct UltimoPdf(Mutex<Option<PathBuf>>);
+/// Grava em PDF a folha que a interface deixou pronta na página, e devolve o nome com que ela ficou.
+#[tauri::command(async)]
+fn exportar_pdf(app: AppHandle, ultimo: State<UltimoPdf>, destino: String, papel: pdf::Papel) -> Result<String, String> {
+    let janela = app.get_webview_window("main").ok_or("o sistema não respondeu")?;
+    let p = arquivos::destino_pdf(&PathBuf::from(destino));
+    arquivos::trocar_pronto(&p, |ao_lado| pdf::imprimir(&janela, ao_lado, papel))?;
+    let nome = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+    *ultimo.0.lock().unwrap() = Some(p);
+    Ok(nome)
+}
+/// Mostra o último PDF gravado no programa que a pessoa usa para isso.
+#[tauri::command(async)]
+fn abrir_pdf(ultimo: State<UltimoPdf>) -> Result<(), String> {
+    let p = ultimo.0.lock().unwrap().clone().ok_or("nenhum PDF gravado")?;
+    tauri_plugin_opener::open_path(p, None::<&str>).map_err(|e| e.to_string())
+}
 /// A interface avisa em que idioma está, com os textos dele. Só o Mac usa, na barra de menus.
 #[tauri::command]
 #[allow(unused_variables)]
@@ -120,8 +142,9 @@ fn main() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .manage(Raiz::default())
+        .manage(UltimoPdf::default())
         .manage(Pedido(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()))))
-        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido, idioma]);
+        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, exportar_pdf, abrir_pdf, pedido, idioma]);
     #[cfg(target_os = "macos")]
     let b = b.menu(|a| mac::menu(a, &Default::default())).on_menu_event(mac::escolha);
     #[cfg(all(target_os = "macos", feature = "teste"))]

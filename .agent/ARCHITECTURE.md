@@ -13,6 +13,7 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 | `workspace` | A pasta aberta: lista, links, salvar, conflitos, cadernos do navegador | `stores/folder.store.ts` (disco), `stores/documents.store.ts` (o que está aberto), `services/file-tree.ts` | `markdown` |
 | `editor` | Texto formatado e código | `composables/useEditor.ts` (monta as partes), `stores/editor.store.ts`, `composables/useVisualDocument.ts` | `workspace`, `markdown`, `mermaid` |
 | `outline` | Títulos, "Links para" e "Citado em" | `components/OutlinePanel.vue` | `editor`, `workspace`, `markdown` |
+| `pdf` | Exportar para PDF | `stores/pdf.store.ts` (do nome do arquivo ao aviso), `services/sheet.service.ts` (a folha), `domain/paper.ts` | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Busca na pasta inteira | `services/search.service.ts` | `workspace`, `markdown` |
 | `home` | Tela inicial, recentes, idioma | `views/HomeView.vue` | `workspace` |
 | `diagram` | Editor de diagramas em tela cheia | `composables/useDiagramEditor.ts` (monta as partes) | `mermaid` |
@@ -28,7 +29,7 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 | `services/storage/preferences.ts` | O que fica lembrado, em `localStorage`, na chave `lauda` |
 | `config/i18n/` | `t()` e `tn()`; o texto em português é a chave |
 | `config/platform.ts` | `isBrowser`, `isMac`, atalhos |
-| `assets/styles/` | `tokens.css` tem as cores de cada tema; `main.css` as dá ao Tailwind; `document.css` é a aparência do texto |
+| `assets/styles/` | `tokens.css` tem as cores de cada tema; `main.css` as dá ao Tailwind; `document.css` é a aparência do texto, e `paper.css`, o que muda nela no papel |
 | `assets/example/` | O caderno de exemplo, em `pt` e `en` |
 
 ## Fluxos
@@ -43,9 +44,11 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 **Diagrama.** O bloco vira figura em `parse.ts` e é desenhado por `drawDiagram`. Um clique põe `openDiagram` em `app.store`; cada mudança no editor de diagramas volta como texto por `editor.store.changeDiagram`.
 
+**Exportar para PDF.** `pdf.store` pergunta o lugar → `layOutSheet` monta fora da tela uma cópia do documento, sempre no tema claro, com diagramas e imagens prontos → comando `exportar_pdf` → `pdf.rs` manda o motor da janela imprimir a página num arquivo ao lado, que só então toma o lugar do antigo. Na impressão, `paper.css` esconde o app e mostra só a folha. No navegador, o gêmeo do comando abre a janela de impressão.
+
 ## Comandos nativos
 
-Em `src-tauri/src/main.rs`: `escolher`, `abrir`, `listar`, `ler`, `gravar`, `gravar_imagem`, `criar_pasta`, `pedido`, `idioma`. Os nomes e os campos são em português, e só `workspace.service.ts` e `workspace.mapper.ts` os conhecem. As respostas `existe`, `mudou` e `sumiu` são sinais para a interface, não mensagens.
+Em `src-tauri/src/main.rs`: `escolher`, `abrir`, `listar`, `ler`, `gravar`, `gravar_imagem`, `criar_pasta`, `exportar_pdf`, `abrir_pdf`, `pedido`, `idioma`. Os nomes e os campos são em português, e só `workspace.service.ts`, `workspace.mapper.ts` e `pdf.service.ts` os conhecem. As respostas `existe`, `mudou` e `sumiu` são sinais para a interface, não mensagens.
 
 Tudo o que toca em arquivo passa por `dentro()`, em `arquivos.rs`, que não deixa sair da pasta aberta.
 

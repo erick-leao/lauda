@@ -40,5 +40,5 @@ Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste par
 
 - **Testar:** em todo pull request e na `main`, nos três sistemas, mais a imagem do Docker em três navegadores.
 - **Loja:** quando o pacote da Microsoft Store muda, ou à mão.
-- Num branch `testes-*`, as fotos também saem no log, em base64.
+- Num branch `testes-*`, ou rodando o "Testar" à mão, as fotos e o PDF do teste também saem no log, em base64.
 - "Not acquired by Runner" num job do Mac é falta de máquina no GitHub: rode de novo só o que falhou.

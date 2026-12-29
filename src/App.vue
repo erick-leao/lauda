@@ -6,6 +6,7 @@ import { DiagramEditor } from '@/modules/diagram'
 import { EditorView, ModeSwitch, useEditorStore } from '@/modules/editor'
 import { HomeView } from '@/modules/home'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
+import { ExportPdfButton, usePdfShortcut } from '@/modules/pdf'
 import { SearchDialog, useSearchShortcut } from '@/modules/search'
 import {
   DocumentNavigation,
@@ -32,6 +33,7 @@ useDesktopFolder()
 useBrowserFolder()
 useWorkspaceShortcuts()
 useSearchShortcut()
+usePdfShortcut()
 useMacMenu()
 
 /** um site abre no navegador; para outro documento, o diagrama sai da frente */
@@ -55,6 +57,7 @@ useWindowEvent('keydown', (e) => {
       <AppHeader :has-line="editor.hasHeaderLine" :is-outline-open="outline.isOpen" @toggle-outline="outline.toggle">
         <template #navigation><DocumentNavigation /></template>
         <template #modes><ModeSwitch /></template>
+        <template #actions><ExportPdfButton /></template>
       </AppHeader>
     </template>
     <EditorView />

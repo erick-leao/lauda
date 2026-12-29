@@ -58,8 +58,9 @@ export const useDocumentsStore = defineStore('documents', () => {
     }),
   )
 
-  /** a imagem da pasta que um endereço escrito no documento aberto aponta */
-  const imageAddress = (url: string): string | undefined => images.value[resolveUrl(parentOf(path.value), url)]
+  /** a imagem da pasta que um endereço escrito num documento aponta */
+  const imageAddress = (url: string, from = path.value): string | undefined =>
+    images.value[resolveUrl(parentOf(from), url)]
 
   /** os outros documentos, com o endereço que um link do documento aberto usaria para chegar a cada um */
   const linkTargets = computed(() =>

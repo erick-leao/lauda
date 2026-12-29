@@ -16,7 +16,7 @@ const app = useAppStore()
 
 <template>
   <header
-    class="relative z-3 flex h-13 flex-none items-center gap-0.5 pl-2.5 transition-shadow duration-200 ease-[ease]"
+    class="@container relative z-3 flex h-13 flex-none items-center gap-0.5 pl-2.5 transition-shadow duration-200 ease-[ease]"
     :class="[
       { 'shadow-[0_1px_0_var(--line)]': hasLine },
       // sem a lista ao lado, os botões da janela do Mac ficam em cima do topo
@@ -35,8 +35,15 @@ const app = useAppStore()
     <slot name="modes" />
     <div
       class="flex items-center justify-end gap-0.5"
-      :class="app.isWide ? 'min-w-50 flex-[1_1_0]' : 'min-w-0 flex-none'"
+      :class="app.isWide ? 'min-w-fit flex-[1_1_0]' : 'min-w-0 flex-none'"
     >
+      <!-- numa janela apertada, o que também está num atalho dá lugar ao resto -->
+      <div
+        class="hidden"
+        :class="app.isWide ? '@min-[720px]:contents' : '@min-[530px]:contents web:@min-[400px]:contents'"
+      >
+        <slot name="actions" />
+      </div>
       <button
         class="pop h-9 w-10 rounded-lg text-center font-serif text-[19px]/[36px] font-medium"
         :class="{ on: app.popover === 'look' }"

@@ -26,6 +26,15 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **Arquivo que não está em UTF-8 abre só para leitura.** Gravar estragaria os acentos.
 - **As chaves de `preferences.ts` (`rec`, `look`, `volta`…) já estão nos computadores das pessoas.** Não renomeie.
 
+## PDF e impressão
+
+- **Sombra, degradê e `filter` viram foto dentro do PDF**, em baixa resolução. Em `paper.css`, contorno é `border`, e os diagramas ficam sem sombra e sem a grade de pontos.
+- **Um diagrama igual ao da tela perde as setas na impressão:** as pontas são achadas pelo `id`, e o primeiro com aquele `id` está escondido. Por isso a folha pede o desenho com `isForPaper`.
+- **O WebKit não conhece `break-after: avoid`.** O título leva um espaço invisível que não pode ser cortado e, antes de uma figura, vai no mesmo grupo que ela (`keepWithNext`).
+- **No GTK, a impressora que grava em arquivo tem o nome traduzido.** `pdf.rs` pega o nome no idioma do sistema.
+- **No Mac, `runOperation` grava páginas em branco, e a impressão sem o tamanho da folha derruba o app.** O jeito certo está em `pdf.rs`.
+- **O PDF feito no Linux não tem links clicáveis:** o WebKitGTK não os grava.
+
 ## Versão de navegador
 
 - **HTTP comum fora do `localhost` não é um contexto seguro:** faltam OPFS, a área de transferência e outras funções. Teste pelo endereço IP.

@@ -29,6 +29,14 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** Os avisos (`> [!TIP]` e os outros quatro) ficam, com uma linha no menu dizendo onde a caixa colorida aparece. (2026-12-28)
 - Sublinhado é `<ins>`, destaque é `<mark>`, quebra de página é uma `div` com `page-break-after`. `==texto==` é lido e mantido.
 
+## PDF
+
+- **[E]** O app exporta para PDF. (2026-12-29)
+- Segue o estilo de leitura e o tamanho do texto escolhidos em "Aa", sempre no tema claro. A largura da página de "Aa" não vale: quem manda é a margem do papel.
+- Papel A4, ou Carta onde ela é o comum (Estados Unidos, México e outros), pela região do sistema. Sem tela de opções: escolhe o lugar e pronto.
+- Links para outros documentos viram texto comum, porque quem recebe o PDF não tem os arquivos.
+- `Ctrl P` exporta, porque o programa ainda não imprime.
+
 ## Tabelas
 
 - **[E]** Ao inserir, uma grade para escolher linhas e colunas, como no Word. (2026-12-28)

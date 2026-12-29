@@ -65,6 +65,7 @@ Claro e escuro, com três estilos de leitura.
 - Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
 - Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
+- Exporta para PDF com o visual da leitura: diagramas nítidos em qualquer zoom, texto que dá para copiar e quebras de página onde você marcou. Na versão de navegador, pela janela de impressão.
 - Tema claro e escuro e três estilos de leitura.
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.
 
@@ -118,7 +119,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `src/App.vue` | Junta os módulos na janela |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | O que todos os módulos podem usar: a moldura da janela, peças comuns, o tema, as traduções e o caminho até a parte nativa |
 | `src/assets` | Os estilos e o caderno de exemplo, em cada idioma |
-| `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
+| `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`), grava em PDF (`pdf.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | A versão de navegador, servida por HTTP. Nela, `src/services/browser` faz o trabalho da parte nativa, com os arquivos guardados no navegador |
 | `testes/app`, `testes/navegador` | Os testes que abrem o app, ou a página, e usam |
 | `ferramentas` | `fotos.js` tira as fotos desta página, e `loja.js` monta o pacote da Microsoft Store a partir de `src-tauri/loja` |
@@ -130,6 +131,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `workspace` | A pasta aberta: lista de arquivos, links entre eles, salvar e conflitos | `markdown` |
 | `editor` | O editor de texto, formatado e em código | `workspace`, `markdown`, `mermaid` |
 | `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
+| `pdf` | Exportar o documento para PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | A busca na pasta inteira | `workspace`, `markdown` |
 | `home` | A tela inicial | `workspace` |
 | `diagram` | O editor de diagramas | `mermaid` |

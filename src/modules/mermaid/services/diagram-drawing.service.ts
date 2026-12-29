@@ -11,6 +11,8 @@ export interface DrawingOptions {
   accent: string
   /** o endereço de uma imagem da pasta aberta, para os objetos que são imagens */
   resolveImage?: (url: string) => string | undefined
+  /** um desenho à parte: as setas são achadas pelo id, e as do desenho igual que está na tela somem na impressão */
+  isForPaper?: boolean
 }
 
 export interface Drawing {
@@ -29,9 +31,9 @@ const waitForFont = () =>
     () => undefined,
   )
 
-async function renderSvg(original: string, { dark, accent, resolveImage }: DrawingOptions) {
+async function renderSvg(original: string, { dark, accent, resolveImage, isForPaper = false }: DrawingOptions) {
   const source = resolveImage ? resolveImages(original, resolveImage) : original
-  const key = `${dark}${accent}|${source.replace(/^\s*%% layout .*$/m, '')}`
+  const key = `${dark}${accent}${isForPaper}|${source.replace(/^\s*%% layout .*$/m, '')}`
   const ready = cache.get(key)
   if (ready) return ready
   const mermaid = await loadMermaid()
