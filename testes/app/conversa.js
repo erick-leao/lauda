@@ -24,7 +24,15 @@ module.exports = async (nome, abre, fn) => {
     };
     const box = q => ex(q => { const e = document.querySelector(q); if (!e) throw new Error('não achei ' + q); const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, q);
     const click = async q => { const [x, y] = await box(q); await ptr([at(x, y), dn, up]); await espera(250); }, hover = async q => { const [x, y] = await box(q); await ptr([at(x - 3, y), at(x, y, 60)]); await espera(250); };
-    const type = async t => { for (const k of t) { if (k === '\n') await c.tecla('Enter', []); else if (/[ -~]/.test(k)) await c.tecla(k, []); else await c.texto(k); await espera(8); } await espera(150); };
+    // No Mac as teclas esperam numa fila e o texto pronto (ç, ã) entra direto: só escreve quando as teclas de antes já chegaram à página.
+    const teclas = () => ex(() => window.__teclas ?? null), type = async t => {
+      await ex(() => { if (window.__teclas === undefined) { window.__teclas = 0; addEventListener('keydown', () => { window.__teclas++; }, true); } }); let falta = await teclas();
+      for (const k of t) {
+        if (k === '\n') { await c.tecla('Enter', []); falta++; } else if (/[ -~]/.test(k)) { await c.tecla(k, []); falta++; } else { for (let i = 0; i < 100 && await teclas() < falta; i++) await espera(50); await c.texto(k); falta = Math.max(falta, await teclas()); }
+        await espera(8);
+      }
+      for (let i = 0; i < 100 && await teclas() < falta; i++) await espera(50); await espera(150);
+    };
     const key = async (...k) => { const q = k.pop(); await c.tecla(q, k); await espera(200); };
     await foto('janela'); await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok, canal: c });
   } catch (e) { ok('chegar ao fim', false, e.stack); if (c) console.log(nome + ': mouse na página', await c.js('JSON.stringify(window.__ev)').catch(() => '')); await foto('erro'); } finally { if (c) await c.fecha().catch(() => { }); await espera(1500); }
