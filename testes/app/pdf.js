@@ -43,7 +43,6 @@ function olha(arquivo) {
 
 module.exports = () => require('./driver.js')('pdf', async t => {
   const { ex, w, key, type, foto, ok } = t;
-  const diz = async m => { if (process.platform === 'darwin') { const j = await t.canal.rq({ faz: 'janela' }); console.log('diag', m, j.chave, j.ativo, j.foco, JSON.stringify(j.janelas)); } }; // DIAGNÓSTICO, sai antes de juntar
   const st = () => ex(() => ({ aviso: __app.state.note, pergunta: document.querySelector('[role=status]')?.innerText ?? '', folha: document.querySelectorAll('.paper').length, classe: document.documentElement.className }));
   const exporta = async destino => { await ex(d => { __app.pdf(d); }, destino); let s; for (let i = 0; i < 120; i++) { await w(250); s = await st(); if (!s.folha && !/Criando/.test(s.pergunta)) break; } return s; };
   const vai = p => ex(p => { __app.open(__app.state.docs.findIndex(d => d.p === p)); }, p);
@@ -54,7 +53,7 @@ module.exports = () => require('./driver.js')('pdf', async t => {
   const onde = () => ex(() => [getSelection().anchorNode?.textContent.slice(0, 14), getSelection().anchorOffset, Math.round(__app.vb.scrollTop), document.activeElement === __app.viz, innerWidth, document.title]);
   const antes = await onde(), A = S + '/Relatório.pdf'; fs.writeFileSync(A, 'o de antes');
   let s = await exporta(A), p = fs.existsSync(A) ? olha(A) : {}; console.log('pdf:', JSON.stringify(p));
-  await diz('primeiro'); ok('grava por cima do que a pessoa escolheu', p.inicio === '%PDF-', [s, p]);
+  ok('grava por cima do que a pessoa escolheu', p.inicio === '%PDF-', [s, p]);
   ok('avisa e oferece abrir', /PDF salvo: “Relatório\.pdf”/.test(s.pergunta) && /Abrir/.test(s.pergunta), s);
   ok('A4 ou Carta', ['595x842', '596x842', '612x792'].includes((p.folha || []).join('x')), p);
   ok('ocupa as páginas de que precisa', p.paginas === 4 || p.paginas === 5, p);
@@ -71,13 +70,11 @@ module.exports = () => require('./driver.js')('pdf', async t => {
   ok('continua editando no mesmo lugar', M === TEXTO.replace('Parágrafo 12', 'Parágrafo! 12'), M.slice(0, 900));
   fs.mkdirSync(FOTOS, { recursive: true }); fs.copyFileSync(A, path.join(FOTOS, 'pdf-relatorio.pdf'));
 
-  await diz('antes do segundo'); await exporta(S + '/Relatório'); await diz('segundo'); await w(700); await diz('segundo +700'); ok('sem a extensão, não troca o que já existe', fs.readdirSync(S).sort().join() === 'Relatório 2.pdf,Relatório.pdf', fs.readdirSync(S));
+  await exporta(S + '/Relatório'); ok('sem a extensão, não troca o que já existe', fs.readdirSync(S).sort().join() === 'Relatório 2.pdf,Relatório.pdf', fs.readdirSync(S));
   s = await exporta(T + '/não existe/x.pdf'); ok('um lugar que não dá para gravar avisa', /Não consegui salvar o PDF/.test(s.pergunta), s);
-  await diz('terceiro'); await w(700); await diz('terceiro +700');
   await type('?'); await w(1000); ok('depois de mais um PDF e de um aviso, o teclado continua no texto', fs.readFileSync(D + '/Relatório.md', 'utf8') === TEXTO.replace('Parágrafo 12', 'Parágrafo!? 12'), await ex(() => document.hasFocus()));
   await ex(() => { __app.setState({ mode: 'codigo', theme: 'light', note: null }); }); await vai('outro.md'); await w(400);
   s = await exporta(S + '/código.pdf'); p = fs.existsSync(S + '/código.pdf') ? olha(S + '/código.pdf') : {}; ok('do modo Código, sai igual, com a quebra de página', p.paginas === 2 && p.fontes.some(f => f.startsWith('Newsreader')), [s, p]);
-  await diz('quarto'); await w(700); await diz('quarto +700');
   await ex(() => { __app.setState({ home: true }); window.__p = 0; addEventListener('keydown', e => { if (e.key === 'p') window.__p = e.defaultPrevented ? 1 : 2; }); }); await w(300);
   await key('Ctrl', 'p'); ok('na tela inicial, o atalho não imprime o app', await ex(() => window.__p) === 1, await ex(() => window.__p));
   await ex(() => { __app.setState({ home: false }); window.__n = 0; __app.pedePdf(() => { window.__n++; }); }); await w(300); await key('Ctrl', 'p'); await w(500);

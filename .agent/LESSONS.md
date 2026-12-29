@@ -33,7 +33,9 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O WebKit não conhece `break-after: avoid`.** O título leva um espaço invisível que não pode ser cortado e, antes de uma figura, vai no mesmo grupo que ela (`keepWithNext`).
 - **No GTK, a impressora que grava em arquivo tem o nome traduzido.** `pdf.rs` pega o nome no idioma do sistema.
 - **No Mac, `runOperation` grava páginas em branco, e a impressão sem o tamanho da folha derruba o app.** O jeito certo está em `pdf.rs`.
-- **O PDF feito no Linux não tem links clicáveis:** o WebKitGTK não os grava.
+- **Uma impressão que falha no Mac mostra um aviso do próprio sistema, e a janela do Lauda perde o teclado.** Por isso `trocar_pronto` confere antes se dá para gravar ali.
+- **No Windows e no Mac, a impressão corta o último pixel da direita.** A folha tem uma folga de 2px, ou o contorno das figuras some.
+- **Links clicáveis dependem do motor:** o do Windows grava todos, o do Mac não grava os de dentro dos diagramas, e o do Linux não grava nenhum.
 
 ## Versão de navegador
 
