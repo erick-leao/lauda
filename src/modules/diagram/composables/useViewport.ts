@@ -139,18 +139,19 @@ export function useViewport(drawing: DiagramDrawing, history: DiagramHistory) {
     if (right || down) moveBy(right, down)
   }
 
-  /** a roda do mouse aproxima; dois dedos no trackpad andam, e com Ctrl ou ⌘ aproximam */
+  /** a roda do mouse aproxima; dois dedos no trackpad andam, e com Ctrl ou ⌘ aproximam. Diz se o desenho andou */
   function onWheel(e: WheelEvent) {
-    if ((e.target as Element).closest('textarea,[data-floating]')) return
+    if ((e.target as Element).closest('textarea,[data-floating]')) return false
     e.preventDefault()
     const isInLines = e.deltaMode === WheelEvent.DOM_DELTA_LINE
     const isMouse = isInLines || (!e.deltaX && Math.abs(e.deltaY) >= MOUSE_STEP)
     if (!e.ctrlKey && !e.metaKey && !isMouse) {
       moveBy(-e.deltaX, -e.deltaY)
-      return
+      return true
     }
     const amount = clamp(isInLines ? e.deltaY * 33 : e.deltaY, -160, 160)
     zoomBy(Math.exp(-amount * (e.ctrlKey && !isMouse ? 0.01 : 0.0016)), pointOf(e))
+    return false
   }
 
   /** dois dedos no trackpad do Mac */

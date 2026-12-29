@@ -1,7 +1,7 @@
 // Arrastar um objeto: para outro ponto, outra célula da grade, outro grupo, outra ideia ou outra ordem.
 import { t } from '@/config/i18n'
 import {
-  connect,
+  moveIdea,
   moveToCell,
   moveToGroup,
   parseDiagram,
@@ -110,7 +110,7 @@ export function useNodeGesture(parts: Parts) {
         state.ghost.value = null
         if (isMindmap) {
           const target = targetAt(point)
-          if (target && target !== id) changes.change((diagram) => connect(diagram, target, id))
+          if (target && target !== id) changes.change((diagram) => moveIdea(diagram, id, target))
           return
         }
         const { boxes } = drawing

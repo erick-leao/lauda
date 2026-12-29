@@ -72,7 +72,7 @@ const showsLink = computed(() => panel.value?.type === 'link' && selection.value
     @pointercancel="pointer.onCancel"
     @pointerleave="pointer.onLeave"
     @dblclick="pointer.onDoubleClick"
-    @wheel="viewport.onWheel"
+    @wheel="pointer.onWheel"
     @gesturestart="viewport.onGesture"
     @gesturechange="viewport.onGesture"
     @gestureend="viewport.onGesture"

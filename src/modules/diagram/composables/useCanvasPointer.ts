@@ -243,6 +243,10 @@ export function useCanvasPointer(parts: Parts) {
 
   // ---- os gestos que começam num botão
 
+  function onWheel(e: WheelEvent) {
+    if (viewport.onWheel(e)) notices.showsTip.value = false
+  }
+
   function pullFromNode(e: PointerEvent, origin: LinkOrigin) {
     if (e.button === 0) begin(e, links.pull(origin, viewport.pointOf(e)))
   }
@@ -258,6 +262,7 @@ export function useCanvasPointer(parts: Parts) {
     onCancel,
     onLeave,
     onDoubleClick,
+    onWheel,
     pullFromNode,
     pullEdgeEnd,
     bringFromPalette,

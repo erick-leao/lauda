@@ -13,3 +13,4 @@ export {
 export * from './grid'
 export * from './groups'
 export { addNode, newNodeId, removeNode, reorderParticipants, setClick, setColor, setShape, setText } from './nodes'
+export { moveIdea } from './mindmap'
