@@ -1,6 +1,6 @@
 // O que o Lauda lembra entre uma vez e outra. Fica num registro só, "lauda", com chaves curtas que já estão
 // gravadas nos computadores de quem usa; por isso os nomes daqui não mudam.
-import type { PageWidth, ReadingLook, ReadingStyle, Theme } from '@/config/theme'
+import type { PageWidth, ReadingLook, ReadingStyle, Theme } from '@/types/reading.types'
 
 export interface StoredRecent {
   /** caminho no computador */

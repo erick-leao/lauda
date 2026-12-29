@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import AppIcon from '@/components/shared/AppIcon.vue'
+import { useWindowControls } from '@/composables/useWindowControls'
 import { t } from '@/config/i18n'
-import { appWindow } from '@/services/native/window'
+
+const { minimize, toggleMaximize, close } = useWindowControls()
 
 const buttons = [
-  { label: t('Minimizar'), path: 'M1.5 6h9', run: appWindow.minimize },
-  { label: t('Maximizar'), path: 'M1.5 1.5h9v9h-9z', run: appWindow.toggleMaximize },
-  { label: t('Fechar'), path: 'M1.5 1.5l9 9M10.5 1.5l-9 9', run: appWindow.close, isClose: true },
+  { label: t('Minimizar'), path: 'M1.5 6h9', run: minimize },
+  { label: t('Maximizar'), path: 'M1.5 1.5h9v9h-9z', run: toggleMaximize },
+  { label: t('Fechar'), path: 'M1.5 1.5l9 9M10.5 1.5l-9 9', run: close, isClose: true },
 ]
 </script>
 

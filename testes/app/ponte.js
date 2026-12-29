@@ -21,7 +21,8 @@ function cria(DIC) {
   const POP = { look: 'look', table: 'table', image: 'image', mm: 'diagram', more: 'more', fx: 'formula', lang: 'language', novo: 'new-item' };
   const muda = {
     home: v => { app.isHomeOpen = v; }, theme: v => { app.theme = v; }, side: v => { app.sidebarChoice = v; }, out: v => { loja('outline').choice = v; }, mode: v => { editor.mode = MODO[v]; }, pop: v => { app.popover = v ? POP[v] : null; },
-    ask: v => { app.question = v ? { text: `Criar ${v}?`, confirm: 'Criar', onConfirm() { } } : null; }, note: v => { app.notice = v; }, sv: v => { pasta.saveState = SALVO[v]; }, finding: v => { app.isSearchOpen = v; },
+    // a pergunta de verdade: a que aparece ao clicar num link sem destino
+    ask: v => { if (!v) { app.question = null; return; } const a = document.createElement('a'); a.setAttribute('href', v); texto().surface.visual.value.querySelector('p').append(a); a.click(); a.remove(); }, note: v => { app.notice = v; }, sv: v => { pasta.saveState = SALVO[v]; }, finding: v => { app.isSearchOpen = v; },
     q: v => { const i = document.querySelector('[role=dialog] input'); if (i) { i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); } },
   };
   window.IDIOMA = document.documentElement.lang.slice(0, 2); window.DIC = window.IDIOMA === 'en' ? DIC : {};

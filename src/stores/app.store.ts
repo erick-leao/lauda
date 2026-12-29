@@ -2,7 +2,8 @@
 // Um módulo pede algo a outro que ele não conhece deixando a intenção aqui.
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
-import { DEFAULT_LOOK, OUTLINE_FROM, WIDE_FROM, type ReadingLook, type Theme } from '@/config/theme'
+import { DEFAULT_LOOK, OUTLINE_FROM, WIDE_FROM } from '@/config/theme'
+import type { ReadingLook, Theme } from '@/types/reading.types'
 import { preferences } from '@/services/storage/preferences'
 
 /** só um painel flutuante fica aberto por vez */

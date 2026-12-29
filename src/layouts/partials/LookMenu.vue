@@ -2,7 +2,8 @@
 import { computed } from 'vue'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { t } from '@/config/i18n'
-import { BASE_TEXT_SIZE, TEXT_SIZES, type PageWidth, type ReadingLook, type ReadingStyle } from '@/config/theme'
+import { BASE_TEXT_SIZE, TEXT_SIZES } from '@/config/theme'
+import type { PageWidth, ReadingLook, ReadingStyle } from '@/types/reading.types'
 import { clamp } from '@/utils/text'
 
 const look = defineModel<ReadingLook>({ required: true })

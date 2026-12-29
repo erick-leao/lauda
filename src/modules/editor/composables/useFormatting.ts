@@ -1,13 +1,13 @@
 // Os botões da barra que mudam o texto: títulos, negrito, listas, citação e links.
 import { t } from '@/config/i18n'
-import { inlineToHtml } from '@/modules/markdown'
-import { emptyParagraph } from '@/utils/dom'
 import { nameOf } from '@/utils/path'
 import { escapeHtml } from '@/utils/text'
 import { decodeUrl, safeUrl } from '@/utils/url'
+import { quoteBlocks, renameBlocks, unwrapQuote, wrapLooseText } from '../services/block-format'
 import { isIn } from '../services/blocks'
 import { holdComments } from '../services/hidden-comments'
-import { getCaret, placeCaret } from '../services/selection'
+import { keepCaretInText, removeCheckboxes, tidyLists } from '../services/lists'
+import { getCaret } from '../services/selection'
 import { formatSource, insertSourceLink } from '../services/source-format'
 import { useEditorStore } from '../stores/editor.store'
 import type { HeadingKey, ListKey, TextFormat } from '../types/editor.types'
@@ -27,8 +27,6 @@ const run = (command: string, value?: string) => document.execCommand(command, f
 const isHeading = (format: TextFormat): format is HeadingKey => /^h\d$/.test(format)
 const isList = (format: TextFormat): format is ListKey => /^(bullets|numbers|tasks)$/.test(format)
 
-const removeCheckboxes = (list: Element) => list.querySelectorAll(':scope>li>input').forEach((box) => box.remove())
-
 export type Formatting = ReturnType<typeof useFormatting>
 
 export function useFormatting(
@@ -39,34 +37,46 @@ export function useFormatting(
 ) {
   const editor = useEditorStore()
 
+  /** um item de lista vira parágrafo antes de virar outra coisa */
+  function leaveList(current: Element | null) {
+    const list = current?.closest('li')?.parentElement
+    if (list) changeLists(() => run(list.nodeName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList'))
+  }
+
+  /** o comando do navegador e o conserto do que ele deixa fora do lugar */
+  function changeLists(command: () => void) {
+    keepCaretInText(block, () => {
+      command()
+      tidyLists(visual.value!)
+      wrapLooseText(visual.value!)
+    })
+  }
+
   function toggleHeading(key: HeadingKey) {
     const current = block()
     if (isIn(current, 'table')) return
-    // dentro de uma lista, sai dela primeiro
-    const list = current?.closest('li')?.parentElement
-    if (list) run(list.nodeName === 'OL' ? 'insertOrderedList' : 'insertUnorderedList')
-    run('formatBlock', isIn(current, key) ? 'P' : key.toUpperCase())
+    leaveList(current)
+    const tag = isIn(current, key) ? 'P' : key.toUpperCase()
+    if (!renameBlocks(visual.value!, tag)) run('formatBlock', tag)
   }
 
   function toggleQuote() {
     const current = block()
     if (isIn(current, 'table')) return
     const quote = current?.closest('blockquote')
-    if (!quote) {
-      run('formatBlock', 'BLOCKQUOTE')
-      return
+    if (quote) unwrapQuote(quote)
+    else {
+      leaveList(current)
+      if (!quoteBlocks(visual.value!)) run('formatBlock', 'BLOCKQUOTE')
     }
-    const text = quote.textContent!.trim()
-    const paragraph = emptyParagraph()
-    if (text) paragraph.innerHTML = inlineToHtml(text)
-    quote.replaceWith(paragraph)
-    placeCaret(paragraph, paragraph.childNodes.length)
   }
 
   function toggleList(key: ListKey) {
-    const current = block()
-    if (isIn(current, 'table')) return
-    const list = current?.closest('li')?.closest('ul')
+    if (!isIn(block(), 'table')) changeLists(() => runListCommand(key))
+  }
+
+  function runListCommand(key: ListKey) {
+    const list = block()?.closest('li')?.closest('ul')
     const isTaskList = list?.className === 'tasks'
 
     if (key === 'numbers') run('insertOrderedList')
@@ -82,19 +92,6 @@ export function useFormatting(
       const made = key === 'tasks' && block()?.closest('ul')
       if (made) made.className = 'tasks'
     }
-    unwrapLists()
-  }
-
-  /** o navegador cria a lista dentro do parágrafo; no Markdown ela é um bloco próprio */
-  function unwrapLists() {
-    visual.value!.querySelectorAll('ul,ol').forEach((list) => {
-      const wrapper = list.parentElement!
-      // as listas do próprio documento e das seções já estão no lugar
-      if (!wrapper.matches('p,div:not(.doc,.fbody,.dg)')) return
-      const { startContainer, startOffset } = getCaret().getRangeAt(0)
-      wrapper.replaceWith(...wrapper.childNodes)
-      placeCaret(startContainer, startOffset)
-    })
   }
 
   function formatVisual(format: TextFormat) {

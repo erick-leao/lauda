@@ -14,6 +14,7 @@ import {
 import { useAppStore } from '@/stores/app.store'
 import { elementFrom, emptyParagraph } from '@/utils/dom'
 import { escapeHtml } from '@/utils/text'
+import { unwrapQuote } from '../services/block-format'
 import { insertBlock, isIn, moveCaretAfter } from '../services/blocks'
 import { INLINE_TAGS, toggleInlineTag } from '../services/inline-tags'
 import { getCaret, placeCaret, placeCaretAtEnd, selectContents } from '../services/selection'
@@ -227,7 +228,7 @@ export function useInsertions(
   function toggleCallout(kind: CalloutKind) {
     const current = block()
     const quote = current?.closest('blockquote')
-    if (quote?.dataset.c === kind) unwrapCallout(quote)
+    if (quote?.dataset.c === kind) unwrapQuote(quote)
     else if (quote) Object.assign(quote.dataset, { c: kind, t: CALLOUTS[kind].name, i: CALLOUTS[kind].mark })
     else if (current && /^(P|DIV|H\d)$/.test(current.nodeName) && !isIn(current, '.fns') && current.textContent!.trim())
       wrapInCallout(current, kind)
@@ -237,18 +238,6 @@ export function useInsertions(
       reveal(callout)
     }
     finishStep()
-  }
-
-  function unwrapCallout(quote: HTMLElement) {
-    const { anchorNode, anchorOffset } = getCaret()
-    const paragraphs = [...quote.childNodes].map((child) => {
-      if (/^(P|DIV)$/.test(child.nodeName)) return child
-      const paragraph = emptyParagraph()
-      paragraph.replaceChildren(child)
-      return paragraph
-    })
-    quote.replaceWith(...paragraphs)
-    if (visual.value!.contains(anchorNode)) placeCaret(anchorNode!, anchorOffset)
   }
 
   function wrapInCallout(current: HTMLElement, kind: CalloutKind) {

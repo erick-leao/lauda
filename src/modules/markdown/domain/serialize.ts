@@ -9,7 +9,7 @@ function wrap(text: string, mark: string) {
 
 const hasClass = (node: HTMLElement, name: string) => new RegExp(`\\b${name}\\b`).test(node.className)
 
-const IGNORED_INLINE = /^(UL|OL|INPUT|FIGURE|BUTTON|SECTION|DETAILS)$/
+const IGNORED_INLINE = /^(UL|OL|LI|INPUT|FIGURE|BUTTON|SECTION|DETAILS)$/
 
 function elementToInline(node: HTMLElement): string {
   const tag = node.nodeName
@@ -67,15 +67,30 @@ const lineOf = (node: Node) => textOf(node).replace(/\n/g, ' ')
 
 const isList = (node: Element) => node.nodeName === 'UL' || node.nodeName === 'OL'
 
+// Ao editar, o navegador às vezes põe uma lista dentro de um <span> e um item direto dentro de outro: nada disso some.
+
+/** os itens de uma lista, na ordem; uma lista direto dentro da outra também conta */
+function itemsOf(parent: Element): Element[] {
+  return [...parent.children].flatMap((child) => {
+    if (child.nodeName === 'LI') return [child, ...itemsOf(child).filter((item) => item.nodeName === 'LI')]
+    if (isList(child)) return [child]
+    if (child.querySelector('li')) return itemsOf(child)
+    return parent.nodeName !== 'LI' && child.textContent!.trim() ? [child] : []
+  })
+}
+
+const listsInside = (item: Element) =>
+  [...item.querySelectorAll('ul,ol')].filter((list) => list.parentElement!.closest('ul,ol,li') === item)
+
 function listToMarkdown(list: Element, depth: number): string {
-  return [...list.children]
+  return itemsOf(list)
     .map((item, i) => {
       if (isList(item)) return listToMarkdown(item, depth + 1)
       let marker = '- '
       if (list.nodeName === 'OL') marker = `${i + 1}. `
       else if (list.className === 'tasks')
         marker += item.querySelector<HTMLInputElement>(':scope>input')?.checked ? '[x] ' : '[ ] '
-      const nested = [...item.children].filter(isList).map((child) => '\n' + listToMarkdown(child, depth + 1))
+      const nested = listsInside(item).map((child) => '\n' + listToMarkdown(child, depth + 1))
       return '  '.repeat(depth) + marker + lineOf(item) + nested.join('')
     })
     .join('\n')
@@ -113,15 +128,17 @@ function figureToMarkdown(figure: HTMLElement) {
   return `![${caption.replace(/[\[\]\n]/g, ' ').trim()}](${figure.dataset.src})`
 }
 
+function quoteText(quote: HTMLElement) {
+  if (quote.querySelector('ul,ol')) return blocksOf(quote).join('\n\n')
+  if (![...quote.children].some((child) => /^(P|DIV)$/.test(child.nodeName))) return textOf(quote)
+  return [...quote.childNodes].map((child) => (child.nodeType === 3 ? child.nodeValue : textOf(child))).join('\n')
+}
+
 function quoteToMarkdown(quote: HTMLElement) {
-  const hasBlocks = [...quote.children].some((child) => /^(P|DIV)$/.test(child.nodeName))
-  const text = hasBlocks
-    ? [...quote.childNodes].map((child) => (child.nodeType === 3 ? child.nodeValue : textOf(child))).join('\n')
-    : textOf(quote)
   const callout = quote.dataset.c ? `> [!${quote.dataset.c}]\n` : ''
   return (
     callout +
-    text
+    quoteText(quote)
       .trim()
       .split('\n')
       .map((line) => '> ' + line)
@@ -146,7 +163,7 @@ function tableToMarkdown(table: HTMLTableElement) {
   return rows.join('\n')
 }
 
-const BLOCKS_INSIDE = 'ul,ol,table,pre,figure,blockquote,h1,h2,h3,hr,details'
+const BLOCKS_INSIDE = 'ul,ol,table,pre,figure,blockquote,h1,h2,h3,h4,h5,h6,hr,details'
 
 /** o Markdown de um bloco; undefined quando o elemento não é um bloco conhecido */
 function blockToMarkdown(node: HTMLElement): string | undefined {
@@ -178,6 +195,10 @@ function blockToMarkdown(node: HTMLElement): string | undefined {
   }
 }
 
+/** um elemento que só guarda blocos: o que vale é o que está dentro */
+const isWrapper = (node: Node) =>
+  /^(DIV|P)$/.test(node.nodeName) || (node instanceof Element && !!node.querySelector(BLOCKS_INSIDE + ',p'))
+
 function blocksOf(root: Node): string[] {
   const blocks: string[] = []
   const walk = (parent: Node) => {
@@ -192,7 +213,7 @@ function blocksOf(root: Node): string[] {
       if (block !== undefined) {
         flush()
         if (block) blocks.push(block)
-      } else if (child.nodeName === 'DIV' || child.nodeName === 'P') {
+      } else if (isWrapper(child)) {
         flush()
         walk(child)
       } else {
