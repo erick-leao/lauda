@@ -52,9 +52,10 @@ Stop-Process -Id $id -Force; Start-Sleep 2
 
 $pasta = Join-Path $env:RUNNER_TEMP 'Meus textos'; New-Item -ItemType Directory -Force $pasta | Out-Null; $f = Join-Path $pasta 'Primeira nota.md'
 [IO.File]::WriteAllText($f, "# Primeira nota`n`nAberta por um **arquivo**.`n")
-$classe = foreach ($c in '.md', '.markdown') { (Get-Item "HKCU:\Software\Classes\$c\OpenWithProgids").Property | Where-Object { (Get-ItemProperty "HKCU:\Software\Classes\$_\Application" -ErrorAction SilentlyContinue).ApplicationUserModelID -eq $app } }
-Confere "aparece em Abrir com, para .md e .markdown: $classe" (@($classe).Count -eq 2)
-[Loja]::Arquivo(@($classe)[0], $f); Start-Sleep 3; $id = (Get-Process lauda | Select-Object -First 1).Id; $t = Titulo $id; Start-Sleep 3; Foto 'loja-arquivo'; Confere "abre um .md pelo Explorador: $t" ($t -like 'Primeira nota*Lauda')
+$classe = @(foreach ($c in '.md', '.markdown') { (Get-Item "HKCU:\Software\Classes\$c\OpenWithProgids").Property | Where-Object { (Get-ItemProperty "HKCU:\Software\Classes\$_\Application" -ErrorAction SilentlyContinue).AppUserModelID -eq $app } })
+Confere "aparece em Abrir com, para .md e .markdown: $classe" ($classe.Count -eq 2)
+if (-not $classe) { (Get-Item 'HKCU:\Software\Classes\.md\OpenWithProgids').Property | ForEach-Object { $_; Get-ChildItem "HKCU:\Software\Classes\$_" -ErrorAction SilentlyContinue | Out-String }; exit 1 }
+[Loja]::Arquivo($classe[0], $f); Start-Sleep 3; $id = (Get-Process lauda | Select-Object -First 1).Id; $t = Titulo $id; Start-Sleep 3; Foto 'loja-arquivo'; Confere "abre um .md pelo Explorador: $t" ($t -like 'Primeira nota*Lauda')
 Stop-Process -Id $id -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
 Remove-AppxPackage $p.PackageFullName; Confere 'desinstala' (-not (Get-AppxPackage $m.Package.Identity.Name))
