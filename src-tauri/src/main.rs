@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod arquivos;
+mod lixeira;
 #[cfg(target_os = "macos")]
 mod mac;
 #[cfg(all(target_os = "macos", feature = "teste"))]
@@ -96,6 +97,24 @@ fn gravar_imagem(raiz: State<Raiz>, p: String, dados: Vec<u8>) -> Result<String,
 fn criar_pasta(raiz: State<Raiz>, p: String) -> Result<(), String> {
     std::fs::create_dir_all(arquivos::dentro(&raiz.pega()?, &p)?).map_err(|e| e.to_string())
 }
+#[tauri::command(async)]
+fn mover(raiz: State<Raiz>, base: String, de: String, para: String) -> Result<(), String> {
+    let r = raiz.pega()?;
+    if r.to_string_lossy() != base { return Err("outra pasta".into()); }
+    arquivos::mover(&r, &de, &para)
+}
+/// Manda para a Lixeira. Sem ela, só apaga se a pessoa já disse que pode ser de vez.
+#[tauri::command(async)]
+fn apagar(janela: tauri::WebviewWindow, raiz: State<Raiz>, base: String, p: String, de_vez: bool) -> Result<(), String> {
+    let r = raiz.pega()?;
+    if r.to_string_lossy() != base { return Err("outra pasta".into()); }
+    if de_vez { return arquivos::apagar(&r, &p, arquivos::apagar_de_vez); }
+    #[cfg(windows)]
+    let dona = janela.hwnd().map(|h| h.0 as isize).unwrap_or(0);
+    #[cfg(not(windows))]
+    let dona = { let _ = janela; 0 };
+    arquivos::apagar(&r, &p, |x| lixeira::mandar(x, dona))
+}
 /// A interface avisa em que idioma está, com os textos dele. Só o Mac usa, na barra de menus.
 #[tauri::command]
 #[allow(unused_variables)]
@@ -121,7 +140,7 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(Raiz::default())
         .manage(Pedido(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()))))
-        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido, idioma]);
+        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, mover, apagar, pedido, idioma]);
     #[cfg(target_os = "macos")]
     let b = b.menu(|a| mac::menu(a, &Default::default())).on_menu_event(mac::escolha);
     #[cfg(all(target_os = "macos", feature = "teste"))]

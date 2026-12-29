@@ -68,6 +68,10 @@ function tablesOf(transaction: IDBTransaction) {
     content: (notebook: string, path: string): Promise<ArrayBuffer | undefined> =>
       promised(contents.get([notebook, path])),
     putContent: (notebook: string, path: string, bytes: ArrayBuffer) => promised(contents.put(bytes, [notebook, path])),
+    async removeFile(notebook: string, path: string) {
+      await promised(files.delete([notebook, path]))
+      await promised(contents.delete([notebook, path]))
+    },
     async remove(notebook: string) {
       await promised(files.delete(filesOf(notebook)))
       await promised(contents.delete(filesOf(notebook)))

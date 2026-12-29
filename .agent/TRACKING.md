@@ -6,7 +6,7 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 ## Em andamento
 
-- Renomear, mover e apagar na lista de arquivos, mantendo os links entre os documentos. Desde 2026-12-29.
+Nada agora.
 
 ## Por fazer
 
@@ -31,5 +31,5 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
-- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6).
+- **Depois da 0.1.0, ainda sem versão:** versão de navegador com Docker e ZIP (#5); pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8).
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.

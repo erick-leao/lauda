@@ -10,6 +10,7 @@ import { SearchDialog, useSearchShortcut } from '@/modules/search'
 import {
   DocumentNavigation,
   FileSidebar,
+  ItemMenu,
   NewItemMenu,
   useBrowserFolder,
   useDesktopFolder,
@@ -62,6 +63,7 @@ useWindowEvent('keydown', (e) => {
     <template #overlays>
       <SearchDialog v-if="app.isSearchOpen" />
       <NewItemMenu v-if="app.popover === 'new-item'" />
+      <ItemMenu v-if="app.popover === 'item'" />
       <DiagramEditor
         v-if="app.openDiagram"
         :source="app.openDiagram.source"

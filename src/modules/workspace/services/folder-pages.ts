@@ -1,6 +1,6 @@
 // A página de uma pasta: pasta.md ao lado dela, ou index.md ou pasta.md dentro.
 // A de dentro some da lista e abre pelo nome da pasta.
-import { folderOf, nameOf } from '@/utils/path'
+import { folderOf, nameOf, withoutExtension } from '@/utils/path'
 import type { TextDocument } from '../types/workspace.types'
 
 export interface FolderPages {
@@ -9,8 +9,6 @@ export interface FolderPages {
   /** a pasta de que um documento é a página, quando ele fica dentro dela */
   folderOf: Map<string, string>
 }
-
-const withoutExtension = (path: string) => path.replace(/\.(md|markdown)$/i, '')
 
 export function findFolderPages(documents: TextDocument[]): FolderPages {
   const beside = new Map(documents.map(({ path }) => [withoutExtension(path), path]))

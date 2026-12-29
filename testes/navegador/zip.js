@@ -137,15 +137,44 @@ function ok(nome, certo, visto) {
     await pagina.getByText('Nenhuma mudança por baixar.').waitFor();
     ok('depois de baixar, nada falta', true);
 
+    // renomear, mover e apagar pela lista
+    const linha = (nome) => pagina.locator('nav .rw', { has: pagina.locator('.nm', { hasText: new RegExp(`^\\s*${nome}\\s*$`) }) });
+    const menu = async (nome, escolha) => {
+      await linha(nome).click({ button: 'right' });
+      await pagina.getByRole('menuitem', { name: escolha }).click();
+    };
+    await menu('lista', /Renomear/);
+    await pagina.keyboard.type('Compras');
+    await pagina.keyboard.press('Enter');
+    await linha('Compras').waitFor();
+    await linha('foto').hover();
+    await pagina.mouse.down();
+    const { x, y } = await linha('Início').boundingBox();
+    await pagina.mouse.move(x + 60, y + 30, { steps: 4 });
+    await pagina.mouse.move(x + 60, y + 12, { steps: 4 });
+    await foto('3-arrastar');
+    await pagina.mouse.up();
+    await pagina.getByText('“foto” agora está em “Início”').waitFor();
+    await pagina.waitForFunction(() => [...document.querySelectorAll('.doc img')].filter((i) => i.naturalWidth).length === 2);
+    ok('a imagem aparece no lugar novo do documento', true);
+    const mudado = (await baixa()).dentro;
+    ok('o ZIP sai com os nomes e lugares novos', 'projeto-main/Notas/Compras.md' in mudado && 'projeto-main/Início/foto.md' in mudado && !('projeto-main/Notas/lista.md' in mudado), Object.keys(mudado));
+    ok('os links acompanham', /\[a lista\]\(Notas\/Compras\.md\)/.test(mudado['projeto-main/Início.md']) && /\.\.\/Notas\/imagens\/colada\.png/.test(mudado['projeto-main/Início/foto.md']), mudado['projeto-main/Início.md'].toString());
+    await menu('Compras', /Apagar/);
+    await pagina.getByRole('alertdialog').getByRole('button', { name: 'Apagar' }).click();
+    await linha('Compras').waitFor({ state: 'detached' });
+    const apagado = (await baixa()).dentro;
+    ok('o que foi apagado não vai no ZIP, e a pasta fica', !('projeto-main/Notas/Compras.md' in apagado) && 'projeto-main/planilha.xlsx' in apagado, Object.keys(apagado));
+
     await vaiParaInicio();
-    ok('fica na lista do navegador', /^Meu projeto\n+3 documentos$/.test((await linhas()).join()), await linhas());
+    ok('fica na lista do navegador', /^Meu projeto\n+2 documentos$/.test((await linhas()).join()), await linhas());
     await botao('Novo documento', inicio).click();
     await pagina.keyboard.type('Ideia');
     await pagina.keyboard.press('Enter');
     await pagina.getByText('Há mudanças por baixar.').waitFor();
     await vaiParaInicio();
-    ok('a lista diz o que falta baixar', /4 documentos, com mudanças/.test((await linhas()).join()), await linhas());
-    await foto('3-lista');
+    ok('a lista diz o que falta baixar', /3 documentos, com mudanças/.test((await linhas()).join()), await linhas());
+    await foto('4-lista');
 
     await abre('Meu projeto (1).zip', await monta({ 'a.md': '# Outro\n' }));
     await inicio.waitFor({ state: 'hidden' });
@@ -155,7 +184,7 @@ function ok(nome, certo, visto) {
     await inicio.locator('.hi').nth(1).hover();
     await botao('Apagar “Meu projeto” deste navegador', inicio).click();
     ok('apagar pergunta antes', /se perdem/.test(await inicio.getByRole('alertdialog').innerText()));
-    await foto('4-apagar');
+    await foto('5-apagar');
     await botao('Apagar', inicio).click();
     await pagina.waitForFunction(() => document.querySelectorAll('.home .hi').length === 1);
     ok('apaga só o escolhido', /^Meu projeto 2/.test((await linhas()).join()), await linhas());

@@ -154,6 +154,66 @@ pub fn gravar(raiz: &Path, rel: &str, dados: &[u8], visto: Option<&str>) -> Resu
     Ok(hora(&p))
 }
 
+/// O caminho de um arquivo ou pasta, com o nome como foi pedido: `dentro` devolveria o nome que já está no disco,
+/// e trocar só as maiúsculas não faria nada.
+fn lugar(raiz: &Path, rel: &str) -> Result<PathBuf, String> {
+    dentro(raiz, rel)?;
+    let r = Path::new(rel);
+    let nome = r.file_name().ok_or("caminho inválido")?;
+    let pasta = match r.parent().and_then(|p| p.to_str()) {
+        None | Some("") => raiz.canonicalize().map_err(|e| e.to_string())?,
+        Some(p) => dentro(raiz, p)?,
+    };
+    Ok(pasta.join(nome))
+}
+
+/// Num disco que não separa maiúsculas, "dia.md" e "Dia.md" são o mesmo arquivo, e ele pode mudar de um para o outro.
+fn so_maiusculas(de: &Path, para: &Path) -> bool {
+    let baixo = |p: &Path| p.to_string_lossy().to_lowercase();
+    if de == para || baixo(de) != baixo(para) {
+        return false;
+    }
+    #[cfg(unix)]
+    let mesmo = {
+        use std::os::unix::fs::MetadataExt;
+        let id = |p: &Path| p.symlink_metadata().map(|m| (m.dev(), m.ino())).ok();
+        id(de).is_some() && id(de) == id(para)
+    };
+    #[cfg(not(unix))]
+    let mesmo = de.canonicalize().ok().is_some_and(|d| para.canonicalize().ok() == Some(d));
+    mesmo
+}
+
+/// Muda um arquivo ou uma pasta de nome ou de lugar. Nunca por cima de outro.
+pub fn mover(raiz: &Path, de: &str, para: &str) -> Result<(), String> {
+    let (d, p) = (lugar(raiz, de)?, lugar(raiz, para)?);
+    if d.symlink_metadata().is_err() {
+        return Err("sumiu".into());
+    }
+    if p != d && p.starts_with(&d) {
+        return Err("uma pasta não cabe dentro dela mesma".into());
+    }
+    if p.symlink_metadata().is_ok() && !so_maiusculas(&d, &p) {
+        return Err("existe".into());
+    }
+    fs::create_dir_all(p.parent().ok_or("caminho inválido")?).map_err(|e| e.to_string())?;
+    fs::rename(&d, &p).map_err(|e| e.to_string())
+}
+
+/// Entrega o arquivo ou a pasta para `fim`: a Lixeira ou, se a pessoa confirmou, `apagar_de_vez`.
+pub fn apagar(raiz: &Path, rel: &str, fim: impl FnOnce(&Path) -> Result<(), String>) -> Result<(), String> {
+    let p = lugar(raiz, rel)?;
+    // já não está lá: é o que a pessoa queria
+    if p.symlink_metadata().is_err() {
+        return Ok(());
+    }
+    fim(&p)
+}
+pub fn apagar_de_vez(p: &Path) -> Result<(), String> {
+    let pasta = p.symlink_metadata().map_err(|e| e.to_string())?.is_dir();
+    if pasta { fs::remove_dir_all(p) } else { fs::remove_file(p) }.map_err(|e| e.to_string())
+}
+
 #[cfg(test)]
 mod testes {
     use super::*;
@@ -211,5 +271,57 @@ mod testes {
         fs::write(d.join("l1.md"), [b'a', 0xe7, b'a']).unwrap();
         let x = ler(&d, "l1.md").unwrap();
         assert!(x.ro && x.m == "aça");
+    }
+    #[test]
+    fn move_sem_passar_por_cima() {
+        let d = pasta("move");
+        for (p, c) in [("a.md", "a"), ("b.md", "b"), ("Notas/c.md", "c"), ("Notas/planilha.xlsx", "x")] {
+            gravar(&d, p, c.as_bytes(), None).unwrap();
+        }
+        assert_eq!(mover(&d, "a.md", "b.md").unwrap_err(), "existe");
+        assert_eq!(mover(&d, "nada.md", "x.md").unwrap_err(), "sumiu");
+        assert!(mover(&d, "Notas", "Notas/dentro").is_err());
+        for (de, para) in [("a.md", "../a.md"), ("../a.md", "x.md"), ("", "x.md"), ("a.md", "")] {
+            assert!(mover(&d, de, para).is_err(), "{de} {para}");
+        }
+        assert_eq!(fs::read_to_string(d.join("b.md")).unwrap(), "b");
+        mover(&d, "a.md", "Nova/dentro/a.md").unwrap();
+        mover(&d, "Notas", "Nova/Notas").unwrap();
+        assert_eq!(fs::read_to_string(d.join("Nova/dentro/a.md")).unwrap(), "a");
+        assert_eq!(fs::read_to_string(d.join("Nova/Notas/planilha.xlsx")).unwrap(), "x");
+        assert!(!d.join("Notas").exists() && !d.join("a.md").exists());
+    }
+    #[test]
+    fn troca_so_as_maiusculas() {
+        let d = pasta("maiusculas");
+        gravar(&d, "Notas/dia.md", b"x", None).unwrap();
+        mover(&d, "Notas/dia.md", "Notas/Dia.md").unwrap();
+        mover(&d, "Notas", "notas").unwrap();
+        let nomes = |p: &Path| fs::read_dir(p).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect::<Vec<_>>();
+        assert_eq!((nomes(&d), nomes(&d.join("notas"))), (vec!["notas".to_string()], vec!["Dia.md".to_string()]));
+    }
+    #[test]
+    fn apaga_so_o_que_foi_pedido() {
+        let d = pasta("apaga");
+        for p in ["a.md", "Notas/b.md", "Notas/c.md", "fica.md"] {
+            gravar(&d, p, b"x", None).unwrap();
+        }
+        assert!(apagar(&d, "", apagar_de_vez).is_err());
+        assert!(apagar(&d, "../x", apagar_de_vez).is_err());
+        assert_eq!(apagar(&d, "a.md", |_| Err("sem lixeira".into())).unwrap_err(), "sem lixeira");
+        assert!(d.join("a.md").exists());
+        apagar(&d, "a.md", apagar_de_vez).unwrap();
+        apagar(&d, "Notas", apagar_de_vez).unwrap();
+        apagar(&d, "Notas", apagar_de_vez).unwrap();
+        assert_eq!(fs::read_dir(&d).unwrap().count(), 1);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn apagar_um_atalho_deixa_o_que_ele_aponta() {
+        let d = pasta("atalho-apaga");
+        gravar(&d, "Notas/b.md", b"x", None).unwrap();
+        std::os::unix::fs::symlink(d.join("Notas"), d.join("sai")).unwrap();
+        apagar(&d, "sai", apagar_de_vez).unwrap();
+        assert!(d.join("Notas/b.md").exists() && d.join("sai").symlink_metadata().is_err());
     }
 }
