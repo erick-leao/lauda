@@ -1,0 +1,54 @@
+# Arquitetura
+
+Onde cada coisa é feita. Para as regras de como escrever, veja [STANDARDS.md](STANDARDS.md).
+
+## Módulos (`src/modules/`)
+
+Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts`.
+
+| Módulo | O que faz | Por onde começar | Usa |
+| --- | --- | --- | --- |
+| `mermaid` | Lê, muda, escreve e desenha diagramas | `domain/diagram.ts` (`parseDiagram`, `writeDiagram`), `domain/read/` e `domain/write/` (um arquivo por tipo), `domain/operations/`, `services/diagram-drawing.service.ts` | |
+| `markdown` | Markdown para HTML e de volta | `domain/parse.ts`, `domain/serialize.ts`, `domain/merge.ts` | `mermaid` |
+| `workspace` | A pasta aberta: lista, links, salvar, conflitos, cadernos do navegador | `stores/folder.store.ts` (disco), `stores/documents.store.ts` (o que está aberto), `services/file-tree.ts` | `markdown` |
+| `editor` | Texto formatado e código | `composables/useEditor.ts` (monta as partes), `stores/editor.store.ts`, `composables/useVisualDocument.ts` | `workspace`, `markdown`, `mermaid` |
+| `outline` | Títulos, "Links para" e "Citado em" | `components/OutlinePanel.vue` | `editor`, `workspace`, `markdown` |
+| `search` | Busca na pasta inteira | `services/search.service.ts` | `workspace`, `markdown` |
+| `home` | Tela inicial, recentes, idioma | `views/HomeView.vue` | `workspace` |
+| `diagram` | Editor de diagramas em tela cheia | `composables/useDiagramEditor.ts` (monta as partes) | `mermaid` |
+
+## O que é de todos (`src/`)
+
+| Arquivo | Papel |
+| --- | --- |
+| `App.vue` | O único lugar que conhece todos os módulos |
+| `stores/app.store.ts` | Tema, painéis, avisos e perguntas. Um módulo pede algo a outro que não conhece deixando a intenção aqui, como `openDiagram` |
+| `services/native/client.ts` | O único caminho até o Tauri. Sem o Tauri, `invoke` cai em `services/browser/commands.ts` |
+| `services/browser/` | O gêmeo do Rust para a versão de navegador: IndexedDB e ZIP |
+| `services/storage/preferences.ts` | O que fica lembrado, em `localStorage`, na chave `lauda` |
+| `config/i18n/` | `t()` e `tn()`; o texto em português é a chave |
+| `config/platform.ts` | `isBrowser`, `isMac`, atalhos |
+| `assets/styles/` | `tokens.css` tem as cores de cada tema; `main.css` as dá ao Tailwind; `document.css` é a aparência do texto |
+| `assets/example/` | O caderno de exemplo, em `pt` e `en` |
+
+## Fluxos
+
+**Abrir uma pasta.** `useFolderCommands` → `folder.store.open` → `workspace.service` → comando `abrir` → `workspace.mapper` troca os nomes do Rust pelos da interface → `documents.store.load`.
+
+**Editar no Visual.** Digitação → `useVisualDocument.readBack` → `htmlToMarkdown` → `mergeEdit(original, normalizado, editado)` → `editor.store.save` (guarda o desfazer) → `folder.store.edit` → grava meio segundo depois. O desfazer é do Lauda, por documento, e não do navegador.
+
+**Gravar.** Comando `gravar`, com a data do arquivo que vimos por último (`visto`). Se mudou, o Rust responde `mudou` e `keepBothVersions` guarda as duas versões. O arquivo é escrito ao lado e trocado de uma vez.
+
+**Voltar para a janela.** `folder.store.refresh` lê só o que mudou no disco e não toca em nada se houver algo por salvar.
+
+**Diagrama.** O bloco vira figura em `parse.ts` e é desenhado por `drawDiagram`. Um clique põe `openDiagram` em `app.store`; cada mudança no editor de diagramas volta como texto por `editor.store.changeDiagram`.
+
+## Comandos nativos
+
+Em `src-tauri/src/main.rs`: `escolher`, `abrir`, `listar`, `ler`, `gravar`, `gravar_imagem`, `criar_pasta`, `pedido`, `idioma`. Os nomes e os campos são em português, e só `workspace.service.ts` e `workspace.mapper.ts` os conhecem. As respostas `existe`, `mudou` e `sumiu` são sinais para a interface, não mensagens.
+
+Tudo o que toca em arquivo passa por `dentro()`, em `arquivos.rs`, que não deixa sair da pasta aberta.
+
+## Se a estrutura mudar
+
+Atualize juntos: `src/architecture.spec.ts` (a regra que vale), os dois READMEs e este arquivo.
