@@ -1,0 +1,59 @@
+/* O Tailwind entra sem o Preflight, a folha que zera os estilos do navegador: a aparência do documento foi
+   desenhada em cima deles. O pouco que os botões e campos precisam zerar está em base.css. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme' layer(theme);
+@import 'tailwindcss/utilities' layer(utilities);
+@import './tokens.css';
+@import './base.css';
+@import './components.css';
+@import './document.css';
+@import './drawing.css';
+@import './source.css';
+
+@custom-variant mac (&:where(.mac *));
+
+/* As classes do Tailwind usam só as cores, letras e sombras do Lauda. */
+@theme inline {
+  --color-*: initial;
+  --color-ink: var(--ink);
+  --color-page: var(--bg);
+  --color-side: var(--side);
+  --color-sub: var(--sub);
+  --color-line: var(--line);
+  --color-fill: var(--fill);
+  --color-pop: var(--pop);
+  --color-seg: var(--seg);
+  --color-soft: var(--soft);
+  --color-accent: var(--ac);
+  --color-act: var(--act);
+  --color-danger: var(--red);
+  --color-warn: var(--warn);
+  --color-card: var(--card);
+  --color-canvas: var(--cv);
+  --color-white: #fff;
+  --color-black: #000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  --font-sans: Inter, 'Segoe UI', system-ui, sans-serif;
+  --font-serif: Newsreader, Georgia, serif;
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-math: 'STIX Two Math', 'Cambria Math', serif;
+
+  --shadow-*: initial;
+  --shadow-pop: var(--sh);
+}
+
+/* o vidro dos painéis que flutuam */
+@utility glass {
+  background: var(--pop);
+  backdrop-filter: blur(24px);
+  box-shadow: var(--sh);
+}
+/* o nome cortado com reticências */
+@utility one-line {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

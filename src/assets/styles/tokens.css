@@ -1,0 +1,61 @@
+/* As cores de cada tema. O Tailwind as conhece pelos nomes que main.css declara, como bg-side e text-sub. */
+.app {
+  --bg: #fff;
+  --side: #f5f5f7;
+  --ink: #1d1d1f;
+  --sub: #65656a;
+  --line: #e3e3e7;
+  --fill: #ebebee;
+  --pop: #fffffff2;
+  --seg: #fff;
+  --soft: color-mix(in srgb, var(--ac) 12%, transparent);
+  --act: var(--ac);
+  --red: #b3261e;
+  --warn: #7d4e00;
+  --card: #fff;
+  --dl: #8a8f9b;
+  --cv: #f7f7f9;
+  --dot: #d3d5db;
+  --sh: 0 0 0 1px #0000000f, 0 12px 36px #00000024;
+  /* as cores do código */
+  --hk: #9b2393;
+  --hs: #b3261e;
+  --hn: #1c4fcf;
+  --hc: #5d6c79;
+  --hf: #2c6b72;
+  color-scheme: light;
+}
+.app[data-theme='dark'] {
+  --bg: #1c1c1e;
+  --side: #262628;
+  --ink: #f5f5f7;
+  --sub: #a5a5ab;
+  --line: #38383b;
+  --fill: #363639;
+  --pop: #303033f2;
+  --seg: #5a5a5f;
+  --soft: color-mix(in srgb, var(--ac) 32%, transparent);
+  --act: color-mix(in srgb, var(--ac) 50%, #fff);
+  --red: #ff9a92;
+  --warn: #ffc978;
+  --card: #2c2c2f;
+  --dl: #8b8b93;
+  --nt: 24%;
+  --cv: #19191b;
+  --dot: #3a3a3e;
+  --sh: 0 0 0 1px #ffffff1a, 0 12px 36px #0000008c;
+  --hk: #ff8fbd;
+  --hs: #ff9a86;
+  --hn: #d9c97c;
+  --hc: #8b98a4;
+  --hf: #82cfbf;
+  color-scheme: dark;
+}
+
+/* No Mac os botões da janela são os do sistema, à esquerda, dentro do nosso topo: é o espaço que eles pedem. */
+.mac {
+  --window-buttons: 84px;
+}
+.mac.cheia {
+  --window-buttons: 10px;
+}

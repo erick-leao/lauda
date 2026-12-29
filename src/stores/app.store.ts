@@ -1,0 +1,104 @@
+// O estado que é de todos: a janela, o tema, os painéis e o que está aberto por cima do documento.
+// Um módulo pede algo a outro que ele não conhece deixando a intenção aqui.
+import { defineStore } from 'pinia'
+import { computed, ref, shallowRef, watch } from 'vue'
+import { DEFAULT_LOOK, OUTLINE_FROM, WIDE_FROM, type ReadingLook, type Theme } from '@/config/theme'
+import { preferences } from '@/services/storage/preferences'
+
+/** só um painel flutuante fica aberto por vez */
+export type Popover = 'look' | 'table' | 'image' | 'diagram' | 'more' | 'formula' | 'language' | 'new-item'
+
+/** uma pergunta embaixo do documento, com um botão para aceitar */
+export interface Question {
+  text: string
+  confirm: string
+  onConfirm: () => void
+}
+
+/** um diagrama do documento, aberto no editor de diagramas */
+export interface OpenDiagram {
+  /** a posição dele entre os diagramas do documento */
+  index: number
+  source: string
+}
+
+const preferredTheme = (): Theme => (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+
+export const useAppStore = defineStore('app', () => {
+  const windowWidth = ref(window.innerWidth)
+  const isWide = computed(() => windowWidth.value >= WIDE_FROM)
+  const hasRoomForOutline = computed(() => windowWidth.value >= OUTLINE_FROM)
+
+  const theme = ref<Theme>(preferences.get('theme') ?? preferredTheme())
+  const look = ref<ReadingLook>(preferences.getLook() ?? DEFAULT_LOOK)
+  watch(theme, (value) => preferences.set('theme', value), { immediate: true })
+  watch(look, preferences.setLook)
+
+  const isHomeOpen = ref(true)
+  const homeError = ref<string | null>(null)
+  const isSearchOpen = ref(false)
+  const openDiagram = shallowRef<OpenDiagram | null>(null)
+  const popover = ref<Popover | null>(null)
+  /** aviso embaixo do documento; a pergunta, se houver, aparece no lugar dele */
+  const notice = ref<string | null>(null)
+  const question = shallowRef<Question | null>(null)
+
+  /** null: a pessoa ainda não escolheu, vale o que cabe na janela */
+  const sidebarChoice = ref<boolean | null>(null)
+  const isSidebarOpen = computed(() => sidebarChoice.value ?? isWide.value)
+
+  function toggleTheme() {
+    theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  }
+
+  function togglePopover(name: Popover) {
+    popover.value = popover.value === name ? null : name
+  }
+
+  function toggleSidebar() {
+    sidebarChoice.value = !isSidebarOpen.value
+  }
+
+  function goHome() {
+    isHomeOpen.value = true
+    popover.value = null
+    notice.value = null
+    question.value = null
+    if (!isWide.value) sidebarChoice.value = false
+  }
+
+  /** fecha o que está por cima do documento; diz se havia algo */
+  function dismiss() {
+    if (isSearchOpen.value) {
+      isSearchOpen.value = false
+      return true
+    }
+    if (!popover.value && !notice.value && !question.value) return false
+    popover.value = null
+    notice.value = null
+    question.value = null
+    return true
+  }
+
+  return {
+    windowWidth,
+    isWide,
+    hasRoomForOutline,
+    theme,
+    look,
+    isHomeOpen,
+    homeError,
+    isSearchOpen,
+    openDiagram,
+    popover,
+    notice,
+    question,
+    sidebarChoice,
+    isSidebarOpen,
+    toggleTheme,
+    togglePopover,
+    toggleSidebar,
+    goHome,
+    dismiss,
+  }
+})

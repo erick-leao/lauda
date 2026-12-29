@@ -1,0 +1,52 @@
+@layer base {
+  html,
+  body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+  }
+  .app * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--sub) 45%, transparent) transparent;
+  }
+
+  .app button {
+    font: inherit;
+    color: inherit;
+    border: 0;
+    background: none;
+    padding: 0;
+    cursor: default;
+  }
+  .app button:hover {
+    background: var(--fill);
+  }
+  .app button:disabled {
+    pointer-events: none;
+  }
+  .app button.on,
+  .app button.on:hover {
+    background: var(--soft);
+    color: var(--act);
+  }
+  /* o botão de um grupo em que só um fica escolhido */
+  .app button.seg:hover {
+    background: none;
+  }
+  .app button.seg.on,
+  .app button.seg.on:hover {
+    background: var(--seg);
+    color: var(--ink);
+    box-shadow: 0 1px 3px #0000002e;
+  }
+
+  .app :focus-visible {
+    outline: 2px solid var(--act);
+    outline-offset: 1px;
+  }
+  .app .doc:focus,
+  .app textarea:focus,
+  .app .q:focus {
+    outline: 0;
+  }
+}

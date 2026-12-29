@@ -1,0 +1,298 @@
+// A pasta aberta no computador: abrir, salvar sozinho e acompanhar o que muda no disco.
+import { defineStore } from 'pinia'
+import { computed, ref, shallowRef } from 'vue'
+import { t } from '@/config/i18n'
+import { preferences } from '@/services/storage/preferences'
+import { useAppStore } from '@/stores/app.store'
+import { nameOf, titleOf } from '@/utils/path'
+import { sortDocuments } from '../services/documents'
+import {
+  absolutePath,
+  alreadyExists,
+  isConflict,
+  isMissing,
+  lastPartOf,
+  workspaceService,
+} from '../services/workspace.service'
+import type { Arrival, FileInfo, LoadedFile, SaveState, TextDocument } from '../types/workspace.types'
+import { useDocumentsStore } from './documents.store'
+import { useRecentsStore } from './recents.store'
+
+const SAVE_DELAY = 500
+const RETRY_DELAY = 5000
+const MAX_COPIES = 50
+
+const NEW_FILE: FileInfo = { modifiedAt: null, lineEnding: '\n' }
+
+export const useFolderStore = defineStore('folder', () => {
+  const app = useAppStore()
+  const documents = useDocumentsStore()
+  const recents = useRecentsStore()
+
+  /** o caminho da pasta no computador; null no caderno de exemplo */
+  const root = ref<string | null>(null)
+  /** uma pasta escolhida que ainda não tem documentos: o próximo novo nasce nela */
+  const emptyRoot = shallowRef<{ root: string; name: string } | null>(null)
+  const saveState = ref<SaveState>('saved')
+  const isOnDisk = computed(() => root.value !== null)
+
+  let infos = new Map<string, FileInfo>()
+  /** o que falta gravar: caminho e texto */
+  const pending = new Map<string, string>()
+  let isSaving = false
+  let isRefreshing = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  /** as gravações vão uma de cada vez */
+  let queue: Promise<void> = Promise.resolve()
+
+  const hasUnsaved = () => pending.size > 0 || isSaving
+
+  function takeIn({ document, info }: LoadedFile): TextDocument {
+    infos.set(document.path, info)
+    return document
+  }
+
+  // ---- abrir
+
+  async function open(path: string, { isNew = false, select }: { isNew?: boolean; select?: string } = {}) {
+    await flush()
+    if (pending.size) {
+      app.notice = t('Ainda há mudanças que não consegui salvar. Não troquei de pasta para não perder nada.')
+      return
+    }
+    let folder
+    try {
+      folder = await workspaceService.open(path, isNew)
+    } catch (error) {
+      recents.forget(path)
+      app.isHomeOpen = true
+      app.homeError = isMissing(error)
+        ? t('“{0}” não está mais nesse lugar.', lastPartOf(path))
+        : t('Não consegui abrir “{0}”.', lastPartOf(path))
+      return
+    }
+    if (!folder.files.length) {
+      root.value = null
+      emptyRoot.value = folder
+      app.isHomeOpen = true
+      app.homeError = t('A pasta “{0}” ainda não tem documentos. “Novo documento” cria o primeiro nela.', folder.name)
+      return
+    }
+
+    root.value = folder.root
+    emptyRoot.value = null
+    infos = new Map()
+    pending.clear()
+    documents.images = workspaceService.imageUrls(folder.root, folder.images)
+    const selected = select ?? folder.selected
+    documents.load(folder.name, sortDocuments(folder.files.map(takeIn)), {
+      selected,
+      emptyFolders: folder.emptyFolders,
+    })
+    app.isHomeOpen = false
+    app.homeError = null
+    app.notice = folder.isTruncated ? t('Pasta muito grande: mostrei só uma parte dos arquivos.') : null
+    if (!selected) recents.remember({ c: folder.root, k: 'dir', n: folder.name, s: folder.files.length })
+  }
+
+  /** o caminho completo de um documento, como o sistema escreve */
+  const fullPathOf = (path: string) => absolutePath(root.value!, path)
+
+  // ---- salvar sozinho, meio segundo depois da última mudança
+
+  function scheduleFlush(delay: number) {
+    clearTimeout(timer)
+    timer = setTimeout(flush, delay)
+  }
+
+  function saveSoon(path: string, content: string) {
+    pending.set(path, content)
+    scheduleFlush(SAVE_DELAY)
+    saveState.value = 'saving'
+  }
+
+  /** muda o texto de um documento; devolve false se ele não pode ser mudado */
+  function edit(path: string, content: string) {
+    if (isOnDisk.value && infos.get(path)?.isReadOnly) {
+      app.notice = t('Este arquivo não está em UTF-8. Abri só para leitura, para não estragar os acentos.')
+      return false
+    }
+    documents.setContent(path, content)
+    if (isOnDisk.value) saveSoon(path, content)
+    return true
+  }
+
+  function createDocument(path: string, how: Arrival = {}) {
+    const content = `# ${titleOf(path)}
+`
+    documents.add({ path, content })
+    documents.open(path, how)
+    if (!isOnDisk.value) return
+    infos.set(path, { ...NEW_FILE })
+    saveSoon(path, content)
+  }
+
+  function flush(): Promise<void> {
+    clearTimeout(timer)
+    if (pending.size) queue = queue.then(writePending)
+    return queue
+  }
+
+  async function writePending() {
+    isSaving = true
+    let failure: unknown = null
+    for (const [path, content] of [...pending]) {
+      const info = infos.get(path) ?? { ...NEW_FILE }
+      pending.delete(path)
+      try {
+        info.modifiedAt = await workspaceService.write(root.value!, path, content, info)
+        infos.set(path, info)
+      } catch (error) {
+        if (isConflict(error)) await keepBothVersions(path, content)
+        else {
+          // o que foi escrito enquanto isso é mais novo do que o que falhou
+          if (!pending.has(path)) pending.set(path, content)
+          failure = error
+        }
+      }
+    }
+    isSaving = false
+    if (failure !== null) {
+      saveState.value = 'error'
+      app.notice = t('Não consegui salvar: {0}', t(String(failure)))
+      scheduleFlush(RETRY_DELAY)
+    } else if (!pending.size) saveState.value = 'saved'
+  }
+
+  /** o arquivo mudou fora do Lauda: guarda a versão daqui ao lado e mostra a do disco */
+  async function keepBothVersions(path: string, savedContent: string) {
+    const content = documents.documents.find((document) => document.path === path)?.content ?? savedContent
+    const info: FileInfo = { ...(infos.get(path) ?? NEW_FILE), modifiedAt: null }
+    const base = path.replace(/\.(md|markdown)$/i, '')
+
+    let copyPath = ''
+    let modifiedAt: string | null = null
+    for (let n = 1; n < MAX_COPIES; n++) {
+      copyPath = `${base} (${t('minha versão')}${n > 1 ? ' ' + n : ''}).md`
+      try {
+        modifiedAt = await workspaceService.write(root.value!, copyPath, content, info)
+        break
+      } catch (error) {
+        if (alreadyExists(error)) continue
+        app.notice = t('Não consegui salvar “{0}”: {1}', nameOf(path), t(String(error)))
+        return
+      }
+    }
+    infos.set(copyPath, { ...info, modifiedAt })
+    pending.delete(path)
+    const fromDisk = await workspaceService.read(path).catch(() => null)
+    documents.replace(
+      sortDocuments([
+        ...documents.documents.filter((document) => document.path !== path && document.path !== copyPath),
+        ...(fromDisk ? [takeIn(fromDisk)] : []),
+        { path: copyPath, content },
+      ]),
+    )
+    app.notice = t('“{0}” mudou fora do Lauda. Guardei a sua versão em “{1}”.', nameOf(path), nameOf(copyPath))
+  }
+
+  // ---- ao voltar para a janela, traz o que mudou no disco
+
+  async function refresh() {
+    if (!isOnDisk.value || hasUnsaved() || isRefreshing) return
+    isRefreshing = true
+    try {
+      await readChanges(root.value!)
+    } catch {
+      // a pasta pode ter sumido, como um pen drive tirado: fica o que já estava aberto
+    } finally {
+      isRefreshing = false
+    }
+  }
+
+  async function readChanges(folder: string) {
+    const listing = await workspaceService.list()
+    const changed = listing.files.filter(
+      ({ path, modifiedAt }) => !documents.has(path) || infos.get(path)?.modifiedAt !== modifiedAt,
+    )
+    const loaded = new Map<string, LoadedFile>()
+    for (const { path } of changed) {
+      const file = await workspaceService.read(path).catch(() => null)
+      if (file) loaded.set(path, file)
+    }
+
+    const onDisk = new Set(listing.files.map((file) => file.path))
+    let removed = documents.documents.filter((document) => !onDisk.has(document.path))
+    // com a lista cortada, ou se tudo sumiu de uma vez, não dá para saber o que foi apagado
+    if (listing.isTruncated || removed.length === documents.documents.length) removed = []
+
+    // a pessoa pode ter trocado de pasta ou escrito algo enquanto líamos
+    if (root.value !== folder || hasUnsaved()) return
+    documents.images = workspaceService.imageUrls(folder, listing.images)
+    if (!loaded.size && !removed.length) return
+    const gone = new Set(removed.map((document) => document.path))
+    if (gone.has(documents.path)) app.notice = t('“{0}” foi apagado ou movido fora do Lauda.', nameOf(documents.path))
+    documents.replace(
+      sortDocuments([
+        ...documents.documents.filter((document) => !gone.has(document.path) && !loaded.has(document.path)),
+        ...[...loaded.values()].map(takeIn),
+      ]),
+      listing.emptyFolders,
+    )
+  }
+
+  // ---- a troca de idioma recarrega a página
+
+  /** guarda o que estava aberto; devolve false se ainda há algo por salvar */
+  async function prepareReload() {
+    await flush()
+    if (pending.size) return false
+    preferences.set('volta', root.value ? { raiz: root.value, doc: documents.path } : undefined)
+    return true
+  }
+
+  async function restoreAfterReload() {
+    const before = preferences.get('volta')
+    if (!before) return
+    preferences.set('volta', undefined)
+    await open(before.raiz, { select: before.doc })
+    if (root.value === before.raiz) app.isHomeOpen = true
+  }
+
+  // ---- pastas e imagens
+
+  async function createFolder(path: string) {
+    documents.addFolder(path)
+    if (!isOnDisk.value) return
+    await workspaceService.createFolder(path).catch((error) => {
+      app.notice = t('Não consegui criar a pasta: {0}', t(String(error)))
+    })
+  }
+
+  async function saveImage(path: string, file: File) {
+    if (!isOnDisk.value) return
+    try {
+      await workspaceService.writeImage(path, await file.arrayBuffer())
+    } catch (error) {
+      app.notice = t('Não consegui guardar a imagem: {0}', t(String(error)))
+    }
+  }
+
+  return {
+    root,
+    emptyRoot,
+    saveState,
+    isOnDisk,
+    hasUnsaved,
+    open,
+    fullPathOf,
+    edit,
+    createDocument,
+    flush,
+    refresh,
+    prepareReload,
+    restoreAfterReload,
+    createFolder,
+    saveImage,
+  }
+})
