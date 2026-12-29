@@ -1,0 +1,6 @@
+/* Textos que o macOS mostra pelo Lauda */
+"NSDocumentsFolderUsageDescription" = "Para abrir e salvar os seus documentos em Markdown.";
+"NSDesktopFolderUsageDescription" = "Para abrir e salvar os seus documentos em Markdown.";
+"NSDownloadsFolderUsageDescription" = "Para abrir e salvar os seus documentos em Markdown.";
+"NSRemovableVolumesUsageDescription" = "Para abrir e salvar os seus documentos em Markdown.";
+"Markdown document" = "Documento Markdown";

@@ -31,13 +31,13 @@ struct Aberta {
 }
 
 #[tauri::command(async)]
-fn escolher(app: AppHandle, tipo: String) -> Option<String> {
-    let d = app.dialog().file();
+fn escolher(app: AppHandle, tipo: String, titulo: String, nome: String) -> Option<String> {
+    let d = app.dialog().file().set_title(titulo);
     let md = |d: tauri_plugin_dialog::FileDialogBuilder<_>| d.add_filter("Markdown", &["md", "markdown"]);
     let p = match tipo.as_str() {
-        "pasta" => d.set_title("Abrir pasta").blocking_pick_folder(),
-        "arquivo" => md(d).set_title("Abrir arquivo").blocking_pick_file(),
-        _ => md(d).set_title("Novo documento").set_file_name("Sem título.md").blocking_save_file(),
+        "pasta" => d.blocking_pick_folder(),
+        "arquivo" => md(d).blocking_pick_file(),
+        _ => md(d).set_file_name(nome).blocking_save_file(),
     }?;
     Some(p.into_path().ok()?.to_string_lossy().into_owned())
 }
@@ -96,6 +96,15 @@ fn gravar_imagem(raiz: State<Raiz>, p: String, dados: Vec<u8>) -> Result<String,
 fn criar_pasta(raiz: State<Raiz>, p: String) -> Result<(), String> {
     std::fs::create_dir_all(arquivos::dentro(&raiz.pega()?, &p)?).map_err(|e| e.to_string())
 }
+/// A interface avisa em que idioma está, com os textos dele. Só o Mac usa, na barra de menus.
+#[tauri::command]
+#[allow(unused_variables)]
+fn idioma(app: AppHandle, textos: std::collections::HashMap<String, String>) {
+    #[cfg(target_os = "macos")]
+    if let Ok(m) = mac::menu(&app, &textos) {
+        let _ = app.set_menu(m);
+    }
+}
 /// Arquivo ou pasta pedido de fora: ao abrir o app, como em "Abrir com", ou pelo Finder com ele já aberto.
 #[derive(Default)]
 struct Pedido(Mutex<Option<PathBuf>>);
@@ -112,9 +121,9 @@ fn main() {
         .plugin(tauri_plugin_opener::init())
         .manage(Raiz::default())
         .manage(Pedido(Mutex::new(std::env::args_os().skip(1).map(PathBuf::from).find(|p| p.exists()))))
-        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido]);
+        .invoke_handler(tauri::generate_handler![escolher, abrir, listar, ler, gravar, gravar_imagem, criar_pasta, pedido, idioma]);
     #[cfg(target_os = "macos")]
-    let b = b.menu(mac::menu).on_menu_event(mac::escolha);
+    let b = b.menu(|a| mac::menu(a, &Default::default())).on_menu_event(mac::escolha);
     #[cfg(all(target_os = "macos", feature = "teste"))]
     let b = b.setup(|app| {
         teste_mac::liga(app.handle().clone());

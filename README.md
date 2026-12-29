@@ -3,7 +3,7 @@
 <p align="center">A light, elegant Markdown editor for Windows, Mac and Linux. No installation needed.</p>
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
-> **Work in progress.** There is no stable version to download yet, and the interface is only in Portuguese for now. Make a copy of your folder before trying it.
+> **Work in progress.** There is no stable version to download yet. Make a copy of your folder before trying it.
 
 <img src="docs/en/geral.webp" alt="Lauda with a folder open: file list on the left, the formatted document in the middle, and the outline and links on the right">
 
@@ -51,6 +51,7 @@ Light and dark, with three reading styles.
 - Tables, images, task lists, callouts, footnotes, LaTeX formulas and collapsible sections.
 - Mermaid diagrams edited on the drawing itself: drag to connect, change shapes, group.
 - Light and dark themes and three reading styles.
+- In English and Portuguese. It follows the language of your computer, and you can change it on the home screen.
 
 Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text.
 
@@ -84,8 +85,14 @@ The code and its comments are in Portuguese.
 | `interface/telas` | The markup of the screens |
 | `interface/js` | `principal.js` (editor), `diagrama.js` (diagram editor), `markdown.js` (reads and writes Markdown), `juntar.js` (changes only the edited part), `app.js` (files and window) |
 | `interface/estilos` | The styles |
+| `interface/idiomas` | The translations, one file per language |
+| `interface/exemplo` | The sample notebook, in each language |
 | `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
 | `ferramentas` | `montar.js` puts the interface together in `dist/`; `fotos.js` takes the pictures on this page |
+
+## Translating
+
+The texts in the code are in Portuguese, and each file in `interface/idiomas` maps them to another language. To add one, copy `en.json` with the code of the language (`es.json`, for example), change `_nome` (its name) and `_local`, and translate the values. `npm run teste` points out anything missing.
 
 ## Libraries
 

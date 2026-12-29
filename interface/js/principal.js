@@ -1,5 +1,5 @@
 // ações de tabela: nome, operação e deslocamento a partir da célula atual
-const TOPS = { up: { n: 'Inserir linha acima', s: 'Acima', op: 'row+' }, down: { n: 'Inserir linha abaixo', s: 'Abaixo', op: 'row+', r: 1 }, left: { n: 'Inserir coluna à esquerda', s: 'À esquerda', op: 'col+' }, right: { n: 'Inserir coluna à direita', s: 'À direita', op: 'col+', c: 1 }, 'row-': { n: 'Remover linha', s: 'Remover', op: 'row-' }, 'col-': { n: 'Remover coluna', s: 'Remover', op: 'col-' }, 'del-': { n: 'Remover tabela', s: 'Remover tabela', op: 'del' } };
+const TOPS = { up: { n: diz('Inserir linha acima'), s: diz('Acima'), op: 'row+' }, down: { n: diz('Inserir linha abaixo'), s: diz('Abaixo'), op: 'row+', r: 1 }, left: { n: diz('Inserir coluna à esquerda'), s: diz('À esquerda'), op: 'col+' }, right: { n: diz('Inserir coluna à direita'), s: diz('À direita'), op: 'col+', c: 1 }, 'row-': { n: diz('Remover linha'), s: diz('Remover'), op: 'row-' }, 'col-': { n: diz('Remover coluna'), s: diz('Remover'), op: 'col-' }, 'del-': { n: diz('Remover tabela'), s: diz('Remover tabela'), op: 'del' } };
 // ícones: i0 = tabela que já existe, i1 = faixa que entra ou sai, i2 = sinal dentro da faixa
 const TI = {
   up: { i0: rr(3.75, 13.25, 16.5, 7.5, 2) + 'M12 13.25v7.5', i1: rr(3, 2.5, 18, 7.5, 2.2), i2: 'M12 4.25v4M10 6.25h4' }, down: { i0: rr(3.75, 3.25, 16.5, 7.5, 2) + 'M12 3.25v7.5', i1: rr(3, 14, 18, 7.5, 2.2), i2: 'M12 15.75v4M10 17.75h4' },
@@ -20,27 +20,27 @@ const cutTable = (op, t, r, c) => {
 let KX;
 const katexLib = () => window.katex ? Promise.resolve(window.katex) : KX || (KX = carrega('katex.min.js').then(() => { if (!window.katex) throw new Error('lib'); return window.katex; }).catch(e => { KX = null; throw e; }));
 const MORE = [
-  ['hr', 'Linha divisória', 'M3 10h14M6 5h8M6 15h8', '---', 'Separa duas partes do texto'],
-  ['pb', 'Quebra de página', 'M5 7V3.500h10V7M5 13v3.500h10V13M2.500 10h2M7 10h2M11 10h2M15.500 10h2', 'ao imprimir', 'Começa uma página nova na impressão e no PDF'],
-  ['pre', 'Bloco de código', 'M3 4.500h14v11H3zM6.500 8l2 2-2 2M10.500 12.500h3', '```', 'Trecho de código com cores por linguagem'],
-  ['fx', 'Fórmula', 'M15 5V3.500H5L10.500 10 5 16.500h10V15', '$$', 'Fórmula matemática em uma linha só dela'],
-  ['fold', 'Seção recolhível', 'M4 4.500l3 2.500-3 2.500M10 7h7M10 11h7M10 15h5', '<details>', 'Texto que abre e fecha com um clique na seta'],
-  ['fn', 'Nota de rodapé', 'M3 5h8M3 9h6M3 16h14M15 4v5M13.500 5l1.500-1', '[^1]', 'Número no texto e explicação no fim do documento'],
-  ['cm', 'Comentário', 'M4 4h12v9H9.500L6 16v-3H4z', 'não aparece', 'Anotação que só aparece aqui, fora da leitura']];
-const MTX = [['mark', 'Destaque', 'M4 16.500h12M7 12.500l-.500-2.500 6-6.500 3 3-6 6.500z'], ['u', 'Sublinhado', 'M6 3.500v5.500a4 4 0 0 0 8 0V3.500M5 16.500h10'], ['sup', 'Sobrescrito', 'M3.500 7l6 8.500M9.500 7l-6 8.500M13 4.500c.4-1.600 3-1.500 3 .1 0 1.200-3 2-3 3.400h3.200'], ['sub', 'Subscrito', 'M3.500 4l6 8.500M9.500 4l-6 8.500M13 13c.4-1.600 3-1.500 3 .1 0 1.200-3 2-3 3.400h3.200'], ['kbd', 'Tecla', 'M3.500 4.500h13v11h-13zM7.500 7.500v5M12 7.500l-4 3M9.500 9.500l2.700 3'], ['fxi', 'Fórmula na linha', 'M4 14c2 0 2-8 5-8M5 9.500h4M11 9l5 6M16 9l-5 6']];
-const FXB = [['Fração', 'a/b', '\\frac{a}{b}'], ['Raiz', '√x', '\\sqrt{x}'], ['Potência', 'x²', 'x^{2}'], ['Índice', 'xₙ', 'x_{n}'], ['Soma', '∑', '\\sum_{i=1}^{n} '], ['Integral', '∫', '\\int_{a}^{b} '], ['Multiplicação', '×', '\\times '], ['Pi', 'π', '\\pi ']];
-const LANGS = [['', 'Texto'], ['js', 'JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML'], ['css', 'CSS'], ['json', 'JSON'], ['yaml', 'YAML'], ['bash', 'Terminal'], ['sql', 'SQL'], ['java', 'Java'], ['csharp', 'C#'], ['php', 'PHP'], ['go', 'Go'], ['rust', 'Rust']];
+  ['hr', diz('Linha divisória'), 'M3 10h14M6 5h8M6 15h8', '---', diz('Separa duas partes do texto')],
+  ['pb', diz('Quebra de página'), 'M5 7V3.500h10V7M5 13v3.500h10V13M2.500 10h2M7 10h2M11 10h2M15.500 10h2', diz('ao imprimir'), diz('Começa uma página nova na impressão e no PDF')],
+  ['pre', diz('Bloco de código'), 'M3 4.500h14v11H3zM6.500 8l2 2-2 2M10.500 12.500h3', '```', diz('Trecho de código com cores por linguagem')],
+  ['fx', diz('Fórmula'), 'M15 5V3.500H5L10.500 10 5 16.500h10V15', '$$', diz('Fórmula matemática em uma linha só dela')],
+  ['fold', diz('Seção recolhível'), 'M4 4.500l3 2.500-3 2.500M10 7h7M10 11h7M10 15h5', '<details>', diz('Texto que abre e fecha com um clique na seta')],
+  ['fn', diz('Nota de rodapé'), 'M3 5h8M3 9h6M3 16h14M15 4v5M13.500 5l1.500-1', '[^1]', diz('Número no texto e explicação no fim do documento')],
+  ['cm', diz('Comentário'), 'M4 4h12v9H9.500L6 16v-3H4z', diz('não aparece'), diz('Anotação que só aparece aqui, fora da leitura')]];
+const MTX = [['mark', diz('Destaque'), 'M4 16.500h12M7 12.500l-.500-2.500 6-6.500 3 3-6 6.500z'], ['u', diz('Sublinhado'), 'M6 3.500v5.500a4 4 0 0 0 8 0V3.500M5 16.500h10'], ['sup', diz('Sobrescrito'), 'M3.500 7l6 8.500M9.500 7l-6 8.500M13 4.500c.4-1.600 3-1.500 3 .1 0 1.200-3 2-3 3.400h3.200'], ['sub', diz('Subscrito'), 'M3.500 4l6 8.500M9.500 4l-6 8.500M13 13c.4-1.600 3-1.500 3 .1 0 1.200-3 2-3 3.400h3.200'], ['kbd', diz('Tecla'), 'M3.500 4.500h13v11h-13zM7.500 7.500v5M12 7.500l-4 3M9.500 9.500l2.700 3'], ['fxi', diz('Fórmula na linha'), 'M4 14c2 0 2-8 5-8M5 9.500h4M11 9l5 6M16 9l-5 6']];
+const FXB = [[diz('Fração'), 'a/b', '\\frac{a}{b}'], [diz('Raiz'), '√x', '\\sqrt{x}'], [diz('Potência'), 'x²', 'x^{2}'], [diz('Índice'), 'xₙ', 'x_{n}'], [diz('Soma'), '∑', '\\sum_{i=1}^{n} '], [diz('Integral'), '∫', '\\int_{a}^{b} '], [diz('Multiplicação'), '×', '\\times '], [diz('Pi'), 'π', '\\pi ']];
+const LANGS = [['', diz('Texto')], ['js', 'JavaScript'], ['ts', 'TypeScript'], ['python', 'Python'], ['html', 'HTML'], ['css', 'CSS'], ['json', 'JSON'], ['yaml', 'YAML'], ['bash', diz('Terminal')], ['sql', 'SQL'], ['java', 'Java'], ['csharp', 'C#'], ['php', 'PHP'], ['go', 'Go'], ['rust', 'Rust']];
 const TAGOF = { mark: 'mark', u: 'u', sup: 'sup', sub: 'sub', kbd: 'kbd' }, INS = { mark: 'mark', u: 'u,ins', sup: 'sup:not(.fnr)', sub: 'sub', kbd: 'kbd' };
 const newP = () => { const p = document.createElement('p'); p.innerHTML = '<br>'; return p; };
 class Component extends Tela {
   constructor(p) {
     super(p);
-    const docs = DOCS.map(d => ({ ...d })), cur = Math.max(0, docs.findIndex(d => d.p === (p.doc ?? 'Viagens/Viagem a Lisboa.md')));
-    this.state = { docs, cur, hist: [cur], hi: 0, closed: {}, dirs: [], root: 'Caderno', w: 1360, head: 0, q: '', sel: 0, fmt: {}, gr: p.pop === 'table' && !p.inside ? 6 : 0, gc: p.pop === 'table' && !p.inside ? 6 : 0 };
+    const docs = DOCS.map(d => ({ ...d })), cur = Math.max(0, docs.findIndex(d => d.p === (p.doc ?? diz('Viagens/Viagem a Lisboa.md'))));
+    this.state = { docs, cur, hist: [cur], hi: 0, closed: {}, dirs: [], root: diz('Caderno'), w: 1360, head: 0, q: '', sel: 0, fmt: {}, gr: p.pop === 'table' && !p.inside ? 6 : 0, gc: p.pop === 'table' && !p.inside ? 6 : 0 };
     this.assets = {}; this.un = {}; this.pos = {}; this.lc = {};
     const r = k => el => { this[k] = el; };
     this.refs_ = { vizRef: r('viz'), hlRef: r('hl'), taRef: r('ta'), codeBox: r('cb'), vizBox: r('vb'), wrapRef: r('wrap'), barRef: r('bar'), popRef: r('popEl'), fileRef: r('file'), urlRef: r('urlEl'), fxRef: el => { if (el && el !== this.fxTa) { this.fxTa = el; el.value = this.fxEl ? this.fxEl.dataset.src : ''; el.focus({ preventScroll: true }); el.select(); } if (!el) this.fxTa = null; },
-      mdRef: r('mdf'), dirRef: el => { this.dir = el; if (el) el.webkitdirectory = true; }, artRef: el => { if (el) this.assets['Viagens/imagens/eletrico-28.svg'] = el.src; },
+      mdRef: r('mdf'), dirRef: el => { this.dir = el; if (el) el.webkitdirectory = true; }, artRef: el => { if (el) this.assets[diz('Viagens/imagens/eletrico-28.svg')] = el.src; },
       mkRef: el => { if (el && el !== this.mkEl) { el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'nearest' }); } this.mkEl = el; }, outRef: r('outEl'), navRef: r('navEl'), findRef: el => { if (el && !this.fi && this.state.finding) el.focus(); this.fi = el; }, linkRef: el => { if (el && !this.lk) el.focus(); this.lk = el; } };
     this.size = () => { if (window.innerWidth !== this.state.w) { this.unhover(); this.setState({ w: window.innerWidth }); } else this.placePop(); };
   }
@@ -79,7 +79,7 @@ class Component extends Tela {
   dress() {
     const v = this.viz, d = dirOf(this.path()); if (!v) return;
     const ends = (c, before) => { const e = before ? before.previousElementSibling : c.lastElementChild; if (!e || /^(FIGURE|TABLE|PRE|HR|BLOCKQUOTE|DETAILS)$/.test(e.nodeName) || e.className === 'cm') c.insertBefore(newP(), before || null); }; ends(v, this.fns()); v.querySelectorAll('.fbody').forEach(b => ends(b)); this.notes();
-    v.querySelectorAll('a').forEach(a => { const u = a.getAttribute('href') || '', out = /^[a-z]+:/i.test(u), ok = out || this.find(a.dataset.w ? { w: a.dataset.w } : { u }); a.className = !ok ? 'no' : /^https?:/i.test(u) ? 'ext' : ''; a.title = ok ? (out ? u : dec(u)) : 'Documento ainda não existe'; });
+    v.querySelectorAll('a').forEach(a => { const u = a.getAttribute('href') || '', out = /^[a-z]+:/i.test(u), ok = out || this.find(a.dataset.w ? { w: a.dataset.w } : { u }); a.className = !ok ? 'no' : /^https?:/i.test(u) ? 'ext' : ''; a.title = ok ? (out ? u : dec(u)) : diz('Documento ainda não existe'); });
     v.querySelectorAll('img[data-src]').forEach(m => { const u = m.dataset.src, s = /^(https?|blob):/i.test(u) ? u : this.assets[join(d, dec(u))], f = m.closest('figure'); if (f) f.classList.toggle('miss', !s); if (s && m.getAttribute('src') !== s) { m.onload = () => { if (this.tb) this.place(); }; m.src = s; } });
     const p = v.children[1]; if (v.children[0].nodeName === 'H1' && p && p.nodeName === 'P') p.classList.toggle('lead', p.textContent.length > 70);
     this.draw(); v.querySelectorAll('.fx').forEach(f => this.fxDraw(f));
@@ -87,14 +87,14 @@ class Component extends Tela {
   fns() { return this.viz && this.viz.querySelector(':scope>.fns'); }
   endB() { const f = this.fns(); return f ? f.previousElementSibling || this.viz : this.viz.lastElementChild || this.viz; }
   notes(sort) { // numera as notas na ordem em que aparecem no texto
-    const v = this.viz, F = this.fns(), n = {}; let k = 0; v.querySelectorAll('.fnr').forEach(r => { const f = r.dataset.f; n[f] = n[f] || ++k; r.textContent = n[f]; const d = F && [...F.children].find(p => p.dataset.f === f); r.title = d ? d.textContent.replace(/↩$/, '').trim() : 'Nota sem texto'; });
-    if (!F) return; [...F.children].forEach(p => { p.dataset.n = n[p.dataset.f] || '–'; if (!p.querySelector('.fnb')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fnb'; b.contentEditable = 'false'; b.dataset.a = 'fnb'; b.setAttribute('aria-label', 'Voltar ao texto'); b.title = 'Voltar ao texto'; b.textContent = '↩'; p.append(b); } });
+    const v = this.viz, F = this.fns(), n = {}; let k = 0; v.querySelectorAll('.fnr').forEach(r => { const f = r.dataset.f; n[f] = n[f] || ++k; r.textContent = n[f]; const d = F && [...F.children].find(p => p.dataset.f === f); r.title = d ? d.textContent.replace(/↩$/, '').trim() : diz('Nota sem texto'); });
+    if (!F) return; [...F.children].forEach(p => { p.dataset.n = n[p.dataset.f] || '–'; if (!p.querySelector('.fnb')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'fnb'; b.contentEditable = 'false'; b.dataset.a = 'fnb'; b.setAttribute('aria-label', diz('Voltar ao texto')); b.title = diz('Voltar ao texto'); b.textContent = '↩'; p.append(b); } });
     if (sort) [...F.children].sort((a, b) => (+a.dataset.n || 1e9) - (+b.dataset.n || 1e9)).forEach(p => F.append(p));
   }
   async fxDraw(f) {
-    const src = f.dataset.src, big = f.nodeName === 'FIGURE', box = big ? f.querySelector('.fo') : f, key = f._fx = src; if (!src.trim()) { box.textContent = 'Nova fórmula'; f.classList.add('vz'); return; }
-    try { const K = await katexLib(); if (f._fx !== key) return; box.innerHTML = K.renderToString(src, { displayMode: big, output: 'mathml', throwOnError: true, strict: 'ignore', trust: false }); f.classList.remove('bad', 'vz'); f.title = big ? '' : 'Clique para editar'; }
-    catch (e) { if (f._fx !== key) return; box.textContent = src; f.classList.remove('vz'); f.classList.add('bad'); f.title = 'A fórmula ainda não está completa'; }
+    const src = f.dataset.src, big = f.nodeName === 'FIGURE', box = big ? f.querySelector('.fo') : f, key = f._fx = src; if (!src.trim()) { box.textContent = diz('Nova fórmula'); f.classList.add('vz'); return; }
+    try { const K = await katexLib(); if (f._fx !== key) return; box.innerHTML = K.renderToString(src, { displayMode: big, output: 'mathml', throwOnError: true, strict: 'ignore', trust: false }); f.classList.remove('bad', 'vz'); f.title = big ? '' : diz('Clique para editar'); }
+    catch (e) { if (f._fx !== key) return; box.textContent = src; f.classList.remove('vz'); f.classList.add('bad'); f.title = diz('A fórmula ainda não está completa'); }
   }
   openFx(f, fresh) {
     if (!f) return; this.unhover(); this.fxEl = f; this.fxOld = fresh ? '' : f.dataset.src; const w = this.wrap.getBoundingClientRect(), b = f.getBoundingClientRect(), big = f.nodeName === 'FIGURE', W = Math.min(380, w.width - 16);
@@ -113,7 +113,7 @@ class Component extends Tela {
   async drawOne(f) {
     const box = f.querySelector('.dg'), src = f.dataset.src, key = f._key = this.theme() + (this.props.accent || '') + src;
     window.__mmAsset = u => this.assets[join(dirOf(this.path()), dec(u))]; try { const put = await mmDraw(box, src, this.theme(), this.props.accent || '#0A63D8'); if (f._key !== key || !box.isConnected) return; put(); mmTips(box, u => this.follow({ u })); f.classList.remove('bad'); if (this.tb) this.place(); }
-    catch (e) { if (f._key !== key) return; f.classList.add('bad'); box.textContent = /^(lib|Failed to fetch)/.test(e.message || '') ? 'Não foi possível carregar o desenho dos diagramas.' : 'Ainda não dá para desenhar este diagrama. Clique para corrigir o código.'; }
+    catch (e) { if (f._key !== key) return; f.classList.add('bad'); box.textContent = /^(lib|Failed to fetch)/.test(e.message || '') ? diz('Não foi possível carregar o desenho dos diagramas.') : diz('Ainda não dá para desenhar este diagrama. Clique para corrigir o código.'); }
   }
   // ---- diagramas: abrir no editor e guardar de volta no texto
   fences(md) { const r = []; let o = null; md.split('\n').forEach((l, i) => { if (!/^```/.test(l)) return; if (o) { o.b = i; if (o.mm) r.push(o); o = null; } else o = { a: i, mm: l.slice(3).trim() === 'mermaid' }; }); return r; }
@@ -146,7 +146,7 @@ class Component extends Tela {
   }
   readViz(hard) {
     const v = this.viz; if (!v) return;
-    v.querySelectorAll('.tasks>li').forEach(li => { if (!li.querySelector(':scope>input')) { const b = document.createElement('input'); b.type = 'checkbox'; b.contentEditable = 'false'; b.setAttribute('aria-label', 'Concluído'); li.prepend(b); } });
+    v.querySelectorAll('.tasks>li').forEach(li => { if (!li.querySelector(':scope>input')) { const b = document.createElement('input'); b.type = 'checkbox'; b.contentEditable = 'false'; b.setAttribute('aria-label', diz('Concluído')); li.prepend(b); } });
     if (v._b === null) { const d = document.createElement('div'); d.innerHTML = toHtml(v._a); v._b = toMd(d); }
     const m = junta(v._a, v._b, toMd(v)); v._md = m; this.save(m, hard);
   }
@@ -185,7 +185,7 @@ class Component extends Tela {
   made(ok) {
     const m = this.state.mk, el = this.mkEl; if (!m || m.done) return; m.done = true; const s = this.state, dir = m.kind === 'dir';
     if (!ok) { this.setState({ mk: null }); return; }
-    const n0 = (el ? el.value : '').replace(/[\\/:*?"<>|#]/g, ' ').replace(/\.(md|markdown)\s*$/i, '').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '') || (dir ? 'Nova pasta' : 'Sem título');
+    const n0 = (el ? el.value : '').replace(/[\\/:*?"<>|#]/g, ' ').replace(/\.(md|markdown)\s*$/i, '').replace(/\s+/g, ' ').replace(/^[. ]+|[. ]+$/g, '') || (dir ? diz('Nova pasta') : diz('Sem título'));
     const used = new Set(); s.docs.forEach(d => { used.add(d.p.toLowerCase()); if (dir) { let q = dirOf(d.p); while (q) { used.add(q.toLowerCase()); q = dirOf(q); } } }); s.dirs.forEach(d => used.add(d.toLowerCase()));
     const at = n => (m.dir ? m.dir + '/' : '') + n + (dir ? '' : '.md'); let k = 1, n = n0; while (used.has(at(n).toLowerCase())) n = n0 + ' ' + ++k;
     if (dir) { this.setState({ mk: null, dirs: [...s.dirs, at(n)], fresh: at(n) }); return; }
@@ -207,26 +207,27 @@ class Component extends Tela {
   links(i) { const d = this.state.docs[i], c = this.lc[i]; if (c && c.m === d.m) return c.l; return (this.lc[i] = { m: d.m, l: linksIn(d.m) }).l; }
   async load(list) {
     const F = [...list].filter(f => !/(^|\/)(\.[^/]+|node_modules)\//.test(f.webkitRelativePath)), md = F.filter(f => /\.(md|markdown)$/i.test(f.name)); if (!F.length) return;
-    if (!md.length) { this.setState({ note: 'Nenhum arquivo .md nessa pasta.', home: false }); return; }
+    if (!md.length) { this.setState({ note: diz('Nenhum arquivo .md nessa pasta.'), home: false }); return; }
     const cut = f => f.webkitRelativePath.split('/').slice(1).join('/') || f.name, docs = await Promise.all(md.map(async f => ({ p: cut(f), m: (await f.text()).replace(/^\ufeff/, '').replace(/\r\n?/g, '\n') })));
-    docs.sort((a, b) => a.p.localeCompare(b.p, 'pt-BR', { numeric: true })); this.assets = {};
+    docs.sort((a, b) => a.p.localeCompare(b.p, LOCAL, { numeric: true })); this.assets = {};
     F.forEach(f => { if (/\.(png|jpe?g|gif|webp|svg|avif)$/i.test(f.name)) this.assets[cut(f)] = URL.createObjectURL(f); });
     let cur = docs.findIndex(d => /^(início|inicio|index|readme|home)\.md$/i.test(d.p)); if (cur < 0) cur = Math.max(0, docs.findIndex(d => !d.p.includes('/')));
     const closed = {}; if (docs.length > 60) docs.forEach(d => { const k = dirOf(d.p); if (k) closed[k] = true; });
     this.un = {}; this.pos = {}; this.lc = {}; this.lv = null; this.cur_ = -1; if (this.viz) this.viz._i = -1;
-    this.setState({ docs, cur, hist: [cur], hi: 0, closed, dirs: [], mk: null, fresh: null, root: md[0].webkitRelativePath.split('/')[0] || (docs.length > 1 ? 'Arquivos' : nameOf(docs[0].p)), head: 0, ask: null, note: null, home: false });
+    this.setState({ docs, cur, hist: [cur], hi: 0, closed, dirs: [], mk: null, fresh: null, root: md[0].webkitRelativePath.split('/')[0] || (docs.length > 1 ? diz('Arquivos') : nameOf(docs[0].p)), head: 0, ask: null, note: null, home: false });
   }
   recents() {
     const s = this.state, D = 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15zM2.500 8.500h15', F = 'M11.500 2.500H6A1.500 1.500 0 0 0 4.500 4v12A1.500 1.500 0 0 0 6 17.500h8a1.500 1.500 0 0 0 1.500-1.500V6.500zM11.500 2.500v4h4M7.500 10.500h5M7.500 13.500h3.500';
-    const was = [...s.hist].reverse(), more = ['Viagens/Roteiro/Dia 2.md', 'Notas/Lista de leitura.md', 'Notas/Mais do Markdown.md', 'Início.md'].map(p => s.docs.findIndex(d => d.p === p)), n = s.docs.length;
-    return [{ d: D, name: s.root, sub: n + (n === 1 ? ' documento' : ' documentos'), run: () => this.setState({ home: false }) }, ...[...new Set([...was, ...more])].filter(i => s.docs[i]).slice(0, 5).map(i => ({ d: F, name: this.rot(s.docs[i].p), sub: [s.root, ...this.onde(s.docs[i].p).split('/').filter(Boolean)].join(' / '), run: () => this.open(i) }))];
+    const was = [...s.hist].reverse(), more = [diz('Viagens/Roteiro/Dia 2.md'), diz('Notas/Lista de leitura.md'), diz('Notas/Mais do Markdown.md'), diz('Início§documento') + '.md'].map(p => s.docs.findIndex(d => d.p === p)), n = s.docs.length;
+    return [{ d: D, name: s.root, sub: conta(n, '{0} documento', '{0} documentos'), run: () => this.setState({ home: false }) }, ...[...new Set([...was, ...more])].filter(i => s.docs[i]).slice(0, 5).map(i => ({ d: F, name: this.rot(s.docs[i].p), sub: [s.root, ...this.onde(s.docs[i].p).split('/').filter(Boolean)].join(' / '), run: () => this.open(i) }))];
   }
+  trocarIdioma(id) { let v = {}; try { v = JSON.parse(localStorage.getItem('lauda') || '{}'); } catch (e) { } v.idioma = id; localStorage.setItem('lauda', JSON.stringify(v)); location.reload(); }
   rows() {
     const s = this.state, C = this.capas(), out = [], node = () => ({ d: {}, f: [] }), root = node(), at = d => { let n = root; d.split('/').filter(Boolean).forEach(x => { n = n.d[x] || (n.d[x] = node()); }); return n; }, m = s.mk;
     s.docs.forEach((d, i) => { const n = at(dirOf(d.p)); if (!C.pasta.has(d.p)) n.f.push(i); }); s.dirs.forEach(at); if (m) at(m.dir);
     const flip = p => () => this.setState({ closed: { ...s.closed, [p]: !s.closed[p] } });
-    const row = o => out.push({ row: true, inp: false, turn: o.shut ? 'none' : 'rotate(90deg)', chev: !o.so && (o.dir || o.kids), exp: !o.so && (o.dir || o.kids) ? !o.shut : undefined, chevLabel: (o.shut ? 'Mostrar ' : 'Esconder ') + 'o que está em ' + o.name, addLabel: 'Criar dentro de ' + o.name, ...o, cls: 'rw' + (o.dir ? ' dir' : '') + (o.pg ? ' pg' : '') + (o.on ? ' on' : '') + (o.p === s.fresh ? ' fr' : ''), adCls: 'ad pop' + (this.pop() === 'new' && s.nw && s.nw.dir === o.p && o.dir ? ' op' : ''), style: { marginTop: o.dir && !o.lv ? 10 : 0, minHeight: o.dir ? 30 : 34, paddingLeft: o.lv * 16 + (!o.so && (o.dir || o.kids) ? 0 : 24) } });
-    const input = (k, lv) => out.push({ row: false, inp: true, hint: k === 'dir' ? 'Nome da pasta' : 'Nome do documento', style: { marginLeft: 16 + lv * 16, marginTop: 2, marginBottom: 2 } });
+    const row = o => out.push({ row: true, inp: false, turn: o.shut ? 'none' : 'rotate(90deg)', chev: !o.so && (o.dir || o.kids), exp: !o.so && (o.dir || o.kids) ? !o.shut : undefined, chevLabel: o.shut ? diz('Mostrar o que está em {0}', o.name) : diz('Esconder o que está em {0}', o.name), addLabel: diz('Criar dentro de {0}', o.name), ...o, cls: 'rw' + (o.dir ? ' dir' : '') + (o.pg ? ' pg' : '') + (o.on ? ' on' : '') + (o.p === s.fresh ? ' fr' : ''), adCls: 'ad pop' + (this.pop() === 'new' && s.nw && s.nw.dir === o.p && o.dir ? ' op' : ''), style: { marginTop: o.dir && !o.lv ? 10 : 0, minHeight: o.dir ? 30 : 34, paddingLeft: o.lv * 16 + (!o.so && (o.dir || o.kids) ? 0 : 24) } });
+    const input = (k, lv) => out.push({ row: false, inp: true, hint: k === 'dir' ? diz('Nome da pasta') : diz('Nome do documento'), style: { marginLeft: 16 + lv * 16, marginTop: 2, marginBottom: 2 } });
     const walk = (n, pre, lv) => {
       const here = m && m.dir === pre.slice(0, -1), mine = {};
       n.f.forEach(i => { const name = nameOf(s.docs[i].p), p = pre + name, sub = mine[name] ? null : n.d[name], on = i === s.cur, shut = !!s.closed[p]; mine[name] = 1; row({ name, p, lv, on, kids: !!sub, shut, cur: on ? 'page' : undefined, run: () => this.open(i), flip: flip(p), add: () => this.making('doc', p) }); if (sub && !shut) walk(sub, p + '/', lv + 1); });
@@ -255,7 +256,7 @@ class Component extends Tela {
   // ---- tabela: alças na borda, barra de ações e barras de "mais"
   hover(e) {
     const v = this.viz, T = e.target; if (!v || !T.closest || T.closest('.tc,.cpy,.pop') || e.buttons) return; const pre = T.closest('.doc pre');
-    if (pre !== this.cpEl) { this.cpEl = pre; if (pre) { const w = this.wrap.getBoundingClientRect(), b = pre.getBoundingClientRect(); this.setState({ cp: { x: w.right - b.right + 9, y: b.top - w.top + 9, lang: pre.dataset.fm ? null : 'Linguagem' } }); } else if (this.state.cp) this.setState({ cp: null }); }
+    if (pre !== this.cpEl) { this.cpEl = pre; if (pre) { const w = this.wrap.getBoundingClientRect(), b = pre.getBoundingClientRect(); this.setState({ cp: { x: w.right - b.right + 9, y: b.top - w.top + 9, lang: pre.dataset.fm ? null : diz('Linguagem') } }); } else if (this.state.cp) this.setState({ cp: null }); }
     const cell = T.closest('td,th'), x = e.clientX, y = e.clientY; let t = cell && cell.closest('table'), r, c;
     if (t && v.contains(t)) { r = cell.parentNode.rowIndex; c = cell.cellIndex; }
     else {
@@ -292,9 +293,9 @@ class Component extends Tela {
     const b = this.state.tb, o = this.state.open; if (!b || !this.tb) return [];
     const { t } = this.tb, out = [], mx = b.x + b.w / 2, my = b.y + b.h / 2, none = () => { };
     const grip = (k, label, style) => { const f = () => { this.openAt = Date.now(); this.setState({ open: k, pin: { x: mx, y: my } }); this.aim(k, this.tb); }; out.push({ label, cls: 'tc gr ' + k, style, run: f, enter: f, leave: none }); };
-    if (!o) { grip('col', 'Ações da coluna', { left: mx - 15, top: b.T - 6.5, width: 30, height: 13 }); grip('row', 'Ações da linha', { left: b.L - 6.5, top: my - 15, width: 13, height: 30 }); }
-    if (!o && b.near === 'b') out.push({ label: 'Nova linha no fim', cls: 'tc bar', style: { left: b.L, top: b.T + b.H + 5, width: b.W, height: 16 }, run: () => this.tableOp('row+', t, t.rows.length, 0, { r: t.rows.length, c: b.c, near: 'b' }), enter: none, leave: none });
-    if (!o && b.near === 'r') out.push({ label: 'Nova coluna no fim', cls: 'tc bar', style: { left: b.L + b.W + 5, top: b.T, width: 16, height: b.H }, run: () => this.tableOp('col+', t, 0, t.rows[0].cells.length, { r: b.r, c: 99, near: 'r' }), enter: none, leave: none });
+    if (!o) { grip('col', diz('Ações da coluna'), { left: mx - 15, top: b.T - 6.5, width: 30, height: 13 }); grip('row', diz('Ações da linha'), { left: b.L - 6.5, top: my - 15, width: 13, height: 30 }); }
+    if (!o && b.near === 'b') out.push({ label: diz('Nova linha no fim'), cls: 'tc bar', style: { left: b.L, top: b.T + b.H + 5, width: b.W, height: 16 }, run: () => this.tableOp('row+', t, t.rows.length, 0, { r: t.rows.length, c: b.c, near: 'b' }), enter: none, leave: none });
+    if (!o && b.near === 'r') out.push({ label: diz('Nova coluna no fim'), cls: 'tc bar', style: { left: b.L + b.W + 5, top: b.T, width: 16, height: b.H }, run: () => this.tableOp('col+', t, 0, t.rows[0].cells.length, { r: b.r, c: 99, near: 'r' }), enter: none, leave: none });
     return out;
   }
   tool(k, at, run) { const d = TOPS[k], del = d.op.endsWith('-') || d.op === 'del'; return { k, label: d.n, short: d.s, ...TI[k], cls: (this.state.act === k ? 'on2' : '') + (del ? ' rm' : ''), tone: del ? 'var(--red)' : 'var(--act)', run: () => { const h = at(); if (h) run(d, h, k); }, enter: () => this.aim(k, at()), leave: () => this.aim(this.state.open, this.tb) }; }
@@ -302,7 +303,7 @@ class Component extends Tela {
     const { tb: b, open: o, pin, act } = this.state; if (!b || !o || !this.tb) return { capOn: false, caps: [], capStyle: {}, tipOn: false, tipStyle: {}, tip: '' };
     const run = (d, h, k) => { this.tableOp(d.op, h.t, h.r + (d.r || 0), h.c + (d.c || 0), { r: h.r, c: h.c }); if (this.tb) this.aim(k, this.tb); }, W = 117, H = 38, col = o === 'col', w = col ? W : H, h = col ? H : W;
     const x = Math.max(2, Math.min(b.ww - w - 2, col ? pin.x - W / 2 : b.L + 7 - H)), y = col ? b.T + 7 - H : pin.y - W / 2, tip = TOPS[act];
-    return { capOn: true, capName: col ? 'Ações da coluna' : 'Ações da linha', caps: (col ? ['left', 'right', 'col-'] : ['up', 'down', 'row-']).map(k => { const b = this.tool(k, () => this.tb, run), early = ms => Date.now() - this.openAt < ms; return { ...b, move: () => { if (act !== k && !early(220)) b.enter(); }, run: () => { if (!early(320)) b.run(); } }; }), capStyle: { left: x, top: y, width: w, height: h, flexDirection: col ? 'row' : 'column', transformOrigin: col ? '50% 100%' : '100% 50%' }, capOut: () => { this.setState({ open: null }); this.aim(null); }, tipOn: !!tip, tip: tip ? tip.n : '', tipStyle: { left: Math.max(col ? 70 : 2, col ? x + w / 2 : x), top: y - 32, transform: col ? 'translateX(-50%)' : 'none' } };
+    return { capOn: true, capName: col ? diz('Ações da coluna') : diz('Ações da linha'), caps: (col ? ['left', 'right', 'col-'] : ['up', 'down', 'row-']).map(k => { const b = this.tool(k, () => this.tb, run), early = ms => Date.now() - this.openAt < ms; return { ...b, move: () => { if (act !== k && !early(220)) b.enter(); }, run: () => { if (!early(320)) b.run(); } }; }), capStyle: { left: x, top: y, width: w, height: h, flexDirection: col ? 'row' : 'column', transformOrigin: col ? '50% 100%' : '100% 50%' }, capOut: () => { this.setState({ open: null }); this.aim(null); }, tipOn: !!tip, tip: tip ? tip.n : '', tipStyle: { left: Math.max(col ? 70 : 2, col ? x + w / 2 : x), top: y - 32, transform: col ? 'translateX(-50%)' : 'none' } };
   }
   // tabela sob o cursor no modo código: linhas a..b, linha r e coluna c
   codeAt() {
@@ -368,7 +369,7 @@ class Component extends Tela {
       else { if (u) u.querySelectorAll(':scope>li>input').forEach(i => i.remove()); ex('insertUnorderedList'); if (k === 'task') { const c = this.block(), n = c && c.closest('ul'); if (n) n.className = 'tasks'; } }
       v.querySelectorAll('p>ul,p>ol,div:not(.dg)>ul,div:not(.dg)>ol').forEach(l => { const p = l.parentElement, r = s.getRangeAt(0), a = [r.startContainer, r.startOffset]; p.replaceWith(...p.childNodes); s.collapse(a[0], a[1]); });
     }
-    else if (k === 'code') ex('insertHTML', '<code>' + esc(t || 'código') + '</code>&nbsp;');
+    else if (k === 'code') ex('insertHTML', '<code>' + esc(t || diz('código')) + '</code>&nbsp;');
     else if (k === 'link') { ex('insertHTML', '<a href="' + esc(safe(url)) + '">' + esc(t || nameOf(dec(url))) + '</a>'); this.dress(); }
     this.readViz(true); this.sync();
   }
@@ -407,7 +408,7 @@ class Component extends Tela {
     if (k === 'cm') { if (txt) s.deleteFromDocument(); const el = this.drop('<div class="cm">' + (esc(txt).replace(/\n+/g, '<br>') || '<br>') + '</div>'); s.selectAllChildren(el); s.collapseToEnd(); this.see(el); }
     if (k === 'fold') {
       const r = s.rangeCount && s.getRangeAt(0), C = b && b.closest('.fbody') || v, T = txt && r ? [...C.children].filter(c => c.className !== 'fns' && r.intersectsNode(c)) : [], last = T[T.length - 1]; if (last) { s.collapse(last, last.childNodes.length); }
-      const el = this.drop('<details class="fold" open><summary>Título da seção</summary><div class="fbody"></div></details>'), B = el.lastElementChild; B.append(...T.filter(c => c.isConnected && !c.contains(el))); if (!B.children.length) B.append(newP()); s.selectAllChildren(el.firstElementChild); this.see(el);
+      const el = this.drop('<details class="fold" open><summary>' + diz('Título da seção') + '</summary><div class="fbody"></div></details>'), B = el.lastElementChild; B.append(...T.filter(c => c.isConnected && !c.contains(el))); if (!B.children.length) B.append(newP()); s.selectAllChildren(el.firstElementChild); this.see(el);
     }
     if (k === 'fn') { if (b && b.closest('pre,.cm,.fns')) return; this.addNote(); return; }
     if (k === 'fx') { const el = this.drop(figFx(txt.trim())); this.dress(); this.see(el); this.openFx(el, true); return; }
@@ -434,7 +435,7 @@ class Component extends Tela {
     const t = this.ta, v = t.value, a = t.selectionStart, b = t.selectionEnd, sel = v.slice(a, b), tag = { mark: 'mark', u: 'ins', sup: 'sup', sub: 'sub', kbd: 'kbd' }[k], put = (l, r) => { t.setRangeText(l + sel + r, a, b, 'end'); t.focus(); t.setSelectionRange(a + l.length, a + l.length + sel.length); this.save(t.value, true); };
     if (/^h\d$/.test(k)) { this.fmtCode(k); return; } if (tag) { put('<' + tag + '>', '</' + tag + '>'); return; } if (k === 'fxi') { put('$', '$'); return; }
     if (k === 'fn') { let n = 1; while (v.includes('[^' + n + ']')) n++; const m = v.slice(0, b) + '[^' + n + ']' + v.slice(b).replace(/\s*$/, ''), e = m + (/\n\[\^[^\]\n]+\]:[^\n]*$/.test(m) ? '\n' : '\n\n') + '[^' + n + ']: '; t.value = e + '\n'; t.focus(); t.setSelectionRange(e.length, e.length); this.save(t.value, true); t.scrollTop = t.scrollHeight; if (this.cb) this.cb.scrollTop = this.cb.scrollHeight; return; }
-    const body = sel.replace(/^\n+|\n+$/g, ''), X = { hr: ['---', '', ''], pb: [PBMD, '', ''], pre: ['```\n', body, '\n```'], fx: ['$$\n', body, '\n$$'], cm: ['<!-- ', body, ' -->'], fold: ['<details>\n<summary>', 'Título da seção', '</summary>\n\n' + (body || 'Texto') + '\n\n</details>'] }[k] || ['> [!' + k + ']\n> ', body.replace(/\n/g, '\n> '), ''];
+    const body = sel.replace(/^\n+|\n+$/g, ''), X = { hr: ['---', '', ''], pb: [PBMD, '', ''], pre: ['```\n', body, '\n```'], fx: ['$$\n', body, '\n$$'], cm: ['<!-- ', body, ' -->'], fold: ['<details>\n<summary>', diz('Título da seção'), '</summary>\n\n' + (body || diz('Texto')) + '\n\n</details>'] }[k] || ['> [!' + k + ']\n> ', body.replace(/\n/g, '\n> '), ''];
     if (body && k !== 'hr' && k !== 'pb') t.setRangeText('', a, b, 'start'); const x = X.join(''); this.blockCode(x); const i = t.value.lastIndexOf(x, t.selectionEnd); if (i >= 0 && k !== 'hr' && k !== 'pb') t.setSelectionRange(i + X[0].length, i + X[0].length + X[1].length);
   }
   setLang(id, name) { const p = this.lgEl; this.setState({ pop: null }); if (!p || !p.isConnected) return; const c = p.querySelector('code'), x = p.cloneNode(true); x.querySelectorAll('br').forEach(b => b.replaceWith('\n')); const t = x.textContent.replace(/\n$/, ''); if (id) { p.dataset.lang = id; p.dataset.n = name; } else { delete p.dataset.lang; delete p.dataset.n; } c.innerHTML = paint(t, id) + '\n'; this.readViz(true); }
@@ -518,7 +519,7 @@ class Component extends Tela {
       moreIns: on ? MORE.map(q => ({ label: q[1], d: q[2], hint: q[3], hintStyle: { fontSize: 13, color: 'var(--sub)', ...(/ /.test(q[3]) ? {} : { font: "500 12.500px 'JetBrains Mono', Consolas, monospace" }) }, tip: q[4], run: go(q[0]) })) : [],
       moreCo: on ? Object.keys(CO).map(k => ({ label: CO[k][0], i: CO[k][1], on: f.co === k, cls: f.co === k ? 'on' : '', dot: { width: 20, height: 20, flex: 'none', borderRadius: '50%', display: 'grid', placeItems: 'center', background: { NOTE: 'var(--ac)', TIP: '#12805C', IMPORTANT: '#7A4FD0', WARNING: '#B96A00', CAUTION: '#C8372D' }[k], color: '#fff', font: '700 12.500px/20px Inter, sans-serif' }, run: go(k) })) : [],
       moreTx: on ? MTX.map(q => ({ label: q[1], d: q[2], on: !!f[q[0]], cls: f[q[0]] ? 'on' : '', run: go(q[0]) })) : [],
-      moreH: on ? [4, 5, 6].map(n => ({ t: 'T' + n, label: 'Título ' + n, on: !!f['h' + n], cls: 'seg' + (f['h' + n] ? ' on' : ''), run: go('h' + n) })) : [],
+      moreH: on ? [4, 5, 6].map(n => ({ t: diz('T{0}', n), label: diz('Título {0}', n), on: !!f['h' + n], cls: 'seg' + (f['h' + n] ? ' on' : ''), run: go('h' + n) })) : [],
       popFx: pop === 'fx' && !!s.fx, fxStyle: s.fx ? { position: 'absolute', zIndex: 4, left: s.fx.x, top: s.fx.y, width: s.fx.W, boxSizing: 'border-box', padding: 12, borderRadius: 16, background: 'var(--pop)', backdropFilter: 'blur(24px)', boxShadow: 'var(--sh)' } : {}, fxRows: s.fx && s.fx.big ? 3 : 1, fxSyms: FXB.map(q => ({ label: q[0], t: q[1], run: () => this.fxPut(q[2]) })), fxInput: e => this.fxType(e.target.value), fxOk: () => { this.fxGo = true; this.setState({ pop: null }); },
       fxKey: e => { e.stopPropagation(); if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); this.fxGo = true; this.setState({ pop: null }); } if (e.key === 'Escape') { hush(e); if (this.fxEl) { this.fxEl.dataset.src = this.fxOld; this.fxDraw(this.fxEl); } this.setState({ pop: null }); } },
       popLang: pop === 'lang' && !!s.lg, lgStyle: s.lg ? { position: 'absolute', zIndex: 4, right: s.lg.x, top: s.lg.y, width: 348, maxWidth: 'calc(100% - 16px)', boxSizing: 'border-box', padding: 8, borderRadius: 14, background: 'var(--pop)', backdropFilter: 'blur(24px)', boxShadow: 'var(--sh)', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 2 } : {}, langs: pop === 'lang' ? LANGS.map(([id, label]) => { const x = this.lgEl && (this.lgEl.dataset.lang || ''), me = (id ? LG[x] || x : x) === (id ? label : ''); return { label, cls: me ? 'on' : '', run: () => this.setLang(id, label) }; }) : []
@@ -531,7 +532,7 @@ class Component extends Tela {
     const look = s.look || { st: this.props.look || 'editorial', size: 2, w: 'm' }, mw = { n: 580, m: 680, l: 840 }[look.w];
     const T = (k, label, d, txt) => ({ k, label, d, txt, cls: s.fmt[k] || pop === k ? 'on' : '', run: e => this.run(k, e) });
     const uniq = L => { const seen = {}; return L.filter(x => x.key !== undefined && !seen[x.key] && (seen[x.key] = 1)); };
-    const outs = outline ? uniq(this.links(s.cur).map(l => { const r = this.find(l); return r ? { key: r.i === s.cur ? undefined : 'd' + r.i, name: this.rot(s.docs[r.i].p), color: 'inherit', go: () => this.open(r.i, null, r.a) } : { key: 'x' + (l.w || l.u), name: nameOf(dec(l.w || l.u)) + ' (não existe)', color: 'var(--sub)', go: () => this.follow(l) }; })) : [];
+    const outs = outline ? uniq(this.links(s.cur).map(l => { const r = this.find(l); return r ? { key: r.i === s.cur ? undefined : 'd' + r.i, name: this.rot(s.docs[r.i].p), color: 'inherit', go: () => this.open(r.i, null, r.a) } : { key: 'x' + (l.w || l.u), name: diz('{0} (não existe)', nameOf(dec(l.w || l.u))), color: 'var(--sub)', go: () => this.follow(l) }; })) : [];
     const backs = outline ? s.docs.map((d, i) => i !== s.cur && this.links(i).some(l => { const r = this.find(l, d.p); return r && r.i === s.cur; }) ? { name: this.rot(d.p), go: () => this.open(i) } : null).filter(Boolean) : [];
     const linkDocs = s.linking && !/^https?:/i.test(s.lq || '') ? s.docs.map((d, i) => ({ d, i })).filter(({ d, i }) => i !== s.cur && d.p.toLowerCase().includes((s.lq || '').trim().toLowerCase())).slice(0, 5).map(({ d }) => ({ name: this.rot(d.p), sub: this.onde(d.p).replace(/\//g, ' / ') || s.root, run: () => this.applyLink(relTo(dirOf(P), d.p).replace(/[()]/g, c => c === '(' ? '%28' : '%29')) })) : [];
     const inCode = pop === 'table' && this.lnkCode ? this.codeAt() : null, here = pop === 'table' && viz && !this.lnkCode ? s.fmt.table ? this.here() || this.at : s.demo ? this.at : null : null; if (here) this.at = here;
@@ -544,47 +545,48 @@ class Component extends Tela {
       rightStyle: { flex: wide ? '1 1 0' : 'none', display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 2, minWidth: wide ? 200 : 0 },
       panesStyle: { position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: wide ? 'row' : 'column' },
       codeStyle: { isolation: 'isolate', flex: '1 1 0', minWidth: 0, minHeight: 0, overflowY: 'auto', background: split ? 'var(--side)' : 'var(--bg)', [wide ? 'borderRight' : 'borderBottom']: split ? '1px solid var(--line)' : '0' },
-      wrapStyle: { position: 'relative', maxWidth: mw, margin: '0 auto', padding: wide ? '44px 40px 140px' : '26px 24px 130px', '--fs': [15, 16, 17, 18.5, 20, 22][look.size] + 'px' }, look: look.st, eyebrow: (Q ? Q.split('/').join(' / ') + '  ·  ' : '') + Math.max(1, Math.round(words / 200)) + ' min de leitura',
+      wrapStyle: { position: 'relative', maxWidth: mw, margin: '0 auto', padding: wide ? '44px 40px 140px' : '26px 24px 130px', '--fs': [15, 16, 17, 18.5, 20, 22][look.size] + 'px' }, look: look.st, eyebrow: (Q ? Q.split('/').join(' / ') + '  ·  ' : '') + diz('{0} min de leitura', Math.max(1, Math.round(words / 200))),
       teclaBusca: TC('K'), headStyle: { height: 52, flex: 'none', display: 'flex', alignItems: 'center', gap: 2, padding: '0 0 0 10px', boxShadow: s.down && viz && !code || code ? '0 1px 0 var(--line)' : 'none', transition: 'box-shadow .2s', position: 'relative', zIndex: 3 },
       popLook: pop === 'look', lookCls: pop === 'look' ? 'pop on' : 'pop', toggleLook: () => this.setState({ pop: pop === 'look' ? null : 'look' }), sizeLabel: Math.round([15, 16, 17, 18.5, 20, 22][look.size] / 17 * 100) + '%', smaller: () => this.setState({ look: { ...look, size: Math.max(0, look.size - 1) } }), bigger: () => this.setState({ look: { ...look, size: Math.min(5, look.size + 1) } }),
-      looks: [['editorial', 'Editorial', "500 30px Newsreader, Georgia, serif"], ['moderno', 'Moderno', "700 27px Inter, sans-serif"], ['livro', 'Livro', "italic 500 30px Newsreader, Georgia, serif"]].map(([id, label, font]) => ({ label, on: look.st === id, cls: look.st === id ? 'on' : '', run: () => this.setState({ look: { ...look, st: id } }), aa: { font, height: 38, lineHeight: '38px' } })),
-      widths: [['n', 'Estreita'], ['m', 'Média'], ['l', 'Larga']].map(([id, label]) => ({ label, on: look.w === id, cls: 'seg' + (look.w === id ? ' on' : ''), run: () => this.setState({ look: { ...look, w: id } }) })),
+      looks: [['editorial', diz('Editorial'), "500 30px Newsreader, Georgia, serif"], ['moderno', diz('Moderno'), "700 27px Inter, sans-serif"], ['livro', diz('Livro'), "italic 500 30px Newsreader, Georgia, serif"]].map(([id, label, font]) => ({ label, on: look.st === id, cls: look.st === id ? 'on' : '', run: () => this.setState({ look: { ...look, st: id } }), aa: { font, height: 38, lineHeight: '38px' } })),
+      widths: [['n', diz('Estreita')], ['m', diz('Média')], ['l', diz('Larga')]].map(([id, label]) => ({ label, on: look.w === id, cls: 'seg' + (look.w === id ? ' on' : ''), run: () => this.setState({ look: { ...look, w: id } }) })),
       popMm: pop === 'mm', kinds: pop === 'mm' ? KINDS.map(k => ({ ...k, run: () => this.newDg(k.tpl) })) : [],
       dgOpen: !!s.dg, dgSrc: s.dg ? s.dg.src : '', dgName: this.rot(P), dgDocs: s.dg ? s.docs.filter((d, i) => i !== s.cur).map(d => ({ name: this.rot(d.p), sub: this.onde(d.p).replace(/\//g, ' / '), url: relTo(dirOf(P), d.p) })) : null, dgChange: x => this.setDg(x), dgClose: () => this.closeDg(),
       home: s.home ?? !!this.props.home, goHome: () => { this.unhover(); this.setState({ home: true, pop: null, ask: null, note: null, side: wide ? s.side : false }); }, pickFile: () => this.mdf && this.mdf.click(),
       homeNew: () => { this.setState({ home: false, side: wide && s.side !== false ? s.side : true }); this.making('doc', ''); }, recents: (s.home ?? this.props.home) ? this.recents() : [],
       rows: this.rows(), pickDir: () => this.dir && this.dir.click(), onDir: e => { this.load(e.target.files); e.target.value = ''; },
-      modes: [['visual', 'Visual'], ['codigo', 'Código'], ['dividido', 'Dividido']].map(([id, label]) => ({ label, on: mode === id, cls: 'seg' + (mode === id ? ' on' : ''), pick: () => { this.last = null; this.unhover(); this.setState({ mode: id, linking: false, pop: null, fmt: {} }, () => { this.over = id === 'codigo' ? 'code' : 'viz'; this.scrolled(this.over); }); } })),
+      modes: [['visual', diz('Visual')], ['codigo', diz('Código')], ['dividido', diz('Dividido')]].map(([id, label]) => ({ label, on: mode === id, cls: 'seg' + (mode === id ? ' on' : ''), pick: () => { this.last = null; this.unhover(); this.setState({ mode: id, linking: false, pop: null, fmt: {} }, () => { this.over = id === 'codigo' ? 'code' : 'viz'; this.scrolled(this.over); }); } })),
       heads: hs.map((h, i) => ({ ...(x => x ? { num: x[1], hasNum: true, text: x[2] } : { num: '', hasNum: false, text: h.text })(h.text.match(/^(\d+\.|\d+(?:\.\d+)+\.?)\s+(.+)$/)), pad: 10 + (h.lv - 1) * 12 + 'px', cls: i === s.head ? 'on' : '', go: () => this.go(i) })),
       outs, hasOuts: outs.length > 0, backs, hasBacks: backs.length > 0,
-      stats: words + (words === 1 ? ' palavra' : ' palavras') + '\n' + Math.max(1, Math.round(words / 200)) + ' min de leitura',
-      tools: [T('h1', 'Título 1', '', 'T1'), T('h2', 'Título 2', '', 'T2'), T('h3', 'Título 3', '', 'T3'),
-        T('b', 'Negrito (' + TC('B') + ')', 'M6 4h5a3 3 0 0 1 0 6H6zM6 10h6a3 3 0 0 1 0 6H6z'), T('i', 'Itálico (' + TC('I') + ')', 'M9 4h5M6 16h5M12 4L8 16'), T('s', 'Riscado', 'M4 10h12M13.500 6.500C13 5 11.700 4 10 4 8 4 6.500 5 6.500 7c0 1 .5 1.800 1.300 2.300M6.300 13c.4 1.800 1.800 3 3.700 3 2.200 0 3.800-1.200 3.800-3.200'),
-        T('code', 'Código', 'M7 6l-4 4 4 4M13 6l4 4-4 4'), T('link', 'Link', 'M8.500 11.500a3 3 0 0 0 4.300 0l3-3a3 3 0 0 0-4.300-4.300L10.500 5.200M11.500 8.500a3 3 0 0 0-4.300 0l-3 3a3 3 0 0 0 4.300 4.300l1-1'),
-        T('ul', 'Lista', 'M8 5.500h9M8 10h9M8 14.500h9M4 5.500h.01M4 10h.01M4 14.500h.01'), T('ol', 'Lista numerada', 'M9 5.500h8M9 10h8M9 14.500h8M3.500 4.500L5 3.800V8M3.500 12.500c.3-1 2-1 2 .1 0 1-2 1.600-2 2.900h2.200'), T('task', 'Tarefas', 'M4 4h12v12H4zM7 10l2.200 2.200L13 8'),
-        T('q', 'Citação', 'M8.500 6C6 6.500 4.500 8 4.500 11v2.500h4V10H6.300M16 6c-2.500.5-4 2-4 5v2.500h4V10h-2.200'), T('table', 'Tabela', 'M3.500 4.500h13v11h-13zM3.500 8.500h13M3.500 12h13M9 4.500v11'),
-        T('image', 'Imagem', 'M3.500 4.500h13v11h-13zM3.500 13l3.700-3.700 3 3 2-2 4.300 4.300M12.800 7.700h.01'), T('mm', 'Diagrama Mermaid', 'M7.500 3.500h5v4h-5zM3 12.500h5v4H3zM12 12.500h5v4h-5zM10 7.500V10M5.500 12.500V10h9v2.500'), T('more', 'Mais opções', 'M5.300 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0zM10.800 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0zM16.300 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0z')],
+      stats: conta(words, '{0} palavra', '{0} palavras') + '\n' + diz('{0} min de leitura', Math.max(1, Math.round(words / 200))),
+      tools: [T('h1', diz('Título 1'), '', diz('T1')), T('h2', diz('Título 2'), '', diz('T2')), T('h3', diz('Título 3'), '', diz('T3')),
+        T('b', diz('Negrito ({0})', TC('B')), 'M6 4h5a3 3 0 0 1 0 6H6zM6 10h6a3 3 0 0 1 0 6H6z'), T('i', diz('Itálico ({0})', TC('I')), 'M9 4h5M6 16h5M12 4L8 16'), T('s', diz('Riscado'), 'M4 10h12M13.500 6.500C13 5 11.700 4 10 4 8 4 6.500 5 6.500 7c0 1 .5 1.800 1.300 2.300M6.300 13c.4 1.800 1.800 3 3.700 3 2.200 0 3.800-1.200 3.800-3.200'),
+        T('code', diz('Código'), 'M7 6l-4 4 4 4M13 6l4 4-4 4'), T('link', diz('Link'), 'M8.500 11.500a3 3 0 0 0 4.300 0l3-3a3 3 0 0 0-4.300-4.300L10.500 5.200M11.500 8.500a3 3 0 0 0-4.300 0l-3 3a3 3 0 0 0 4.300 4.300l1-1'),
+        T('ul', diz('Lista'), 'M8 5.500h9M8 10h9M8 14.500h9M4 5.500h.01M4 10h.01M4 14.500h.01'), T('ol', diz('Lista numerada'), 'M9 5.500h8M9 10h8M9 14.500h8M3.500 4.500L5 3.800V8M3.500 12.500c.3-1 2-1 2 .1 0 1-2 1.600-2 2.900h2.200'), T('task', diz('Tarefas'), 'M4 4h12v12H4zM7 10l2.200 2.200L13 8'),
+        T('q', diz('Citação'), 'M8.500 6C6 6.500 4.500 8 4.500 11v2.500h4V10H6.300M16 6c-2.500.5-4 2-4 5v2.500h4V10h-2.200'), T('table', diz('Tabela'), 'M3.500 4.500h13v11h-13zM3.500 8.500h13M3.500 12h13M9 4.500v11'),
+        T('image', diz('Imagem'), 'M3.500 4.500h13v11h-13zM3.500 13l3.700-3.700 3 3 2-2 4.300 4.300M12.800 7.700h.01'), T('mm', diz('Diagrama Mermaid'), 'M7.500 3.500h5v4h-5zM3 12.500h5v4H3zM12 12.500h5v4h-5zM10 7.500V10M5.500 12.500V10h9v2.500'), T('more', diz('Mais opções'), 'M5.300 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0zM10.800 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0zM16.300 10a.8.800 0 1 1-1.600 0 .8.800 0 0 1 1.600 0z')],
       ...this.moreVals(pop, s),
       hits: hits.map((h, k) => ({ ...h, cls: k === s.sel ? 'on' : '', go: () => this.open(h.i, h.line) })), noHits: finding && !hits.length,
       linking: !!s.linking, notLinking: !s.linking, keep: e => e.preventDefault(), applyLink: () => this.applyLink(), onLinkText: e => this.setState({ lq: e.target.value }),
       hasLinkDocs: linkDocs.length > 0, linkDocs,
       linkKey: e => { if (e.key === 'Enter') { e.preventDefault(); this.applyLink(); } if (e.key === 'Escape') { hush(e); this.setState({ linking: false, lq: '' }); } },
-      popTable: pop === 'table', popImage: pop === 'image', gridLabel: s.gr ? s.gr + (s.gr === 1 ? ' linha × ' : ' linhas × ') + s.gc + (s.gc === 1 ? ' coluna' : ' colunas') : here || inCode ? 'Nova tabela' : 'Escolha o tamanho',
-      grid: pop === 'table' ? Array.from({ length: 100 }, (_, k) => { const r = (k / 10 | 0) + 1, c = k % 10 + 1; return { cls: 'cell' + (r <= s.gr && c <= s.gc ? ' on' : ''), label: r + ' por ' + c, tab: r === Math.max(1, s.gr) && c === Math.max(1, s.gc) ? 0 : -1, over: () => this.setState({ gr: r, gc: c }), run: () => this.insert('table', r, c) }; }) : [],
+      popTable: pop === 'table', popImage: pop === 'image', gridLabel: s.gr ? conta(s.gr, '{0} linha', '{0} linhas') + ' × ' + conta(s.gc, '{0} coluna', '{0} colunas') : here || inCode ? diz('Nova tabela') : diz('Escolha o tamanho'),
+      grid: pop === 'table' ? Array.from({ length: 100 }, (_, k) => { const r = (k / 10 | 0) + 1, c = k % 10 + 1; return { cls: 'cell' + (r <= s.gr && c <= s.gc ? ' on' : ''), label: diz('{0} por {1}', r, c), tab: r === Math.max(1, s.gr) && c === Math.max(1, s.gc) ? 0 : -1, over: () => this.setState({ gr: r, gc: c }), run: () => this.insert('table', r, c) }; }) : [],
       gridKey: e => { const d = { ArrowRight: [0, 1], ArrowLeft: [0, -1], ArrowDown: [1, 0], ArrowUp: [-1, 0] }[e.key]; if (!d) return; e.preventDefault(); const f = x => Math.min(10, Math.max(1, x)), r = f(s.gr + d[0]), c = f(s.gc + d[1]), G = e.currentTarget; this.setState({ gr: r, gc: c }, () => { const b = G.querySelectorAll('button')[(r - 1) * 10 + c - 1]; b && b.focus(); }); },
-      inTable: !!(here || inCode), tableOps: here || inCode ? [{ name: 'Linha', L: ['up', 'down', 'row-'].map(tool) }, { name: 'Coluna', L: ['left', 'right', 'col-'].map(tool) }] : [], tableDel: tool('del-'),
+      inTable: !!(here || inCode), tableOps: here || inCode ? [{ name: diz('Linha§tabela'), L: ['up', 'down', 'row-'].map(tool) }, { name: diz('Coluna'), L: ['left', 'right', 'col-'].map(tool) }] : [], tableDel: tool('del-'),
 tmStyle: { display: 'flex', flexDirection: s.w < 556 ? 'column' : 'row', gap: 16, ...(s.w < 556 ? { maxHeight: 'calc(100vh - 190px)', overflowY: 'auto' } : {}) }, tmSide: { display: 'flex', flexDirection: 'column', boxSizing: 'border-box', width: 243, flex: 'none', ...(s.w < 556 ? { order: -1 } : { borderLeft: '1px solid var(--line)', paddingLeft: 14 }) },
       pickFile: () => this.file && this.file.click(), onFile: e => { this.addImages(e.target.files); e.target.value = ''; }, addUrl: () => { const u = this.urlEl && this.urlEl.value.trim(); if (u) this.insert('image', encodeURI(dec(safe(u))).replace(/[()]/g, c => c === '(' ? '%28' : '%29'), nameOf(dec(u)).replace(/\.\w+$/, '')); }, urlKey: e => { if (e.key === 'Enter') { e.preventDefault(); const u = e.target.value.trim(); if (u) this.insert('image', encodeURI(dec(safe(u))), nameOf(dec(u)).replace(/\.\w+$/, '')); } },
-      tcs: this.tableBtns(), ...this.capsule(), hot: s.hot || {}, hasHot: !!s.hot && viz, tableMove: e => this.hover(e), tableOut: () => { this.unhover(); this.cpEl = null; if (s.cp) this.setState({ cp: null }); }, hasCp: !!s.cp, cpLang: s.cp && s.cp.lang || '', pickLang: () => this.pickLang(), cpText: s.cp && s.cp.ok ? 'Copiado' : 'Copiar', cpStyle: s.cp ? { right: s.cp.x, top: s.cp.y } : {}, copy: e => this.copy(e),
-      asking: !!(s.ask || s.note), askText: s.ask ? '“' + nameOf(s.ask) + '” ainda não existe.' : s.note, canCreate: !!s.ask, askYes: () => this.create(s.ask), askNo: () => this.setState({ ask: null, note: null }),
+      tcs: this.tableBtns(), ...this.capsule(), hot: s.hot || {}, hasHot: !!s.hot && viz, tableMove: e => this.hover(e), tableOut: () => { this.unhover(); this.cpEl = null; if (s.cp) this.setState({ cp: null }); }, hasCp: !!s.cp, cpLang: s.cp && s.cp.lang || '', pickLang: () => this.pickLang(), cpText: s.cp && s.cp.ok ? diz('Copiado') : diz('Copiar'), cpStyle: s.cp ? { right: s.cp.x, top: s.cp.y } : {}, copy: e => this.copy(e),
+      asking: !!(s.ask || s.note), askText: s.ask ? diz('“{0}” ainda não existe.', nameOf(s.ask)) : s.note, canCreate: !!s.ask, askYes: () => this.create(s.ask), askNo: () => this.setState({ ask: null, note: null }),
       down: e => { if (s.open && !e.target.closest('.tc')) this.unhover(); if (s.hot && pop && !e.target.closest('.pop')) this.aim(null); if ((pop || s.linking) && !e.target.closest('.pop,[role=toolbar]')) this.setState({ pop: null, linking: false, lq: '' }); },
+      idiomaNome: DIC._nome, idiomas: Object.keys(IDIOMAS_).map(id => ({ id, nome: IDIOMAS_[id]._nome, on: id === IDIOMA })), mudaIdioma: e => this.trocarIdioma(e.target.value),
       toggleSide: () => { this.unhover(); this.setState({ side: !side }); }, toggleOut: () => { this.unhover(); this.setState({ out: !outline }); }, toggleTheme: () => this.setState({ theme: theme === 'dark' ? 'light' : 'dark' }),
       openFind: () => this.setState({ finding: true, q: '', sel: 0 }), closeFind: () => this.setState({ finding: false, q: '' }), onQuery: e => this.setState({ q: e.target.value, sel: 0 }),
       findKey: e => { const n = hits.length; if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (n) this.setState({ sel: (s.sel + (e.key === 'ArrowDown' ? 1 : n - 1)) % n }); } if (e.key === 'Enter' && hits[s.sel]) { e.preventDefault(); this.open(hits[s.sel].i, hits[s.sel].line); } },
       onKey: e => { if (s.dg) return; if (s.home ?? this.props.home) { if (e.key === 'Escape' && s.home) { hush(e); this.setState({ home: false }); } return; } if (mod(e) && e.key.toLowerCase() === 'k') { e.preventDefault(); this.setState({ finding: true, q: '', sel: 0 }); } const lado = MAC ? e.metaKey && { '[': -1, ']': 1 }[e.key] : e.altKey && { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (lado) { e.preventDefault(); this.step(lado); } if (e.key === 'Escape' && (finding || pop || s.ask || s.note)) { hush(e); this.setState(finding ? { finding: false, q: '' } : { pop: null, ask: null, note: null }); } },
       back: () => this.step(-1), fwd: () => this.step(1), noBack: s.hi === 0, noFwd: s.hi >= s.hist.length - 1, backOp: s.hi === 0 ? .35 : 1, fwdOp: s.hi >= s.hist.length - 1 ? .35 : 1,
-newDoc: () => this.making('doc', dirOf(P)), newTip: 'Novo documento em ' + (dirOf(P) ? dirOf(P).split('/').join(' / ') : s.root), addRoot: e => this.menuNew(e, ''), rootCls: 'pop addr' + (pop === 'new' && s.nw && !s.nw.dir ? ' op' : ''),
-      popNew: pop === 'new' && !!s.nw, newStyle: { position: 'absolute', zIndex: 7, boxSizing: 'border-box', width: 210, padding: 6, borderRadius: 13, background: 'var(--pop)', backdropFilter: 'blur(24px)', boxShadow: 'var(--sh)', display: 'flex', flexDirection: 'column', left: s.nw ? s.nw.x : 0, top: s.nw ? s.nw.y : 0 }, newIn: s.nw ? 'Criar em ' + (s.nw.dir ? s.nw.dir.split('/').pop() : s.root) : '', newItems: s.nw ? [['doc', 'Documento', 'M12 3H6.500a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V6.500zM12 3v3.500h3.500'], ['dir', 'Pasta', 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15z']].map(([k, label, d]) => ({ label, d, run: () => this.making(k, s.nw.dir) })) : [],
+newDoc: () => this.making('doc', dirOf(P)), newTip: diz('Novo documento em {0}', dirOf(P) ? dirOf(P).split('/').join(' / ') : s.root), addRoot: e => this.menuNew(e, ''), rootCls: 'pop addr' + (pop === 'new' && s.nw && !s.nw.dir ? ' op' : ''),
+      popNew: pop === 'new' && !!s.nw, newStyle: { position: 'absolute', zIndex: 7, boxSizing: 'border-box', width: 210, padding: 6, borderRadius: 13, background: 'var(--pop)', backdropFilter: 'blur(24px)', boxShadow: 'var(--sh)', display: 'flex', flexDirection: 'column', left: s.nw ? s.nw.x : 0, top: s.nw ? s.nw.y : 0 }, newIn: s.nw ? diz('Criar em {0}', s.nw.dir ? s.nw.dir.split('/').pop() : s.root) : '', newItems: s.nw ? [['doc', diz('Documento'), 'M12 3H6.500a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2V6.500zM12 3v3.500h3.500'], ['dir', diz('Pasta'), 'M2.500 15V5.500A1.500 1.500 0 0 1 4 4h3.500l2 2H16a1.500 1.500 0 0 1 1.500 1.500V15a1.500 1.500 0 0 1-1.500 1.500H4A1.500 1.500 0 0 1 2.500 15z']].map(([k, label, d]) => ({ label, d, run: () => this.making(k, s.nw.dir) })) : [],
       mkKey: e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); this.made(true); } if (e.key === 'Escape') { hush(e); this.made(false); } }, mkBlur: e => this.made(!!e.target.value.trim()),
       asideStyle: { width: s.w >= 1280 ? 256 : 216, flex: 'none', padding: '40px 16px 20px 0', display: 'flex', flexDirection: 'column', gap: 2, overflowY: 'auto', boxSizing: 'border-box' },
       onViz: e => this.vizInput(e), vizKey: e => this.vizKey(e), sync: e => { if (!e || !e.target.closest('textarea,button,.mm')) this.sync(); }, vizClick: e => this.vizClick(e),

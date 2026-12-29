@@ -1,7 +1,7 @@
 [package]
 name = "lauda"
 version = "0.1.0"
-description = "Editor de Markdown leve para Windows, Mac e Linux"
+description = "Light Markdown editor for Windows, Mac and Linux"
 edition = "2021"
 license = "GPL-3.0-only"
 

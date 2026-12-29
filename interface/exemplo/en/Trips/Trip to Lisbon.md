@@ -39,3 +39,5 @@ flowchart LR
 - Pastéis de Belém, right when it opens
 - Campo de Ourique market
 - A small tavern with no menu at the door
+
+> If you have not seen Lisbon, you have not seen a thing of beauty.

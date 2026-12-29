@@ -3,14 +3,10 @@
 const fs = require('fs'), os = require('os'), path = require('path'), { spawn, execFileSync } = require('child_process');
 const L = process.argv[2] === 'pt' ? 'pt' : 'en', RAIZ = path.join(__dirname, '..'), BASE = fs.mkdtempSync(path.join(os.tmpdir(), 'fotos-'));
 const T = L === 'en'
-  ? { nome: 'Notebook', viagem: 'Trips/Trip to Lisbon.md', levar: 'Trips/What to pack.md', guia: 'Notes/Markdown guide.md', mais: 'Notes/More Markdown.md', fluxo: 'Notes/Order flow.md', antes: 'Before leaving', chuva: 'What if it rains?', bloco: 'Code block', texto: 'Text' }
-  : { nome: 'Caderno', viagem: 'Viagens/Viagem a Lisboa.md', levar: 'Viagens/O que levar.md', guia: 'Notas/Guia de Markdown.md', mais: 'Notas/Mais do Markdown.md', fluxo: 'Notas/Exemplos de diagramas.md', antes: 'Antes de sair', chuva: 'E se chover?', bloco: 'Bloco de código', texto: 'Texto' };
-const D = path.join(BASE, T.nome), grava = (p, m) => { p = path.join(D, p); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, m); };
-if (L === 'en') fs.cpSync(path.join(__dirname, 'caderno-en'), D, { recursive: true });
-else { // o caderno em português é o exemplo que vem no app
-  const docs = new Function('MAC', 'TC', fs.readFileSync(path.join(RAIZ, 'interface/js/exemplo.js'), 'utf8') + '\nreturn DOCS')(false, k => 'Ctrl ' + k);
-  docs.forEach(d => grava(d.p, d.m)); grava('Viagens/imagens/eletrico-28.svg', fs.readFileSync(path.join(RAIZ, 'interface/exemplo.svg')));
-}
+  ? { nome: 'Notebook', viagem: 'Trips/Trip to Lisbon.md', levar: 'Trips/What to pack.md', guia: 'Notes/Markdown guide.md', mais: 'Notes/More Markdown.md', fluxo: 'Notes/Diagram examples.md', imagem: 'Trips/images/tram-28.svg', antes: 'Before leaving', chuva: 'What if it rains?', bloco: 'Code block', texto: 'Text' }
+  : { nome: 'Caderno', viagem: 'Viagens/Viagem a Lisboa.md', levar: 'Viagens/O que levar.md', guia: 'Notas/Guia de Markdown.md', mais: 'Notas/Mais do Markdown.md', fluxo: 'Notas/Exemplos de diagramas.md', imagem: 'Viagens/imagens/eletrico-28.svg', antes: 'Antes de sair', chuva: 'E se chover?', bloco: 'Bloco de código', texto: 'Texto' };
+const D = path.join(BASE, T.nome); fs.cpSync(path.join(RAIZ, 'interface/exemplo', L), D, { recursive: true }); // o mesmo caderno de exemplo que vem no app
+fs.mkdirSync(path.dirname(path.join(D, T.imagem))); fs.copyFileSync(path.join(RAIZ, 'interface/exemplo.svg'), path.join(D, T.imagem));
 process.env.FOTOS = process.env.FOTOS || path.join(BASE, 'fotos'); process.env.GDK_SCALE = '2';
 const CORTE = { imagem: 192, tabela: 114 }; // onde começa, na altura da janela, o recorte das fotos só do texto
 (async () => {
@@ -22,7 +18,7 @@ const CORTE = { imagem: 192, tabela: 114 }; // onde começa, na altura da janela
       const topo = () => ex(txt => [...document.querySelectorAll('.doc h2')].find(x => x.textContent.trim() === txt).getBoundingClientRect().top, txt);
       const y = await topo(); await ex(d => { __app.vb.scrollTop += d; }, y - 120); await w(500); CORTE[f] = Math.min(340, Math.round(await topo()) - 38); await foto(f);
     };
-    await est({ theme: 'light' }); await ex(d => { __app.abrir(d); }, D); await w(1500); console.log(JSON.stringify(await ex(() => [innerWidth, innerHeight, devicePixelRatio])));
+    await require('../testes/app/trocar-idioma.js')(ex, L); await est({ theme: 'light' }); await ex(d => { __app.abrir(d); }, D); await w(1500); console.log(JSON.stringify(await ex(() => [innerWidth, innerHeight, devicePixelRatio])));
     await abre(T.viagem); await foto('geral'); await est({ theme: 'dark' }); await w(1200); await foto('escuro'); await est({ theme: 'light', side: false, out: false }); await w(900); await foto('imagem');
     await parte(T.antes, 'tarefas'); await parte(T.chuva, 'desenho');
     await abre(T.levar); await hover('.doc tbody tr:nth-child(2) td:nth-child(2)'); await hover('.tc.gr.col'); await w(500); await foto('tabela');

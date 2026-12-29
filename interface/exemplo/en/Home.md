@@ -14,4 +14,4 @@ This notebook is a folder of `.md` files linked to each other. Click a link to o
 - [[Sourdough bread]]
 - [[Markdown guide]]
 - [[More Markdown]]
-- [[Order flow]]
+- [[Diagram examples]]

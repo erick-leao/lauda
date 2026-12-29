@@ -51,6 +51,7 @@ Claro e escuro, com três estilos de leitura.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
 - Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
 - Tema claro e escuro e três estilos de leitura.
+- Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.
 
 Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto.
 
@@ -82,8 +83,14 @@ O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-
 | `interface/telas` | A marcação das telas |
 | `interface/js` | `principal.js` (editor), `diagrama.js` (editor de diagramas), `markdown.js` (lê e escreve Markdown), `juntar.js` (muda só o trecho editado), `app.js` (arquivos e janela) |
 | `interface/estilos` | Os estilos |
+| `interface/idiomas` | As traduções, um arquivo por idioma |
+| `interface/exemplo` | O caderno de exemplo, em cada idioma |
 | `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `ferramentas` | `montar.js` junta a interface em `dist/`; `fotos.js` tira as fotos desta página |
+
+## Traduzir
+
+Os textos no código estão em português, e cada arquivo de `interface/idiomas` leva esses textos para outro idioma. Para criar um, copie o `en.json` com o código do idioma (`es.json`, por exemplo), troque `_nome` (o nome dele) e `_local` e traduza os valores. O `npm run teste` aponta o que faltar.
 
 ## Bibliotecas
 

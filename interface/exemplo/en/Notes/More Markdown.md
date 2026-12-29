@@ -32,4 +32,12 @@ $$
 
 </details>
 
+---
+
+The line above divides the page. The one below starts a new sheet when printing.
+
+<div style="page-break-after: always"></div>
+
+<!-- Review this part before sending -->
+
 [^1]: Click the number to come here, and the arrow to go back.

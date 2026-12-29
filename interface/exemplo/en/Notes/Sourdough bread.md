@@ -1,11 +1,15 @@
 # Sourdough bread
 
+## Ingredients
+
 | Item | Amount |
 | --- | ---: |
 | Wheat flour | 500 g |
 | Water | 350 g |
 | Active starter | 100 g |
 | Salt | 10 g |
+
+## Method
 
 1. Mix the flour and the water and wait 40 minutes.
 2. Add the starter and the salt.

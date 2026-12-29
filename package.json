@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "GPL-3.0-only",
-  "description": "Editor de Markdown leve para Windows, Mac e Linux",
+  "description": "Light Markdown editor for Windows, Mac and Linux",
   "scripts": {
     "montar": "node ferramentas/montar.js",
     "teste": "node --test \"testes/unidade/*.test.js\"",

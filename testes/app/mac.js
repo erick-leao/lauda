@@ -1,5 +1,5 @@
 // O que só existe no Mac: botões do sistema, barra de menus, ⌘, nomes com acento do Finder, abrir pelo Finder e encerrar.
-const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process'), idioma = require('./trocar-idioma.js');
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = p => fs.readFileSync(path.join(D, p), 'utf8');
 fs.writeFileSync(D + '/Início.md'.normalize('NFD'), '# Início\n\nVeja [a ação](Ação.md).\n'); fs.writeFileSync(D + '/Ação.md'.normalize('NFD'), '# Ação\n\nTexto\n'); fs.writeFileSync(D + '/outro.md', '# Outro\n\nFim\n');
 module.exports = () => require('./driver-mac.js')('mac', async t => {
@@ -9,6 +9,7 @@ module.exports = () => require('./driver-mac.js')('mac', async t => {
   const j = await rq({ faz: 'janela' }), meio = j.botoes.map(([x, y, l, a]) => [x, Math.round(y + a / 2)]);
   ok('botões do sistema no meio do topo', j.botoes.length === 3 && meio.every(b => Math.abs(b[1] - 26) <= 1.5) && Math.abs(meio[0][0] - 18) <= 1, j.botoes);
   ok('sem os botões do Windows', await ex(() => getComputedStyle(document.querySelector('.jans')).display) === 'none');
+  await idioma(ex, 'en'); const mi = await menu(); ok('barra de menus em inglês', mi.map(x => x[0]).join() === 'Lauda,File,Edit,View,Window', mi); await idioma(ex, 'pt');
   const m = await menu(); ok('barra de menus em português', m.map(x => x[0]).join() === 'Lauda,Arquivo,Editar,Visualizar,Janela', m);
   await ex(d => { __app.abrir(d); }, D); await w(800); let s = await st();
   ok('nomes com acento', s.docs.join() === 'Ação.md,Início.md,outro.md' && s.cur === 'Início.md', s);

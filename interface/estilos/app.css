@@ -14,3 +14,4 @@ html,body{height:100%;margin:0;overflow:hidden}
 .mac .topo{height:auto!important;flex-wrap:wrap;padding:8px 10px 4px 11px!important;row-gap:6px!important}
 .mac .topo::before{content:"";flex:1 0 calc(100% - 82px)}
 .mac .topo>button:first-child,.mac .topo>strong{order:1}
+.home .idi{position:relative;display:flex;align-items:center;gap:7px;height:36px;padding:0 10px;margin-right:4px;border-radius:8px;font-size:13px;font-weight:500;color:var(--ink)}.home .idi:hover{background:var(--fill)}.home .idi:focus-within{outline:2px solid var(--act);outline-offset:-2px}.home .idi svg{flex:none;pointer-events:none}.home .idi select{appearance:none;-webkit-appearance:none;border:0;font:inherit;margin:0;position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}

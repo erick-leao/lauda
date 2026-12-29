@@ -4,6 +4,7 @@
 //   {{a.b}}                         valor calculado em renderVals()
 //   <se teste="{{ x }}">            só aparece quando x vale
 //   <cada lista="{{ xs }}" item="x"> repete para cada item
+// O texto fixo das telas passa por diz(), que procura a tradução em interface/idiomas (ver interface/js/base.js).
 const fs = require('fs'), path = require('path');
 const RAIZ = path.join(__dirname, '..'), UI = path.join(RAIZ, 'interface'), DIST = path.join(RAIZ, 'dist'), NM = path.join(RAIZ, 'node_modules');
 const le = (...p) => fs.readFileSync(path.join(...p), 'utf8');
@@ -38,10 +39,17 @@ function arvore(t) {
 }
 const nome = (p, loc) => { p = p.trim(); if (/^(true|false|null)$/.test(p)) return p; const [a, ...r] = p.split('.'); return (loc.includes(a) ? a : '$.' + a) + r.map(x => '?.' + x).join(''); };
 const partes = (v, loc) => v.split(/(\{\{[^}]*\}\})/).filter(Boolean).map(x => x.startsWith('{{') ? nome(x.slice(2, -2), loc) : JSON.stringify(ent(x)));
+// texto que a pessoa lê: vira diz("Novo em {0}", $.root)
+const MARCAS = new Set(['Lauda', 'Aa', 'Ag']), LIDOS = new Set(['aria-label', 'title', 'placeholder', 'alt']), usados = [];
+const texto = (v, loc) => {
+  const P = v.split(/(\{\{[^}]*\}\})/).filter(Boolean), args = []; let k = ''; P.forEach(x => { if (x.startsWith('{{')) { k += '{' + args.length + '}'; args.push(nome(x.slice(2, -2), loc)); } else k += ent(x); });
+  if (!/\p{L}{2}/u.test(k) || MARCAS.has(k.trim())) return null;
+  usados.push(k); return `diz(${[JSON.stringify(k), ...args]})`;
+};
 const valor = (v, loc) => { const so = /^\s*\{\{([^}]*)\}\}\s*$/.exec(v); return so ? nome(so[1], loc) : v.includes('{{') ? `[${partes(v, loc)}].join("")` : JSON.stringify(ent(v)); };
 const filhos = (k, loc) => k.map(x => gera(x, loc)).filter(Boolean).join(',');
 function gera(e, loc) {
-  if (typeof e === 'string') { const t = e.replace(/\s*\n\s*/g, ''); return t ? partes(t, loc).join(',') : ''; }
+  if (typeof e === 'string') { const t = e.replace(/\s*\n\s*/g, ''); return t ? texto(t, loc) || partes(t, loc).join(',') : ''; }
   const A = Object.fromEntries(e.a);
   if (e.n === 'se') return `(${valor(A.teste, loc)})?$h($G,null,${filhos(e.k, loc)}):null`;
   if (e.n === 'cada') return `(${valor(A.lista, loc)}||[]).map(${A.item}=>$h($G,null,${filhos(e.k, [...loc, A.item])}))`;
@@ -50,7 +58,7 @@ function gera(e, loc) {
     if (v === undefined) return JSON.stringify(n) + ':true';
     if (comp) return camelo(n) + ':' + valor(v, loc);
     if (/^(spellcheck|contenteditable)$/i.test(n)) return `${n.toLowerCase()}:String(${valor(v, loc)})`;
-    return JSON.stringify(n === 'onDoubleClick' ? 'onDblClick' : n) + ':' + valor(v, loc);
+    return JSON.stringify(n === 'onDoubleClick' ? 'onDblClick' : n) + ':' + (LIDOS.has(n) && texto(v, loc) || valor(v, loc));
   });
   return `$h(${comp ? e.n : JSON.stringify(e.n)},{${props}}${e.k.length ? ',' + filhos(e.k, loc) : ''})`;
 }
@@ -67,14 +75,20 @@ const FONTES = [
 fs.rmSync(DIST, { recursive: true, force: true }); fs.mkdirSync(path.join(DIST, 'fontes'), { recursive: true });
 const face = FONTES.map(([f, pac, arq, estilo, peso, uni]) => { fs.copyFileSync(path.join(NM, pac, 'files', arq + '.woff2'), path.join(DIST, 'fontes', arq + '.woff2')); return `@font-face{font-family:'${f}';font-style:${estilo};font-weight:${peso};font-display:block;src:url(fontes/${arq}.woff2) format('woff2')${uni ? ';unicode-range:' + uni : ''}}`; });
 
+// ---- idiomas e caderno de exemplo
+const pasta = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? pasta(path.join(d, e.name)) : [path.join(d, e.name)]);
+const IDIOMAS = Object.fromEntries(fs.readdirSync(path.join(UI, 'idiomas')).sort().map(f => [f.replace('.json', ''), JSON.parse(le(UI, 'idiomas', f))]));
+const EXEMPLO = Object.fromEntries(fs.readdirSync(path.join(UI, 'exemplo')).map(l => { const d = path.join(UI, 'exemplo', l); return [l, pasta(d).map(f => ({ p: path.relative(d, f).split(path.sep).join('/').normalize('NFC'), m: le(f).replace(/\r\n/g, '\n') })).sort((a, b) => a.p.localeCompare(b.p, 'pt-BR', { numeric: true }))]; }));
+
 // ---- saída
 const pre = le(NM, 'preact/dist/preact.mjs').replace(/\/\/# source.*$/m, '').replace(/export\s*\{([^}]*)\};?/, (m, x) => 'return {' + x.split(',').map(y => { const [a, b] = y.trim().split(/\s+as\s+/); return (b || a) + ':' + a; }) + '};');
-const js = [`const preact=(()=>{${pre}})();`, le(UI, 'js/base.js'), tela('Diagrama', ['mermaid-texto', 'mermaid-desenho', 'diagrama']), tela('Principal', ['exemplo', 'mermaid-texto', 'mermaid-desenho', 'markdown', 'juntar', 'principal'], 'Component.util={dirOf,nameOf,titulo,toHtml,toMd,DOCS};'), le(UI, 'js/app.js'), "render($h(App,Object.fromEntries(new URLSearchParams(location.search))),document.getElementById('raiz'));"].join('\n');
+const js = [`const preact=(()=>{${pre}})();`, `const IDIOMAS=${JSON.stringify(IDIOMAS)},EXEMPLO=${JSON.stringify(EXEMPLO)};`, le(UI, 'js/base.js'), tela('Diagrama', ['mermaid-texto', 'mermaid-desenho', 'diagrama']), tela('Principal', ['mermaid-texto', 'mermaid-desenho', 'markdown', 'juntar', 'principal'], 'Component.util={dirOf,nameOf,titulo,toHtml,toMd,DOCS};'), le(UI, 'js/app.js'), "render($h(App,Object.fromEntries(new URLSearchParams(location.search))),document.getElementById('raiz'));"].join('\n');
 new Function(js); // confere a sintaxe antes de gravar
 fs.writeFileSync(path.join(DIST, 'app.js'), js);
 fs.writeFileSync(path.join(DIST, 'app.css'), [...face, ...['base', 'documento', 'desenho', 'codigo', 'editor', 'app'].map(f => le(UI, 'estilos', f + '.css'))].join('\n'));
-fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html>\n<html lang="pt-BR"><head><meta charset="utf-8"><title>Lauda</title><link rel="stylesheet" href="app.css"></head><body><div id="raiz"></div><script src="app.js"></script></body></html>\n');
+fs.writeFileSync(path.join(DIST, 'index.html'), '<!doctype html>\n<html><head><meta charset="utf-8"><title>Lauda</title><link rel="stylesheet" href="app.css"></head><body><div id="raiz"></div><script src="app.js"></script></body></html>\n');
 fs.copyFileSync(path.join(NM, 'mermaid/dist/mermaid.min.js'), path.join(DIST, 'mermaid.min.js'));
 fs.copyFileSync(path.join(NM, 'katex/dist/katex.min.js'), path.join(DIST, 'katex.min.js'));
 fs.copyFileSync(path.join(UI, 'exemplo.svg'), path.join(DIST, 'exemplo.svg'));
-console.log('dist/ pronta: ' + (js.length / 1024 | 0) + ' kB de interface');
+if (require.main !== module) module.exports = { usados: new Set(usados), IDIOMAS };
+else console.log('dist/ pronta: ' + (js.length / 1024 | 0) + ' kB de interface');
