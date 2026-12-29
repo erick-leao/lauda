@@ -3,9 +3,24 @@
 <p align="center">Editor de Markdown para Windows, Mac e Linux, leve e sem instalação.</p>
 <p align="center"><a href="README.md">English</a> · <b>Português</b></p>
 
-> **Em desenvolvimento.** Ainda não há versão estável para baixar. Faça uma cópia da sua pasta antes de testar.
-
 <img src="docs/pt/geral.webp" alt="O Lauda com uma pasta aberta: lista de arquivos à esquerda, documento formatado no meio, sumário e links à direita">
+
+## Baixar
+
+| Sistema | Arquivo |
+| --- | --- |
+| Windows 10 ou 11 | [Lauda-windows.exe](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-windows.exe) |
+| Mac (macOS 13 ou mais novo, Apple ou Intel) | [Lauda-mac.dmg](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-mac.dmg) |
+| Linux, sem instalar | [Lauda-linux.AppImage](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.AppImage) |
+| Ubuntu 22.04, Debian 12 ou mais novos | [Lauda-linux.deb](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.deb) |
+
+Esta é a primeira versão. Vale guardar uma cópia da sua pasta.
+
+O Lauda ainda não tem assinatura digital, então o sistema mostra um aviso na primeira vez que você abre:
+
+- **Windows:** clique em **Mais informações** e depois em **Executar assim mesmo**.
+- **Mac:** arraste o Lauda para Aplicativos e abra. Depois do aviso, vá em **Ajustes do Sistema**, **Privacidade e Segurança**, e clique em **Abrir Mesmo Assim**.
+- **Linux:** o AppImage precisa de permissão para rodar: `chmod +x Lauda-linux.AppImage`.
 
 ## Como fica
 

@@ -3,9 +3,24 @@
 <p align="center">A light, elegant Markdown editor for Windows, Mac and Linux. No installation needed.</p>
 <p align="center"><b>English</b> · <a href="README.pt-BR.md">Português</a></p>
 
-> **Work in progress.** There is no stable version to download yet. Make a copy of your folder before trying it.
-
 <img src="docs/en/geral.webp" alt="Lauda with a folder open: file list on the left, the formatted document in the middle, and the outline and links on the right">
+
+## Download
+
+| System | File |
+| --- | --- |
+| Windows 10 or 11 | [Lauda-windows.exe](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-windows.exe) |
+| Mac (macOS 13 or newer, Apple or Intel) | [Lauda-mac.dmg](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-mac.dmg) |
+| Linux, no installation | [Lauda-linux.AppImage](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.AppImage) |
+| Ubuntu 22.04, Debian 12 or newer | [Lauda-linux.deb](https://github.com/erick-leao/lauda/releases/latest/download/Lauda-linux.deb) |
+
+This is the first version. It is worth keeping a copy of your folder.
+
+Lauda is not signed yet, so the system shows a warning the first time you open it:
+
+- **Windows:** click **More info**, then **Run anyway**.
+- **Mac:** drag Lauda to Applications and open it. After the warning, go to **System Settings**, **Privacy & Security**, and click **Open Anyway**.
+- **Linux:** the AppImage must be allowed to run: `chmod +x Lauda-linux.AppImage`.
 
 ## What it looks like
 
