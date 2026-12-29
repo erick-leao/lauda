@@ -46,6 +46,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 
 - **[E]** Um + em cada item cria um filho dentro dele. (2026-12-28) Os filhos de um documento moram na pasta com o mesmo nome ao lado (`Dia 2.md` e `Dia 2/`), e a lista mostra os dois como um item só.
 - **[E]** O nome da pasta abre a página dela: `X/index.md`, `X/X.md` ou `X.md` ao lado. Esse arquivo sai da lista. (2026-12-28)
+- **[E]** Dá para renomear, apagar e mover pela lista. (2026-12-29) Os links entre os documentos acompanham, apagar manda para a Lixeira, e um nome repetido é recusado, nunca trocado. Renomear não muda o título escrito no documento.
 
 ## Diagramas
 

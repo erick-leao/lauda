@@ -10,7 +10,7 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 | --- | --- | --- | --- |
 | `mermaid` | Lê, muda, escreve e desenha diagramas | `domain/diagram.ts` (`parseDiagram`, `writeDiagram`), `domain/read/` e `domain/write/` (um arquivo por tipo), `domain/operations/`, `services/diagram-drawing.service.ts` | |
 | `markdown` | Markdown para HTML e de volta | `domain/parse.ts`, `domain/serialize.ts`, `domain/merge.ts` | `mermaid` |
-| `workspace` | A pasta aberta: lista, links, salvar, conflitos, cadernos do navegador | `stores/folder.store.ts` (disco), `stores/documents.store.ts` (o que está aberto), `services/file-tree.ts` | `markdown` |
+| `workspace` | A pasta aberta: lista, links, salvar, conflitos, cadernos do navegador | `stores/folder.store.ts` (disco), `stores/documents.store.ts` (o que está aberto), `services/file-tree.ts`, `services/moves.ts` e `services/relink.ts` (nomes, lugares e links) | `markdown` |
 | `editor` | Texto formatado e código | `composables/useEditor.ts` (monta as partes), `stores/editor.store.ts`, `composables/useVisualDocument.ts` | `workspace`, `markdown`, `mermaid` |
 | `outline` | Títulos, "Links para" e "Citado em" | `components/OutlinePanel.vue` | `editor`, `workspace`, `markdown` |
 | `pdf` | Exportar para PDF | `stores/pdf.store.ts` (do nome do arquivo ao aviso), `services/sheet.service.ts` (a folha), `domain/paper.ts` | `editor`, `workspace`, `markdown`, `mermaid` |
@@ -42,15 +42,17 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 **Voltar para a janela.** `folder.store.refresh` lê só o que mudou no disco e não toca em nada se houver algo por salvar.
 
+**Renomear, mover, apagar.** `useItemActions` (menu e teclado) ou `useRowDrag` (arrastar) → `planMove` diz o que muda no disco, porque um item pode ser o documento e a pasta com o nome dele → `folder.store.relocate`, na fila das gravações → comando `mover` → `relinker` acerta os links de todos os documentos → `documents.store.relocate`. Quem guarda algo por documento, como o desfazer e a rolagem, observa `documents.relocation`. Apagar segue por `folder.store.remove` → comando `apagar`.
+
 **Diagrama.** O bloco vira figura em `parse.ts` e é desenhado por `drawDiagram`. Um clique põe `openDiagram` em `app.store`; cada mudança no editor de diagramas volta como texto por `editor.store.changeDiagram`.
 
 **Exportar para PDF.** `pdf.store` pergunta o lugar → `layOutSheet` monta fora da tela uma cópia do documento, sempre no tema claro, com diagramas e imagens prontos → comando `exportar_pdf` → `pdf.rs` manda o motor da janela imprimir a página num arquivo ao lado, que só então toma o lugar do antigo. Na impressão, `paper.css` esconde o app e mostra só a folha. No navegador, o gêmeo do comando abre a janela de impressão.
 
 ## Comandos nativos
 
-Em `src-tauri/src/main.rs`: `escolher`, `abrir`, `listar`, `ler`, `gravar`, `gravar_imagem`, `criar_pasta`, `exportar_pdf`, `abrir_pdf`, `pedido`, `idioma`. Os nomes e os campos são em português, e só `workspace.service.ts`, `workspace.mapper.ts` e `pdf.service.ts` os conhecem. As respostas `existe`, `mudou` e `sumiu` são sinais para a interface, não mensagens.
+Em `src-tauri/src/main.rs`: `escolher`, `abrir`, `listar`, `ler`, `gravar`, `gravar_imagem`, `criar_pasta`, `mover`, `apagar`, `exportar_pdf`, `abrir_pdf`, `pedido`, `idioma`. Os nomes e os campos são em português, e só `workspace.service.ts`, `workspace.mapper.ts` e `pdf.service.ts` os conhecem. As respostas `existe`, `mudou`, `sumiu`, `sem lixeira` e `cancelado` são sinais para a interface, não mensagens.
 
-Tudo o que toca em arquivo passa por `dentro()`, em `arquivos.rs`, que não deixa sair da pasta aberta.
+Tudo o que toca em arquivo passa por `dentro()`, em `arquivos.rs`, que não deixa sair da pasta aberta. A Lixeira de cada sistema está em `lixeira.rs`; no navegador não há uma, e apagar é de vez.
 
 ## Se a estrutura mudar
 

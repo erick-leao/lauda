@@ -1,7 +1,7 @@
 // Windows: o WebView2 do app de teste abre a porta de depuração (src-tauri/tauri.teste-windows.json) e a conversa é direta com ela.
 const { spawn } = require('child_process'), fs = require('fs'), path = require('path'), espera = t => new Promise(r => setTimeout(r, t));
 const APP = process.env.LAUDA || path.join(__dirname, '../../src-tauri/target/release/lauda.exe'), PORTA = 9333;
-const VK = { Enter: 13, Tab: 9, Back: 8, Esc: 27, End: 35, Left: 37, Right: 39 }, NOME = { Back: 'Backspace', Esc: 'Escape', Left: 'ArrowLeft', Right: 'ArrowRight' }, MODS = { Alt: 1, Ctrl: 2, Shift: 8 };
+const VK = { Enter: 13, Tab: 9, Back: 8, Esc: 27, End: 35, Left: 37, Right: 39, F2: 113 }, NOME = { Back: 'Backspace', Esc: 'Escape', Left: 'ArrowLeft', Right: 'ArrowRight' }, MODS = { Alt: 1, Ctrl: 2, Shift: 8 };
 
 async function abre() {
   const app = process.env.LAUDA_PORTA ? null : spawn(APP, [], { stdio: 'inherit' }), porta = process.env.LAUDA_PORTA || PORTA; let p;

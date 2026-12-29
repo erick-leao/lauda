@@ -25,6 +25,8 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O Finder grava "é" como duas letras.** Caminho que vem do Rust passa por `normalizePath`, em `workspace.mapper.ts`.
 - **Arquivo que não está em UTF-8 abre só para leitura.** Gravar estragaria os acentos.
 - **As chaves de `preferences.ts` (`rec`, `look`, `volta`…) já estão nos computadores das pessoas.** Não renomeie.
+- **Mudou um documento de lugar? Tudo o que é guardado por caminho precisa ir junto:** o que falta salvar, o desfazer, a rolagem, os recentes. Observe `documents.relocation` em vez de guardar o caminho antigo.
+- **O Shell do Windows não entende caminhos que começam com `\\?\`,** que é o que `canonicalize` devolve. Passe por `dunce::simplified`, como em `lixeira.rs`.
 
 ## PDF e impressão
 

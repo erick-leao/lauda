@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { findFolderPages } from './folder-pages'
-import { pathForLink, resolveLink } from './links'
+import { linkResolver, pathForLink } from './links'
 
 const documents = ['Início.md', 'Viagens/Viagem a Lisboa.md', 'Viagens/Roteiro/Dia 2.md', 'Notas/index.md'].map(
   (path) => ({ path, content: '' }),
 )
-const pages = findFolderPages(documents)
-const resolve = (link: Parameters<typeof resolveLink>[0], from = 'Viagens/Viagem a Lisboa.md') =>
-  resolveLink(link, from, documents, pages)
+const resolver = linkResolver(documents, findFolderPages(documents))
+const resolve = (link: Parameters<typeof resolver>[0], from = 'Viagens/Viagem a Lisboa.md') => resolver(link, from)
 
-describe('resolveLink', () => {
+describe('linkResolver', () => {
   it.each([
     ['ao lado, com ou sem .md', 'Roteiro/Dia%202', 'Viagens/Roteiro/Dia 2.md'],
     ['acima', '../In%C3%ADcio.md', 'Início.md'],

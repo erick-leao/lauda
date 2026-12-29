@@ -51,6 +51,9 @@ const COMMANDS = {
   gravar_imagem: ({ p, dados }: { p: string; dados: number[] }) =>
     notebooks.writeFile(root, p, new Uint8Array(dados).buffer, null),
   criar_pasta: ({ p }: { p: string }) => notebooks.createFolder(root, p),
+  mover: ({ base, de, para }: { base: string; de: string; para: string }) => notebooks.moveItem(base, de, para),
+  // o navegador não tem Lixeira: aqui apagar é sempre de vez
+  apagar: ({ base, p }: { base: string; p: string }) => notebooks.removeItem(base, p),
   // o lugar, o nome e o papel são escolhidos na janela de impressão
   async exportar_pdf() {
     await printPage()

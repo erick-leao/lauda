@@ -1,11 +1,9 @@
 // Caminhos de documentos: sempre com "/", a partir da pasta aberta.
 import { decodeUrl } from './url'
 
-export const nameOf = (path: string) =>
-  path
-    .split('/')
-    .pop()!
-    .replace(/\.(md|markdown)$/i, '')
+export const withoutExtension = (path: string) => path.replace(/\.(md|markdown)$/i, '')
+
+export const nameOf = (path: string) => withoutExtension(path.split('/').pop()!)
 
 export const folderOf = (path: string) => path.split('/').slice(0, -1).join('/')
 
@@ -39,7 +37,8 @@ export function relativeUrl(folder: string, path: string) {
     from.shift()
     to.shift()
   }
-  return encodeURI('../'.repeat(from.length) + to.join('/'))
+  // encodeURI deixa passar "#" e "?", que cortariam o endereço no meio do nome
+  return encodeURI('../'.repeat(from.length) + to.join('/')).replace(/[#?]/g, encodeURIComponent)
 }
 
 export const resolveUrl = (folder: string, url: string) => joinPath(folder, decodeUrl(url))

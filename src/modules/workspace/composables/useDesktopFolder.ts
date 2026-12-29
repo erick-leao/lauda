@@ -27,9 +27,7 @@ export function useDesktopFolder() {
   watch(
     () => (folder.isOnDisk && !app.isHomeOpen ? folder.fullPathOf(documents.path) : null),
     (path) => {
-      if (!path) return
-      const where = [documents.folderName, ...documents.folder.split('/').filter(Boolean)].join(' / ')
-      recents.remember({ c: path, k: 'doc', n: documents.title, s: where })
+      if (path) recents.remember(folder.recentOf(documents.path))
     },
     { flush: 'post' },
   )

@@ -6,7 +6,7 @@ const MODS = { Ctrl: 1 << 20, Shift: 1 << 17, Alt: 1 << 19 }, SHIFT = MODS.Shift
 // posição de cada tecla no teclado americano
 const COD = {}; Object.entries({ a: 0, s: 1, d: 2, f: 3, h: 4, g: 5, z: 6, x: 7, c: 8, v: 9, b: 11, q: 12, w: 13, e: 14, r: 15, y: 16, t: 17, 1: 18, 2: 19, 3: 20, 4: 21, 6: 22, 5: 23, '=': 24, 9: 25, 7: 26, '-': 27, 8: 28, 0: 29, ']': 30, o: 31, u: 32, '[': 33, i: 34, p: 35, l: 37, j: 38, "'": 39, k: 40, ';': 41, '\\': 42, ',': 43, '/': 44, n: 45, m: 46, '.': 47, ' ': 49 }).forEach(([k, c]) => { COD[k] = [c, 0]; if (/[a-z]/.test(k)) COD[k.toUpperCase()] = [c, SHIFT]; });
 [...'!@#$%^&*()_+{}|:"<>?'].forEach((k, i) => { COD[k] = [COD[[...'1234567890-=[]\\;\',./'][i]][0], SHIFT]; });
-const TECLA = { Enter: ['\r', 36], Tab: ['\t', 48], Back: ['\x7f', 51], Esc: ['\x1b', 53], End: ['\uF72B', 119], Left: ['\uF702', 123], Right: ['\uF703', 124] };
+const TECLA = { Enter: ['\r', 36], Tab: ['\t', 48], Back: ['\x7f', 51], Esc: ['\x1b', 53], End: ['\uF72B', 119], Left: ['\uF702', 123], Right: ['\uF703', 124], F2: ['\uF705', 120] };
 
 
 async function abre() {
