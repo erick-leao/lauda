@@ -114,9 +114,10 @@ export class Session {
     return { p: this.folder.path, m: text, mt: String(this.version), ro: false }
   }
 
-  // ---- antes de salvar, a página entrega o que ainda não mandou
+  // ---- antes de salvar ou de sair da aba, a página entrega o que ainda não mandou
 
-  private collect() {
+  /** termina quando o que foi escrito na página já está no documento */
+  collect() {
     const delivered = new Promise<void>((resolve) => this.deliveries.push(resolve))
     this.tell({ event: 'entregar', value: null })
     return Promise.race([delivered, new Promise<void>((resolve) => setTimeout(resolve, DELIVERY_TIMEOUT))])

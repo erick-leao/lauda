@@ -61,6 +61,7 @@ Claro e escuro, com três estilos de leitura.
 
 - Edita o texto já formatado, direto no código ou com os dois lado a lado.
 - Abre uma pasta inteira, com links entre os documentos, busca, sumário e "citado em".
+- Renomeia, move e apaga pela lista: arraste um documento para outra pasta e os links e imagens continuam funcionando. O que você apaga vai para a Lixeira.
 - O nome da pasta abre a página dela: `pasta/index.md`, `pasta/pasta.md` ou `pasta.md` ao lado.
 - Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
@@ -132,7 +133,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `src/App.vue`, `src/VsCodeApp.vue` | Juntam os módulos na janela, ou numa aba do VS Code |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | O que todos os módulos podem usar: a moldura da janela, peças comuns, o tema, as traduções e o caminho até a parte nativa |
 | `src/assets` | Os estilos e o caderno de exemplo, em cada idioma |
-| `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
+| `src-tauri` | A parte nativa: abre, lista, grava e move os arquivos (`arquivos.rs`), a Lixeira de cada sistema (`lixeira.rs`) e a barra de menus do Mac (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | A versão de navegador, servida por HTTP. Nela, `src/services/browser` faz o trabalho da parte nativa, com os arquivos guardados no navegador |
 | `vscode` | A extensão do VS Code. Nela, `vscode/src` faz o trabalho da parte nativa, e o texto pertence ao VS Code |
 | `testes/app`, `testes/navegador`, `testes/vscode` | Os testes que abrem o app, a página ou o VS Code, e usam |
@@ -142,7 +143,7 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | --- | --- | --- |
 | `mermaid` | Lê, muda, escreve e desenha os diagramas | |
 | `markdown` | Leva o Markdown para o texto formatado e de volta, mudando só o trecho editado | `mermaid` |
-| `workspace` | A pasta aberta: lista de arquivos, links entre eles, salvar e conflitos | `markdown` |
+| `workspace` | A pasta aberta: lista de arquivos, links entre eles, renomear, mover e apagar, salvar e conflitos | `markdown` |
 | `editor` | O editor de texto, formatado e em código | `workspace`, `markdown`, `mermaid` |
 | `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
 | `search` | A busca na pasta inteira | `workspace`, `markdown` |

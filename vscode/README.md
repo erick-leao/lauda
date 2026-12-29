@@ -27,6 +27,8 @@ To open every `.md` straight in Lauda, put this in your settings:
 "workbench.editorAssociations": { "*.md": "lauda.editor" }
 ```
 
+When you rename or move a document, VS Code can fix the links in the other files. To have it ask you each time, set `markdown.updateLinksOnFileMove.enabled` to `prompt`.
+
 Lauda follows the language and the light or dark theme of VS Code. To choose the language, use the `lauda.language` setting.
 
 ## Privacy
@@ -57,6 +59,8 @@ Para abrir todo `.md` direto no Lauda, ponha nos ajustes:
 ```json
 "workbench.editorAssociations": { "*.md": "lauda.editor" }
 ```
+
+Quando você renomeia ou move um documento, o VS Code pode acertar os links dos outros arquivos. Para ele perguntar a cada vez, ponha `prompt` em `markdown.updateLinksOnFileMove.enabled`.
 
 O Lauda segue o idioma e o tema claro ou escuro do VS Code. Para escolher o idioma, use o ajuste `lauda.language`.
 

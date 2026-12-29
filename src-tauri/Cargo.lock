@@ -1746,6 +1746,7 @@ name = "lauda"
 version = "0.1.0"
 dependencies = [
  "dunce",
+ "gio",
  "objc2",
  "objc2-app-kit",
  "objc2-foundation",
@@ -1755,6 +1756,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "tauri-plugin-opener",
+ "windows",
 ]
 
 [[package]]

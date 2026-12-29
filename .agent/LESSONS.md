@@ -25,6 +25,8 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O Finder grava "é" como duas letras.** Caminho que vem do Rust passa por `normalizePath`, em `workspace.mapper.ts`.
 - **Arquivo que não está em UTF-8 abre só para leitura.** Gravar estragaria os acentos.
 - **As chaves de `preferences.ts` (`rec`, `look`, `volta`…) já estão nos computadores das pessoas.** Não renomeie.
+- **Mudou um documento de lugar? Tudo o que é guardado por caminho precisa ir junto:** o que falta salvar, o desfazer, a rolagem, os recentes. Observe `documents.relocation` em vez de guardar o caminho antigo.
+- **O Shell do Windows não entende caminhos que começam com `\\?\`,** que é o que `canonicalize` devolve. Passe por `dunce::simplified`, como em `lixeira.rs`.
 
 ## Versão de navegador
 
@@ -37,6 +39,8 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **Cada `applyEdit` é um passo no desfazer.** Entregar letra por letra faria o Ctrl+Z voltar uma letra de cada vez; por isso a entrega espera uma pausa.
 - **`mergeEdit` serve para levar a edição do Visual ao arquivo, e não para juntar duas pessoas escrevendo:** uma linha nova ao lado de outra mudada sumia. Para isso existe `joinEdits`, em `merge.ts`.
 - **Tecla que o Lauda já tratou chega também ao VS Code**, e o Ctrl+B punha negrito e fechava a lista de arquivos. `boot/vscode.ts` segura as que têm `defaultPrevented`.
+- **Ao renomear ou mover um arquivo, o VS Code o reabre no editor de texto.** `stayAfterRename`, em `tabs.ts`, devolve a aba ao Lauda. Os links dos outros documentos são com o VS Code, no ajuste `markdown.updateLinksOnFileMove.enabled`.
+- **Fechar uma de duas abas do mesmo arquivo com texto por salvar abre a pergunta de salvar,** mesmo com a outra aberta. Para trocar de editor, use `switchEditor`, em `tabs.ts`.
 - **O VS Code põe estilos dele na página** (`_defaultStyles`), que mudam o texto do documento. `boot/vscode.ts` os tira.
 - **`update.code.visualstudio.com` pode estar bloqueado** onde o agente roda. O mesmo VS Code está em `packages.microsoft.com`, num `.deb` que basta extrair.
 

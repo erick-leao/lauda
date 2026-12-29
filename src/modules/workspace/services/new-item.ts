@@ -3,7 +3,7 @@ import { foldersAbove } from '@/utils/path'
 import type { NewItem, TextDocument } from '../types/workspace.types'
 
 /** o nome digitado, sem o que os sistemas não aceitam em nomes de arquivo */
-const cleanName = (typed: string) =>
+export const cleanName = (typed: string) =>
   typed
     .replace(/[\\/:*?"<>|#]/g, ' ')
     .replace(/\.(md|markdown)\s*$/i, '')

@@ -6,15 +6,15 @@ import type { DocumentLink } from '@/modules/markdown'
 import { fileUrl } from '@/services/native/client'
 import { setup } from '@/services/vscode/client'
 import { useAppStore } from '@/stores/app.store'
-import { breadcrumb, folderOf as parentOf, foldersAbove, relativeUrl, resolveUrl } from '@/utils/path'
+import { breadcrumb, folderOf as parentOf, foldersAbove, relativeUrl, resolveUrl, withoutExtension } from '@/utils/path'
 import { example } from '../services/example'
 import { initiallyClosed, startingPath } from '../services/documents'
 import { buildRows } from '../services/file-tree'
 import { displayFolder, displayName, findFolderPages } from '../services/folder-pages'
-import { isOtherFile, resolveLink } from '../services/links'
+import { isOtherFile, linkResolver } from '../services/links'
 import { vscodeService } from '../services/vscode.service'
 import { absolutePath } from '../services/workspace.service'
-import type { Arrival, ItemKind, NewItem, TextDocument } from '../types/workspace.types'
+import type { Arrival, ItemKind, NewItem, Relocation, TextDocument } from '../types/workspace.types'
 
 export const useDocumentsStore = defineStore('documents', () => {
   const app = useAppStore()
@@ -38,10 +38,14 @@ export const useDocumentsStore = defineStore('documents', () => {
 
   /** o item que está sendo criado na lista */
   const creating = ref<NewItem | null>(null)
-  /** a pasta recém-criada, em destaque na lista */
+  /** o item que está mudando de nome na lista */
+  const renaming = ref<{ type: ItemKind; path: string } | null>(null)
+  /** a pasta recém-criada ou o item que acabou de mudar de lugar, em destaque na lista */
   const highlighted = ref<string | null>(null)
   /** muda a cada pasta aberta: o que foi guardado sobre os documentos de antes já não vale */
   const loadCount = ref(0)
+  /** a última vez que documentos mudaram de nome ou de lugar: quem guarda algo por documento observa */
+  const relocation = shallowRef<Relocation | null>(null)
 
   const content = computed(() => documents.value.find((document) => document.path === path.value)?.content ?? '')
   const pages = computed(() => findFolderPages(documents.value))
@@ -82,7 +86,8 @@ export const useDocumentsStore = defineStore('documents', () => {
   )
 
   const has = (documentPath: string) => documents.value.some((document) => document.path === documentPath)
-  const resolve = (link: DocumentLink, from = path.value) => resolveLink(link, from, documents.value, pages.value)
+  const resolver = computed(() => linkResolver(documents.value, pages.value))
+  const resolve = (link: DocumentLink, from = path.value) => resolver.value(link, from)
 
   /** o VS Code abre qualquer arquivo; se ele existe só se sabe no clique */
   const opensInVsCode = (link: DocumentLink) => isVsCode && isOtherFile(link)
@@ -111,6 +116,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     reveal(...foldersAbove(documentPath))
     app.question = null
     creating.value = null
+    renaming.value = null
     highlighted.value = null
     app.isSearchOpen = false
     app.isHomeOpen = false
@@ -143,7 +149,28 @@ export const useDocumentsStore = defineStore('documents', () => {
     reveal(inFolder, ...foldersAbove(inFolder))
     app.popover = null
     highlighted.value = null
+    renaming.value = null
     creating.value = { kind, folder: inFolder }
+  }
+
+  function startRenaming(type: ItemKind, itemPath: string) {
+    reveal(...foldersAbove(itemPath))
+    app.popover = null
+    creating.value = null
+    renaming.value = { type, path: itemPath }
+  }
+
+  /** a linha do documento aberto; se ele é a página de uma pasta, é a da pasta */
+  function startRenamingCurrent() {
+    const page = pages.value.folderOf.get(path.value)
+    if (page) startRenaming('folder', page)
+    else startRenaming('document', withoutExtension(path.value))
+  }
+
+  /** mostra e destaca um item na lista, sem abrir */
+  function pointTo(itemPath: string) {
+    reveal(...foldersAbove(itemPath))
+    highlighted.value = itemPath
   }
 
   function addFolder(folderPath: string) {
@@ -163,6 +190,7 @@ export const useDocumentsStore = defineStore('documents', () => {
     closedFolders.value = initiallyClosed(loaded)
     reveal(...foldersAbove(start))
     creating.value = null
+    renaming.value = null
     highlighted.value = null
     app.question = null
     app.openDiagram = null
@@ -186,6 +214,35 @@ export const useDocumentsStore = defineStore('documents', () => {
     historyIndex.value = Math.max(0, Math.min(last, history.value.length - 1))
   }
 
+  /** documentos mudaram de nome ou de lugar: o que está aberto e o caminho já feito vão junto */
+  function relocate(updated: TextDocument[], updatedEmptyFolders: string[], change: Relocation) {
+    const before = path.value
+    documents.value = updated
+    emptyFolders.value = updatedEmptyFolders
+    closedFolders.value = Object.fromEntries(
+      Object.entries(closedFolders.value).map(([name, isClosed]) => [change.pathOf(name), isClosed]),
+    )
+    history.value = history.value.map(change.pathOf)
+    path.value = change.pathOf(before)
+    relocation.value = change
+    if (path.value !== before) arrival.value = { keepsScroll: true }
+  }
+
+  /** documentos foram apagados; se o aberto foi junto, volta ao último por onde a pessoa passou */
+  function dropMissing(left: TextDocument[], updatedEmptyFolders: string[]) {
+    documents.value = left
+    emptyFolders.value = updatedEmptyFolders
+    const past = history.value.slice(0, historyIndex.value + 1).filter(has)
+    const future = history.value.slice(historyIndex.value + 1).filter(has)
+    if (!has(path.value)) {
+      path.value = past.at(-1) ?? startingPath(left)
+      arrival.value = { keepsScroll: true }
+    }
+    if (!past.length) past.push(path.value)
+    history.value = [...past, ...future]
+    historyIndex.value = past.length - 1
+  }
+
   return {
     documents,
     folderName,
@@ -197,8 +254,10 @@ export const useDocumentsStore = defineStore('documents', () => {
     historyIndex,
     arrival,
     creating,
+    renaming,
     highlighted,
     loadCount,
+    relocation,
     content,
     pages,
     title,
@@ -219,8 +278,13 @@ export const useDocumentsStore = defineStore('documents', () => {
     setContent,
     add,
     startCreating,
+    startRenaming,
+    startRenamingCurrent,
+    pointTo,
     addFolder,
     load,
     replace,
+    relocate,
+    dropMissing,
   }
 })

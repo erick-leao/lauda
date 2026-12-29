@@ -3,8 +3,8 @@ import * as vscode from 'vscode'
 import { Folder } from './folder'
 import { pageHtml } from './page'
 import { Session } from './session'
+import { activeUri, LAUDA, stayAfterRename, switchEditor, TEXT } from './tabs'
 
-const EDITOR = 'lauda.editor'
 /** onde fica o que o Lauda lembra, como o estilo de leitura */
 const PREFERENCES = 'lauda'
 
@@ -55,8 +55,14 @@ class LaudaEditor implements vscode.CustomTextEditorProvider {
     const key = uri.toString()
     const [session] = this.sessions.get(key) ?? []
     if (anchor && !session) this.anchors.set(key, anchor)
-    await vscode.commands.executeCommand('vscode.openWith', uri, EDITOR)
+    await vscode.commands.executeCommand('vscode.openWith', uri, LAUDA)
     if (anchor) session?.goTo(anchor)
+  }
+
+  /** espera as abas deste documento entregarem o que acabou de ser escrito */
+  collect = async (uri: vscode.Uri) => {
+    const open = this.sessions.get(uri.toString()) ?? []
+    await Promise.all([...open].map((session) => session.collect()))
   }
 
   private remember = (key: string, value: unknown) => {
@@ -65,34 +71,24 @@ class LaudaEditor implements vscode.CustomTextEditorProvider {
   }
 }
 
-type TabInput = { uri?: vscode.Uri; viewType?: string } | undefined
-
-/** troca o editor do arquivo na mesma aba, em vez de deixar as duas abertas */
-async function switchEditor(uri: vscode.Uri, viewType: string) {
-  const before = vscode.window.tabGroups.activeTabGroup.activeTab
-  const input = before?.input as TabInput
-  await vscode.commands.executeCommand('vscode.openWith', uri, viewType)
-  const isOther = (input?.viewType ?? 'default') !== viewType
-  if (before && isOther && input?.uri?.toString() === uri.toString()) await vscode.window.tabGroups.close(before)
-}
-
-/** o arquivo clicado na lista ou, sem ele, o da aba ativa */
-const chosen = (uri?: vscode.Uri) => uri ?? (vscode.window.tabGroups.activeTabGroup.activeTab?.input as TabInput)?.uri
-
 export function activate(context: vscode.ExtensionContext) {
   const editor = new LaudaEditor(context)
   const command = (name: string, viewType: string) =>
-    vscode.commands.registerCommand(name, (clicked?: vscode.Uri) => {
-      const uri = chosen(clicked)
-      if (uri) return switchEditor(uri, viewType)
+    vscode.commands.registerCommand(name, async (clicked?: vscode.Uri) => {
+      // o arquivo clicado na lista ou, sem ele, o da aba ativa
+      const uri = clicked ?? activeUri()
+      if (!uri) return
+      await editor.collect(uri)
+      await switchEditor(uri, viewType)
     })
   context.subscriptions.push(
-    vscode.window.registerCustomEditorProvider(EDITOR, editor, {
+    vscode.window.registerCustomEditorProvider(LAUDA, editor, {
       // sair da aba não pode jogar fora o que está na página
       webviewOptions: { retainContextWhenHidden: true, enableFindWidget: true },
       supportsMultipleEditorsPerDocument: true,
     }),
-    command('lauda.open', EDITOR),
-    command('lauda.openText', 'default'),
+    command('lauda.open', LAUDA),
+    command('lauda.openText', TEXT),
+    stayAfterRename(editor.collect),
   )
 }

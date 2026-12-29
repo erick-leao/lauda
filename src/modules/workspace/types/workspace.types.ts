@@ -62,3 +62,16 @@ export interface ResolvedLink {
   path: string
   anchor?: string
 }
+
+/** um arquivo ou uma pasta que muda de nome ou de lugar */
+export interface Move {
+  from: string
+  to: string
+}
+
+/** o que quem guarda algo por documento precisa para continuar certo depois de uma mudança */
+export interface Relocation {
+  pathOf: (path: string) => string
+  /** um texto do documento com os links acertados; `path` é o caminho de antes */
+  relink: (path: string, content: string) => string
+}

@@ -31,7 +31,8 @@ function textsInInterface() {
 /** os que o programa em Rust manda: o menu do Mac e as mensagens de erro */
 function textsInProgram() {
   const menu = [...read('src-tauri/src/mac.rs').matchAll(/\bt\("([^"]+)"\)/g)]
-  const program = read('src-tauri/src/main.rs') + read('src-tauri/src/arquivos.rs').split('#[cfg(test)]')[0]
+  const [files] = read('src-tauri/src/arquivos.rs').split('#[cfg(test)]')
+  const program = read('src-tauri/src/main.rs') + files + read('src-tauri/src/lixeira.rs')
   const errors = [...program.matchAll(/(?:Err\(|ok_or\(|\|\| )"([^"]+)"/g)]
   return [...menu, ...errors].map((match) => match[1])
 }
@@ -41,7 +42,7 @@ const textsInCommands = () =>
   [...(sources + sourcesIn('vscode/src')).matchAll(/new CommandError\('([^']+)'\)/g)].map((match) => match[1])
 
 /** sinais para a interface, não mensagens */
-const isSignal = (text: string) => /^(existe|mudou|sumiu)$/.test(text)
+const isSignal = (text: string) => /^(existe|mudou|sumiu|sem lixeira|cancelado)$/.test(text)
 
 const texts = new Set(
   [...textsInInterface(), ...textsInProgram(), ...textsInCommands()].filter((text) => !isSignal(text)),

@@ -8,7 +8,7 @@ import type { ReadingLook, Theme } from '@/types/reading.types'
 import { preferences } from '@/services/storage/preferences'
 
 /** só um painel flutuante fica aberto por vez */
-export type Popover = 'look' | 'table' | 'image' | 'diagram' | 'more' | 'formula' | 'language' | 'new-item'
+export type Popover = 'look' | 'table' | 'image' | 'diagram' | 'more' | 'formula' | 'language' | 'new-item' | 'item'
 
 /** uma pergunta embaixo do documento, com um botão para aceitar */
 export interface Question {

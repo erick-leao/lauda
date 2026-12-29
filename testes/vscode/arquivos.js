@@ -33,6 +33,14 @@ module.exports = async () => {
       igual(v.le('windows.md'), '# Com CRLF\r\n\r\nLinha um. E mais.\r\n\r\nNova.\r\n\r\nLinha dois.\r\n');
     });
 
+    await confere('renomear pela lista do VS Code, com texto por salvar, leva o texto para o arquivo novo', async () => {
+      await v.noFim(f, 'Linha dois'); await escreve(' Por salvar.');
+      await janela.locator('.explorer-folders-view .monaco-list-row', { hasText: 'windows.md' }).first().click({ button: 'right' }); await janela.locator('.monaco-menu').waitFor(); await v.espera(500); /* o menu ignora um clique cedo demais */ await janela.locator('.monaco-menu').getByText('Rename...', { exact: true }).click();
+      const nome = janela.locator('.explorer-folders-view input'); await nome.waitFor(); await nome.fill('novo.md'); await tecla('Enter'); await aba('novo.md').first().waitFor(); igual(await aba('windows.md').count(), 0);
+      f = await v.lauda(); await f.locator('.doc p', { hasText: 'Linha dois. Por salvar.' }).waitFor(); await v.noFim(f, 'Linha dois'); await escreve(' E depois.'); await v.salva('novo.md');
+      igual(v.existe('windows.md'), false); igual(v.le('novo.md'), '# Com CRLF\r\n\r\nLinha um. E mais.\r\n\r\nNova.\r\n\r\nLinha dois. Por salvar. E depois.\r\n');
+    });
+
     await confere('um link abre o outro documento na aba dele, no título, e o "Citado em" sabe de onde se veio', async () => {
       f = await v.abreNoLauda('outro.md'); await f.locator('.doc a', { hasText: 'plano' }).click();
       f = await ate('o plano na tela', async () => { const x = await v.lauda(); return await x.locator('.doc h1', { hasText: 'Plano de voo' }).count() && x; });
@@ -52,9 +60,11 @@ module.exports = async () => {
       const ajustes = path.join(v.base, 'dados/User/settings.json'); fs.writeFileSync(ajustes, JSON.stringify({ ...JSON.parse(fs.readFileSync(ajustes)), 'workbench.colorTheme': 'Default Light Modern' }));
       await ate('o tema claro', () => f.evaluate(() => document.querySelector('.app').dataset.theme === 'light')); await v.espera(500); await v.foto('vscode-claro');
     });
-    await confere('volta ao editor de texto na mesma aba', async () => {
-      const antes = await janela.locator('.tab').count(); await janela.locator('.editor-actions [aria-label^="Open in the text editor"]').first().click();
-      await janela.locator('.monaco-editor .view-line', { hasText: 'Plano de voo' }).first().waitFor(); await v.espera(300); igual(await janela.locator('.tab').count(), antes);
+    await confere('troca de editor na mesma aba com texto por salvar, sem perguntar nada nem perder o fim', async () => {
+      const antes = await janela.locator('.tab').count(), botao = nome => janela.locator(`.editor-actions [aria-label^="${nome}"]`).first();
+      await v.noFim(f, 'Fim do texto'); await escreve(' Por salvar, com pressa.'); await botao('Open in the text editor').click();
+      await janela.locator('.monaco-editor .view-line', { hasText: 'com pressa.' }).first().waitFor(); await v.espera(300); igual(await janela.locator('.tab').count(), antes); igual(await suja('plano.md'), true);
+      await botao('Open in Lauda').click(); await (await v.lauda()).locator('.doc p', { hasText: 'com pressa.' }).waitFor(); igual(await janela.locator('.tab').count(), antes); igual(await suja('plano.md'), true);
     });
   } catch (e) { console.log('  ✗ parou:', e.message); await v.foto('vscode-parou'); await v.fecha(); return v.ruins() + 1; }
   await v.fecha(); return v.ruins();

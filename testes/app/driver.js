@@ -4,7 +4,7 @@ const idioma = require('./trocar-idioma.js'), ponte = require('./ponte.js'), esp
 const APP = process.env.LAUDA || path.join(__dirname, '../../src-tauri/target/release', 'lauda');
 const DRIVER = process.env.DRIVER || '/usr/bin/WebKitWebDriver';
 const FOTOS = process.env.FOTOS || path.join(__dirname, 'fotos');
-const TECLA = { Enter: '\uE007', Tab: '\uE004', Back: '\uE003', Ctrl: '\uE009', Shift: '\uE008', End: '\uE010', Esc: '\uE00C' };
+const TECLA = { Enter: '\uE007', Tab: '\uE004', Back: '\uE003', Ctrl: '\uE009', Shift: '\uE008', End: '\uE010', Esc: '\uE00C', F2: '\uE032' };
 
 const OUTRO = { darwin: './driver-mac.js', win32: './driver-windows.js' }[process.platform];
 module.exports = OUTRO ? require(OUTRO) : async (nome, fn) => {
@@ -27,7 +27,7 @@ module.exports = OUTRO ? require(OUTRO) : async (nome, fn) => {
     const key = async (...k) => { const v = k.map(x => TECLA[x] || x); await act([{ type: 'key', id: 'k', actions: [...v.map(c => ({ type: 'keyDown', value: c })), ...[...v].reverse().map(c => ({ type: 'keyUp', value: c }))] }]); await espera(200); };
     const foto = async f => { fs.mkdirSync(FOTOS, { recursive: true }); fs.writeFileSync(path.join(FOTOS, nome + '-' + f + '.png'), Buffer.from(await rq('GET', s + '/screenshot'), 'base64')); };
     await ponte(ex); await espera(800); await idioma(ex, 'pt');
-    await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok });
+    await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok, dados: env.XDG_DATA_HOME });
   } catch (e) { ok('chegar ao fim', false, e.stack); } finally { try { if (s) await rq('DELETE', s); } catch (e) { } dr.kill(); if (xv) xv.kill(); }
   console.log(`${nome}: ${ruim} falhas de ${n}`); return ruim;
 };

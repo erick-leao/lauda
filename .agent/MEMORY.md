@@ -13,7 +13,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** Português e inglês, com README nos dois idiomas, para chegar a mais gente. (2026-12-28)
 - **[E]** Versão de navegador em Docker: carrega um ZIP, edita e baixa tudo de volta. (2026-12-29) Os arquivos ficam no navegador, sem contas, e o servidor só entrega a página.
 
-- **[E]** Também uma extensão para o VS Code, começando por um protótipo. A navegação de arquivos fica com o VS Code; o Lauda leva a edição, o lado a lado e o sumário. (2026-12-29) O motivo: a leitura de Markdown que já vem nele é fraca perto da nossa.
+- **[E]** Também uma extensão para o VS Code, começando por um protótipo. A navegação de arquivos fica com o VS Code; o Lauda leva a edição, o lado a lado e o sumário. (2026-12-29) O motivo: o Markdown que já vem nele, na leitura e na edição, é fraco perto do nosso.
 - Na extensão, o Lauda é uma opção na aba, e não o editor padrão dos `.md`. Quem quiser muda nos ajustes; assim a comparação do Git e o editor de texto continuam como a pessoa conhece.
 
 ## Técnica
@@ -41,6 +41,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 
 - **[E]** Um + em cada item cria um filho dentro dele. (2026-12-28) Os filhos de um documento moram na pasta com o mesmo nome ao lado (`Dia 2.md` e `Dia 2/`), e a lista mostra os dois como um item só.
 - **[E]** O nome da pasta abre a página dela: `X/index.md`, `X/X.md` ou `X.md` ao lado. Esse arquivo sai da lista. (2026-12-28)
+- **[E]** Dá para renomear, apagar e mover pela lista. (2026-12-29) Os links entre os documentos acompanham, apagar manda para a Lixeira, e um nome repetido é recusado, nunca trocado. Renomear não muda o título escrito no documento.
 
 ## Diagramas
 

@@ -3,7 +3,7 @@ import { t } from '@/config/i18n'
 import { ACCENT } from '@/config/theme'
 import { htmlToMarkdown, markdownToHtml, mergeEdit } from '@/modules/markdown'
 import { attachReading, drawDiagram, MermaidUnavailableError } from '@/modules/mermaid'
-import { useDocumentsStore, useFollowLink } from '@/modules/workspace'
+import { useDocumentsStore, useFollowLink, type Relocation } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { ensureParagraphs } from '../services/blocks'
 import { keepCaret } from '../services/caret-offset'
@@ -20,6 +20,8 @@ interface Shown {
   content: string
   /** quantos documentos havia quando os links foram marcados: um a mais pode ser o destino de um deles */
   documentCount: number
+  /** a última mudança de nomes: um link pode ter ganhado o destino que faltava */
+  relocation: Relocation | null
   /** o texto como estava quando foi mostrado, e o mesmo texto depois de ir e voltar do HTML */
   original: string
   normalized: string | null
@@ -48,7 +50,7 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
   /** refaz o HTML, se o que está na tela não é o que está guardado */
   function render() {
     const element = visual.value
-    const { path, content } = documents
+    const { path, content, relocation } = documents
     const documentCount = documents.documents.length
     if (!element) {
       shown = null
@@ -59,14 +61,14 @@ export function useVisualDocument({ visual }: EditorSurface, { onReplace, onResi
       // o texto mudou por fora com a pessoa escrevendo nele: o cursor continua no mesmo lugar
       const putCaretBack = isSameDocument && document.activeElement === element ? keepCaret(element) : null
       element.innerHTML = markdownToHtml(content)
-      shown = { element, path, content, documentCount, original: content, normalized: null }
+      shown = { element, path, content, documentCount, relocation, original: content, normalized: null }
       onReplace()
       decorate()
       putCaretBack?.()
       return
     }
-    if (shown.documentCount !== documentCount) {
-      shown.documentCount = documentCount
+    if (shown.documentCount !== documentCount || shown.relocation !== relocation) {
+      Object.assign(shown, { documentCount, relocation })
       markLinks(element)
     }
     if (drawnTheme !== app.theme) drawDiagrams()

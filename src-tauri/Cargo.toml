@@ -15,9 +15,16 @@ tauri-plugin-opener = "2"
 dunce = "1"
 serde = { version = "1", features = ["derive"] }
 
+# a Lixeira de cada sistema; o Tauri já traz as três
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_UI_Shell"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gio = "0.22"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2 = "0.6"
-objc2-foundation = { version = "0.3", features = ["NSArray", "NSDictionary", "NSGeometry", "NSProcessInfo", "NSRange", "NSString", "NSUserDefaults", "NSValue"] }
+objc2-foundation = { version = "0.3", features = ["NSArray", "NSDictionary", "NSError", "NSFileManager", "NSGeometry", "NSProcessInfo", "NSRange", "NSString", "NSURL", "NSUserDefaults", "NSValue"] }
 objc2-app-kit = { version = "0.3", features = ["NSApplication", "NSButton", "NSControl", "NSEvent", "NSGraphicsContext", "NSMenu", "NSMenuItem", "NSResponder", "NSScreen", "NSView", "NSWindow"] }
 serde_json = { version = "1", optional = true }
 

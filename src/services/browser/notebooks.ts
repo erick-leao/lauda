@@ -10,6 +10,8 @@ const MAX_DOCUMENT_BYTES = 8 * 1024 * 1024
 
 export const isDocument = (path: string) => /\.(md|markdown)$/i.test(path)
 const isHidden = (path: string) => path.split('/').some((part) => part.startsWith('.') || part === 'node_modules')
+const countDocuments = (files: Pick<StoredFile, 'path' | 'isFolder'>[]) =>
+  files.filter(({ path, isFolder }) => !isFolder && isDocument(path) && !isHidden(path)).length
 
 let lastVersion = 0
 /** sempre maior que a anterior, também entre abas e depois de recarregar */
@@ -82,7 +84,7 @@ export async function importZip(fileName: string, zip: Blob): Promise<string> {
       await tables.putFile({ ...item, notebook: free, isFolder, size, version: nextVersion() })
       if (bytes) await tables.putContent(free, item.path, bytes)
     }
-    const documentCount = items.filter(({ path, bytes }) => bytes && isDocument(path) && !isHidden(path)).length
+    const documentCount = countDocuments(items.map(({ path, bytes }) => ({ path, isFolder: !bytes })))
     await tables.putNotebook({ ...newNotebook(free, prefix), documentCount })
     return free
   })
@@ -270,6 +272,65 @@ export async function createFolder(name: string, path: string) {
       modifiedAt: Date.now(),
     })
     await tables.putNotebook({ ...notebook, changes: notebook.changes + 1 })
+  })
+  announce()
+}
+
+// ---- mudar de lugar e apagar
+
+const folderOf = (path: string) => path.split('/').slice(0, -1).join('/')
+
+/** o arquivo ou a pasta de um caminho, com tudo o que há dentro */
+const itemsAt = (files: StoredFile[], path: string) =>
+  files.filter((file) => file.path === path || file.path.startsWith(path + '/'))
+
+/** aqui uma pasta só existe pelo que tem dentro; no disco ela fica quando o último arquivo sai, e aqui também */
+async function keepFolder(tables: Tables, notebook: string, path: string) {
+  if (!path || itemsAt(await tables.allFiles(notebook), path).length) return
+  await tables.putFile({
+    notebook,
+    path,
+    isFolder: true,
+    size: 0,
+    version: nextVersion(),
+    modifiedAt: Date.now(),
+  })
+}
+
+/** muda um arquivo ou uma pasta de nome ou de lugar, nunca por cima de outro */
+export async function moveItem(name: string, from: string, to: string) {
+  if (to.startsWith(from + '/')) throw new CommandError('uma pasta não cabe dentro dela mesma')
+  await transact('readwrite', async (tables) => {
+    const notebook = await existing(tables, name)
+    const files = await tables.allFiles(name)
+    const moving = itemsAt(files, from)
+    if (!moving.length) throw new CommandError('sumiu')
+    if (itemsAt(files, to).length) throw new CommandError('existe')
+    for (const file of moving) {
+      const path = to + file.path.slice(from.length)
+      const bytes = await tables.content(name, file.path)
+      await tables.removeFile(name, file.path)
+      await tables.putFile({ ...file, path })
+      if (bytes) await tables.putContent(name, path, bytes)
+    }
+    await keepFolder(tables, name, folderOf(from))
+    await tables.putNotebook({ ...notebook, changes: notebook.changes + 1 })
+  })
+  announce()
+}
+
+export async function removeItem(name: string, path: string) {
+  await transact('readwrite', async (tables) => {
+    const notebook = await existing(tables, name)
+    const removing = itemsAt(await tables.allFiles(name), path)
+    if (!removing.length) return
+    for (const file of removing) await tables.removeFile(name, file.path)
+    await keepFolder(tables, name, folderOf(path))
+    await tables.putNotebook({
+      ...notebook,
+      changes: notebook.changes + 1,
+      documentCount: notebook.documentCount - countDocuments(removing),
+    })
   })
   announce()
 }

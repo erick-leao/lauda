@@ -135,6 +135,45 @@ describe('editar e baixar', () => {
   })
 })
 
+describe('mover e apagar', () => {
+  const move = (de: string, para: string) => run('mover', { base: 'n', de, para })
+  const remove = (p: string) => run('apagar', { base: 'n', p, deVez: false })
+  const files = { 'a.md': '1', 'Notas/b.md': '2', 'Notas/dados.xlsx': 'x', 'Notas/.oculto': 'y', 'Notas 2/c.md': '3' }
+
+  beforeEach(async () => {
+    await open(await notebooks.importZip('n.zip', await zipOf(files)))
+  })
+
+  it('leva a pasta com tudo o que há nela, até o que não aparece, e a de antes fica vazia', async () => {
+    await move('Notas', 'Viagens/Notas')
+    await move('Notas 2/c.md', 'Viagens/c.md')
+    expect((await notebooks.listNotebooks())[0]).toMatchObject({ documentCount: 3, hasChanges: true })
+    expect((await download('n')).files).toEqual({
+      'a.md': '1',
+      'Viagens/Notas/b.md': '2',
+      'Viagens/Notas/dados.xlsx': 'x',
+      'Viagens/Notas/.oculto': 'y',
+      'Notas 2': null,
+      'Viagens/c.md': '3',
+    })
+  })
+
+  it('nunca passa por cima de outro', async () => {
+    await expect(move('a.md', 'Notas/b.md')).rejects.toBe('existe')
+    await expect(move('Notas', 'Notas 2')).rejects.toBe('existe')
+    await expect(move('nada.md', 'x.md')).rejects.toBe('sumiu')
+    await expect(move('Notas', 'Notas/dentro')).rejects.toMatch(/dentro dela mesma/)
+    expect((await download('n')).files).toEqual(files)
+  })
+
+  it('apaga só o que foi pedido', async () => {
+    await remove('Notas')
+    await remove('Notas')
+    expect((await notebooks.listNotebooks())[0].documentCount).toBe(2)
+    expect((await download('n')).files).toEqual({ 'a.md': '1', 'Notas 2/c.md': '3' })
+  })
+})
+
 describe('cadernos', () => {
   it('um novo começa com um documento', async () => {
     const name = await notebooks.createNotebook('Meu caderno')

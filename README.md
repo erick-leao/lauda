@@ -61,6 +61,7 @@ Light and dark, with three reading styles.
 
 - Edits the text already formatted, straight in the code, or with both side by side.
 - Opens a whole folder, with links between documents, search, outline and backlinks.
+- Rename, move and delete from the list: drag a document to another folder and links and images keep working. What you delete goes to the Trash.
 - A folder's name opens its page: `folder/index.md`, `folder/folder.md` or `folder.md` next to it.
 - Saves by itself and changes only the part of the file you edited. If the file was changed by another program, it keeps both versions.
 - Tables, images, task lists, callouts, footnotes, LaTeX formulas and collapsible sections.
@@ -132,7 +133,7 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `src/App.vue`, `src/VsCodeApp.vue` | Put the modules together in the window, or in a VS Code tab |
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | What every module can use: the window frame, shared pieces, the theme, the translations and the way to the native part |
 | `src/assets` | The styles and the sample notebook, in each language |
-| `src-tauri` | The native part: opens, lists and writes files (`arquivos.rs`) and the Mac menu bar (`mac.rs`) |
+| `src-tauri` | The native part: opens, lists, writes and moves files (`arquivos.rs`), each system's Trash (`lixeira.rs`) and the Mac menu bar (`mac.rs`) |
 | `docker`, `Dockerfile`, `compose.yaml` | The browser version, served over HTTP. There, `src/services/browser` does the work of the native part, with the files kept in the browser |
 | `vscode` | The VS Code extension. There, `vscode/src` does the work of the native part, and the text belongs to VS Code |
 | `testes/app`, `testes/navegador`, `testes/vscode` | The tests that open the app, the page or VS Code, and use it |
@@ -142,7 +143,7 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | --- | --- | --- |
 | `mermaid` | Reads, changes, writes and draws diagrams | |
 | `markdown` | Turns Markdown into formatted text and back, changing only the edited part | `mermaid` |
-| `workspace` | The open folder: list of files, links between them, saving and conflicts | `markdown` |
+| `workspace` | The open folder: list of files, links between them, renaming, moving and deleting, saving and conflicts | `markdown` |
 | `editor` | The text editor, formatted and in code | `workspace`, `markdown`, `mermaid` |
 | `outline` | The panel with headings and links | `editor`, `workspace`, `markdown` |
 | `search` | Search in the whole folder | `workspace`, `markdown` |
