@@ -21,6 +21,8 @@ export function useDesktopFolder() {
     { immediate: true },
   )
 
+  if (!isDesktop) return
+
   // o documento que está na tela vai para os recentes
   watch(
     () => (folder.isOnDisk && !app.isHomeOpen ? folder.fullPathOf(documents.path) : null),
@@ -31,8 +33,6 @@ export function useDesktopFolder() {
     },
     { flush: 'post' },
   )
-
-  if (!isDesktop) return
 
   useWindowEvent('focus', () => folder.refresh())
   useWindowEvent('blur', () => folder.flush())

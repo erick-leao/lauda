@@ -4,7 +4,7 @@ import AppIcon from '@/components/shared/AppIcon.vue'
 import AppLogo from '@/components/shared/AppLogo.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import { t } from '@/config/i18n'
-import { shortcutLabel } from '@/config/platform'
+import { isBrowser, shortcutLabel } from '@/config/platform'
 import { useAppStore } from '@/stores/app.store'
 import { breadcrumb, folderOf } from '@/utils/path'
 import { useFileList } from '../composables/useFileList'
@@ -12,13 +12,14 @@ import { useFolderCommands } from '../composables/useFolderCommands'
 import { useDocumentsStore } from '../stores/documents.store'
 import { useNewItemMenuStore } from '../stores/new-item-menu.store'
 import type { FileRow as Row } from '../services/file-tree'
+import DownloadPanel from './DownloadPanel.vue'
 import FileRow from './FileRow.vue'
 import NewItemInput from './NewItemInput.vue'
 
 const app = useAppStore()
 const documents = useDocumentsStore()
 const menu = useNewItemMenuStore()
-const { openFolder } = useFolderCommands()
+const { openFolder, openZip } = useFolderCommands()
 const { open, create, cancel } = useFileList(useTemplateRef<HTMLElement>('list'))
 
 /** a pasta do documento aberto, que recebe o próximo */
@@ -54,7 +55,10 @@ function add(row: Row, e: MouseEvent) {
         <AppLogo />
       </IconButton>
       <strong class="one-line flex-1 text-[15px] font-[650] mac:order-1">{{ documents.folderName }}</strong>
-      <IconButton :label="t('Abrir pasta do computador')" :title="t('Abrir pasta')" @click="openFolder">
+      <IconButton v-if="isBrowser" :label="t('Abrir ZIP')" @click="openZip">
+        <AppIcon name="folder" />
+      </IconButton>
+      <IconButton v-else :label="t('Abrir pasta do computador')" :title="t('Abrir pasta')" @click="openFolder">
         <AppIcon name="folder" />
       </IconButton>
       <IconButton :label="newDocumentLabel" @click="documents.startCreating('document', currentFolder)">
@@ -97,5 +101,6 @@ function add(row: Row, e: MouseEvent) {
         <span class="one-line">{{ t('Novo em {0}', documents.folderName) }}</span>
       </button>
     </div>
+    <DownloadPanel v-if="isBrowser" />
   </nav>
 </template>

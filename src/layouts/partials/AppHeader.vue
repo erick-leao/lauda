@@ -60,7 +60,7 @@ const app = useAppStore()
         <AppIcon name="outline" />
       </IconButton>
       <!-- o lugar dos botões da janela -->
-      <div class="w-31.5 flex-none mac:w-2.5" />
+      <div class="w-31.5 flex-none mac:w-2.5 web:w-2.5" />
     </div>
   </header>
 </template>

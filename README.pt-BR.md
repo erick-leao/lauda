@@ -55,6 +55,22 @@ Claro e escuro, com três estilos de leitura.
 
 Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto.
 
+## No navegador, com Docker
+
+Qualquer pessoa pode pôr o Lauda em um servidor, ou no próprio computador, e usar pelo navegador:
+
+```sh
+git clone https://github.com/erick-leao/lauda.git
+cd lauda
+docker compose up -d
+```
+
+Abra <http://localhost:8080>, escolha um ZIP com os seus arquivos, edite e baixe tudo de volta em um ZIP. O que o Lauda não mostra, como outros arquivos, datas e pastas vazias, volta como estava.
+
+O servidor só entrega a página: não há contas, e os seus arquivos nunca chegam a ele. Eles ficam no navegador que você está usando, mesmo que feche a página, até você apagar por lá. Um navegador pode limpar o que guarda, então baixe o ZIP quando terminar.
+
+Funciona em HTTP comum. Para oferecer na internet, ponha atrás de um proxy com HTTPS, como o Caddy ou o Traefik.
+
 ## Rodar a partir do código
 
 Precisa de [Node 22](https://nodejs.org), [Rust](https://rustup.rs) e dos [pré-requisitos do Tauri](https://v2.tauri.app/start/prerequisites/).
@@ -72,9 +88,10 @@ O programa sai em `src-tauri/target/release/`. No Mac, troque `--no-bundle` por 
 npm run teste                                        # as regras: Markdown, diagramas, salvar, conflitos, traduções
 npm run montar && cargo test --manifest-path src-tauri/Cargo.toml   # leitura e gravação
 npm run teste:app                                    # abre o app e usa de verdade
+npm run teste:navegador                              # o mesmo na versão de navegador, já aberta em localhost:8080
 ```
 
-O último abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-driver` e `xvfb`. No Mac, monte antes com `npm run tauri -- build --bundles app --features teste`; no Windows, com `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Essas montagens são só para teste.
+O `teste:app` abre o app e usa o teclado e o mouse. No Linux precisa de `webkit2gtk-driver` e `xvfb`. No Mac, monte antes com `npm run tauri -- build --bundles app --features teste`; no Windows, com `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Essas montagens são só para teste. O `teste:navegador` usa o Playwright: rode `npx playwright install chromium` uma vez.
 
 ## Como o código está dividido
 
@@ -87,7 +104,8 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `src/layouts`, `src/components`, `src/composables`, `src/stores`, `src/services`, `src/config`, `src/utils`, `src/types` | O que todos os módulos podem usar: a moldura da janela, peças comuns, o tema, as traduções e o caminho até a parte nativa |
 | `src/assets` | Os estilos e o caderno de exemplo, em cada idioma |
 | `src-tauri` | A parte nativa: abre, lista e grava os arquivos (`arquivos.rs`) e a barra de menus do Mac (`mac.rs`) |
-| `testes/app` | Os testes que abrem o app e o usam |
+| `docker`, `Dockerfile`, `compose.yaml` | A versão de navegador, servida por HTTP. Nela, `src/services/browser` faz o trabalho da parte nativa, com os arquivos guardados no navegador |
+| `testes/app`, `testes/navegador` | Os testes que abrem o app, ou a página, e usam |
 | `ferramentas` | `fotos.js` tira as fotos desta página |
 
 | Módulo | O que faz | Usa |
@@ -121,7 +139,7 @@ Os textos no código estão em português, e cada arquivo de `src/config/i18n` l
 
 ## Bibliotecas
 
-[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org) e [Tailwind CSS](https://tailwindcss.com). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+[Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org), [Tailwind CSS](https://tailwindcss.com) e [zip.js](https://gildas-lormeau.github.io/zip.js/). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
 
 ## Licença
 

@@ -1,0 +1,8 @@
+# docker compose up -d, e o Lauda abre em http://localhost:8080
+services:
+  lauda:
+    build: .
+    ports: ['8080:8080']
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { t } from '@/config/i18n'
+import { isBrowser } from '@/config/platform'
 import { ACCENT } from '@/config/theme'
 import { useAppStore } from '@/stores/app.store'
 import LookMenu from './partials/LookMenu.vue'
@@ -15,7 +16,7 @@ function closePopover(e: MouseEvent) {
 
 <template>
   <div
-    class="app relative flex h-screen min-h-[480px] overflow-hidden bg-page font-sans text-[14px]/[1.4] text-ink"
+    class="app relative flex h-dvh min-h-[480px] overflow-hidden bg-page font-sans text-[14px]/[1.4] text-ink"
     :data-theme="app.theme"
     :style="{ '--ac': ACCENT }"
     @mousedown="closePopover"
@@ -37,6 +38,6 @@ function closePopover(e: MouseEvent) {
       </div>
     </main>
     <slot name="overlays" />
-    <WindowButtons />
+    <WindowButtons v-if="!isBrowser" />
   </div>
 </template>

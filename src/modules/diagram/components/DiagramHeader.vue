@@ -69,7 +69,7 @@ const buttons = computed((): HeaderButton[] => [
 <template>
   <!-- à direita, o lugar dos botões da janela; no Mac eles ficam à esquerda -->
   <header
-    class="relative z-6 flex h-13 flex-none items-center gap-1.5 border-0 border-b border-solid border-line pr-33.5 pl-2.5 mac:pr-3 mac:pl-(--window-buttons)"
+    class="relative z-6 flex h-13 flex-none items-center gap-1.5 border-0 border-b border-solid border-line pr-33.5 pl-2.5 web:pr-3 mac:pr-3 mac:pl-(--window-buttons)"
   >
     <div class="flex min-w-0 flex-[1_1_0] items-center gap-1">
       <IconButton class="flex-none" is-narrow :label="t('Voltar ao documento')" @click="$emit('close')">

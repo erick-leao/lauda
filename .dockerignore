@@ -1,0 +1,12 @@
+# só entra o que o Dockerfile copia
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!vite.config.mts
+!src
+!marca/icone-azul.svg
+!docker/nginx.conf
+!LICENSE
+!LICENCAS-DE-TERCEIROS.md

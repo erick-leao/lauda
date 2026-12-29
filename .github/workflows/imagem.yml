@@ -1,0 +1,29 @@
+# Publica a imagem do Docker quando uma pessoa publica um release: ghcr.io/erick-leao/lauda, com a versão e "latest".
+# Rodado à mão, só ensaia: monta para os dois processadores e não publica nada.
+name: Imagem do Docker
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+  packages: write
+jobs:
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGEM: ghcr.io/${{ github.repository }}
+      VERSAO: ${{ github.event.release.tag_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker buildx create --use
+      - name: Ensaio
+        if: github.event_name != 'release'
+        run: docker buildx build --platform linux/amd64,linux/arm64 .
+      - name: Publicar
+        if: github.event_name == 'release'
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker buildx build --platform linux/amd64,linux/arm64 -t "$IMAGEM:${VERSAO#v}" -t "$IMAGEM:latest" --push .
+        env: { GH_TOKEN: '${{ github.token }}' }

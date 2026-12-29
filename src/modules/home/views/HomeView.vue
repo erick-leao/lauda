@@ -4,24 +4,19 @@ import IconButton from '@/components/shared/IconButton.vue'
 import ThemeIcon from '@/components/shared/ThemeIcon.vue'
 import { useWindowEvent } from '@/composables/useWindowEvent'
 import { t } from '@/config/i18n'
-import type { IconName } from '@/config/icons'
-import { useFolderCommands, useFolderStore } from '@/modules/workspace'
+import { isBrowser } from '@/config/platform'
+import { useFolderStore } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import HomeLogo from '../components/HomeLogo.vue'
 import LanguagePicker from '../components/LanguagePicker.vue'
 import RecentList from '../components/RecentList.vue'
+import { useHomeActions } from '../composables/useHomeActions'
 import { useRecents } from '../composables/useRecents'
 
 const app = useAppStore()
 const folder = useFolderStore()
 const recents = useRecents()
-const { openFolder, openFile, newDocument } = useFolderCommands()
-
-const actions: { label: string; icon: IconName; run: () => void; isMain?: boolean }[] = [
-  { label: t('Abrir pasta'), icon: 'folder', run: openFolder, isMain: true },
-  { label: t('Abrir arquivo'), icon: 'file', run: openFile },
-  { label: t('Novo documento'), icon: 'write', run: newDocument },
-]
+const actions = useHomeActions()
 
 // Esc volta ao que estava aberto
 useWindowEvent('keydown', (e) => {
@@ -42,7 +37,7 @@ useWindowEvent('keydown', (e) => {
       <IconButton :label="t('Alternar tema claro e escuro')" :title="t('Tema')" @click="app.toggleTheme()">
         <ThemeIcon />
       </IconButton>
-      <div class="w-31.5 flex-none mac:w-2.5" />
+      <div class="w-31.5 flex-none mac:w-2.5 web:w-2.5" />
     </div>
     <div
       class="m-auto grid grid-cols-[264px_392px] items-center gap-22 max-[860px]:grid-cols-[minmax(0,392px)] max-[860px]:gap-9"
@@ -61,7 +56,7 @@ useWindowEvent('keydown', (e) => {
         <div class="mt-9 flex w-full flex-col gap-2">
           <button
             v-for="action in actions"
-            :key="action.label"
+            :key="action.key"
             class="hb flex h-11 items-center gap-2.75 rounded-xl px-4 text-[15px] font-[550]"
             :class="
               action.isMain
@@ -74,8 +69,11 @@ useWindowEvent('keydown', (e) => {
             <span>{{ action.label }}</span>
           </button>
         </div>
+        <p v-if="isBrowser" class="mt-4 mb-0 text-[13px]/[1.45] text-balance text-sub">
+          {{ t('Seus arquivos ficam só neste navegador, sem ir para o servidor. Ao terminar, baixe o ZIP.') }}
+        </p>
       </div>
-      <RecentList :items="recents" />
+      <RecentList :title="isBrowser ? t('Neste navegador') : t('Recentes')" :items="recents" />
     </div>
   </div>
 </template>
