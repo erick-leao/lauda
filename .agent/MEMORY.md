@@ -62,6 +62,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
   - O detalhe novo nasce no fim do mesmo documento, com um título próprio, para o arquivo continuar inteiro em qualquer leitor. A ordem é contexto, contêineres, componentes e classes.
   - O Mermaid guarda o `$link`, mas não o abre; por isso o painel avisa que ele só funciona no Lauda.
   - Dois modos de posição, porque a grade do Mermaid não existe no C4: Automática, com o número de objetos por linha, que vale em todo lugar, e Livre.
+- A animação de uma ligação anda também com os efeitos de animação do sistema desligados (`prefers-reduced-motion`), porque está escrita no documento e, no Windows, muita gente os desliga só para ganhar velocidade. (2026-12-30) Os efeitos da própria interface continuam respeitando o ajuste.
 - Cronograma, pizza e linha do tempo são editados só pelo código, com o desenho ao lado.
 
 ## Marca

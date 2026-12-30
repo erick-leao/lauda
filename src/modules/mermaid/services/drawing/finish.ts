@@ -89,6 +89,9 @@ export function finishDrawing(svg: SVGSVGElement, diagram: Diagram): DrawingMap 
   const { kind } = diagram
   svg.removeAttribute('height')
   svg.classList.add('dgv')
+  // A animação de uma ligação está escrita no documento: anda também com os efeitos de animação do sistema
+  // desligados, comum no Windows. O Mermaid já faz assim com as linhas, mas esconde a bolinha do passo a passo.
+  svg.querySelector('style.edge-step-style')?.remove()
   if (kind === 'c4') prepareC4(svg, diagram)
   const map = mapDrawing(svg, diagram)
   roundBoxes(svg)

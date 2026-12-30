@@ -20,6 +20,7 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O Mermaid põe na página figuras com `id` terminado em `-database`, `-computer` e `-clock`,** e um objeto do C4 com esse nome era confundido com elas. Procure sempre por `g.node`, como em `drawing-map.ts`.
 - **O analisador do C4 aceita menos do que parece:** um limite vazio (`{ }`), uma ligação com um nome que não existe ou `click` derrubam o desenho inteiro; `Rel` sem texto some calado; `UpdateLayoutConfig` olha a ordem dos valores e ignora os nomes. `removeEmptyGroups`, em `operations/groups.ts`, tira os limites que ficam vazios.
 - **Um objeto do C4 não pode ser escrito duas vezes.** Mudar de grupo é levar a linha dele junto, e não escrever outra, como no fluxograma (`moveToGroup`).
+- **Animação que para no Windows, no VS Code e na web ao mesmo tempo, e anda no Linux, é o ajuste do sistema:** com os efeitos de animação desligados, o Chromium responde `prefers-reduced-motion: reduce`. O Mermaid também põe no desenho uma regra com ele, que `finish.ts` tira. O `testes/navegador/animacao.js` confere com o ajuste ligado e desligado.
 - **Desenho que chega atrasado troca o mais novo.** Antes de mostrar, confira se ele ainda é o pedido atual, como em `drawFigure`.
 
 ## Arquivos
