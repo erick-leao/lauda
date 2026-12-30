@@ -14,6 +14,9 @@ export const appWindow = {
     if (current) current.setTitle(title)
     else document.title = title
   },
+  isMaximized: async () => (await current?.isMaximized()) ?? false,
+  /** o tamanho mudou, por qualquer caminho: botão, atalho do sistema ou arrastar até a borda */
+  onResized: (handler: () => void) => current?.onResized(handler),
   isFullscreen: async () => (await current?.isFullscreen()) ?? false,
   /** a pessoa pediu para fechar: quem recebe pode segurar com preventDefault() */
   onCloseRequested: (handler: (e: { preventDefault: () => void }) => void | Promise<void>) =>

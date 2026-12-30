@@ -16,7 +16,7 @@ Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste par
 ## O app aberto (`testes/app/`)
 
 - Monte antes: `npm run tauri -- build --no-bundle`.
-- **Linux:** precisa de `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `webkit2gtk-driver` e `xvfb`.
+- **Linux:** precisa de `libwebkit2gtk-4.1-dev`, `librsvg2-dev`, `webkit2gtk-driver`, `xvfb` e `openbox`, o gerenciador de janelas com que `janela.js` maximiza.
 - **Mac:** monte com `npm run tauri -- build --bundles app --features teste`.
 - **Windows:** monte com `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`.
 - As montagens do Mac e do Windows acima são só para teste e nunca vão para as pessoas.
