@@ -130,7 +130,7 @@ npm run teste:navegador                              # the same for the browser 
 npm run teste:vscode                                 # the same for the VS Code extension, with its package already built
 ```
 
-`teste:app` opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver` and `xvfb`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing. `teste:navegador` uses Playwright: run `npx playwright install chromium` once. `teste:vscode` opens a separate VS Code, without touching yours; `VSCODE` points to another `code` command.
+`teste:app` opens the app and uses the keyboard and the mouse. On Linux it needs `webkit2gtk-driver`, `xvfb` and `openbox`. On a Mac, first build with `npm run tauri -- build --bundles app --features teste`; on Windows, with `npm run tauri -- build --no-bundle --config src-tauri/tauri.teste-windows.json`. Those builds are only for testing. `teste:navegador` uses Playwright: run `npx playwright install chromium` once. `teste:vscode` opens a separate VS Code, without touching yours; `VSCODE` points to another `code` command.
 
 ## How the code is organized
 
