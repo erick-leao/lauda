@@ -70,6 +70,7 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **Como administrador, o WebView2 ignora a porta de depuração dada por variável de ambiente.** Por isso existe `tauri.teste-windows.json`.
 - **No Windows e no Mac, os dados do app passam de um teste de `testes/app` para o outro;** no Linux, cada um começa do zero. Um documento chamado "Sistema", deixado nos recentes, fez o teste de idioma falhar só lá. O teste que depende dos dados limpa os que usa.
 - **Um teste que lê o arquivo logo depois de uma espera fixa falha quando o disco está lento**, sobretudo no Windows do GitHub. Espere o arquivo aparecer, como o `gravou` de `testes/app/pastas.js`.
+- **A tela do Windows do GitHub tem 1024 pontos de largura,** e a janela do Lauda já nasce ocupando toda ela. Um teste não pode contar com a janela crescer: `testes/app/janela.js` pergunta ao sistema se ela está maximizada.
 - **O programa do Windows montado no Linux precisa do `WebView2Loader.dll` ao lado.** O montado no GitHub é um arquivo só.
 
 ## Processo
