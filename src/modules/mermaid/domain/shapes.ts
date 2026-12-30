@@ -1,6 +1,7 @@
 // Os formatos dos objetos: como aparecem nos menus e como se escrevem no Mermaid.
 import { t } from '@/config/i18n'
 import type { EditableKind, ShapeOption } from '../types/mermaid.types'
+import type { C4Header } from './c4'
 
 interface FlowShape {
   name: string
@@ -297,6 +298,9 @@ export const shapeByKeyword = (keyword: string): string | undefined => SHAPE_BY_
 
 const COMMON_FLOW_SHAPES = ['rect', 'round', 'stadium', 'diamond', 'cyl', 'para', 'hex', 'sub', 'circle', 'flag']
 
+const DATABASE_ICON = FLOW_SHAPES.cyl.icon
+const QUEUE_ICON = FLOW_SHAPES['h-cyl'].icon
+
 /** os formatos do menu de cada tipo de diagrama */
 export const SHAPE_OPTIONS: Record<EditableKind, ShapeOption[]> = {
   flow: COMMON_FLOW_SHAPES.map((id) => ({ id, name: FLOW_SHAPES[id].name, icon: FLOW_SHAPES[id].icon })),
@@ -328,4 +332,31 @@ export const SHAPE_OPTIONS: Record<EditableKind, ShapeOption[]> = {
     { id: 'cloud', name: t('Nuvem'), icon: 'M7 16a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.500-1 4.500 4.500 0 0 1 0 9z' },
     { id: 'hex', name: t('Hexágono'), icon: 'M6 4h12l4 6-4 6H6l-4-6z' },
   ],
+  c4: [
+    {
+      id: 'Person',
+      name: t('Pessoa'),
+      icon: 'M15 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM5 17v-2.500a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4V17z',
+    },
+    { id: 'System', name: t('Sistema'), icon: 'M2 4h20v12H2z' },
+    { id: 'SystemDb', name: t('Sistema de dados'), icon: DATABASE_ICON },
+    { id: 'SystemQueue', name: t('Sistema de filas'), icon: QUEUE_ICON },
+    { id: 'Container', name: t('Contêiner'), icon: 'M2 3h20v14H2zM2 7h20M4.500 5h.01M7 5h.01' },
+    { id: 'ContainerDb', name: t('Banco de dados'), icon: DATABASE_ICON },
+    { id: 'ContainerQueue', name: t('Fila'), icon: QUEUE_ICON },
+    { id: 'Component', name: t('Componente'), icon: 'M6 3h16v14H6zM2.500 6h6v2.500h-6zM2.500 11.500h6V14h-6z' },
+    { id: 'ComponentDb', name: t('Componente de dados'), icon: DATABASE_ICON },
+    { id: 'ComponentQueue', name: t('Componente de fila'), icon: QUEUE_ICON },
+  ],
+}
+
+const optionsOf = (...ids: string[]) => ids.map((id) => SHAPE_OPTIONS.c4.find((option) => option.id === id)!)
+
+/** o que cada nível do C4 costuma mostrar; os outros objetos também valem, pelo tipo ou pelo código */
+export const C4_OPTIONS: Record<C4Header, ShapeOption[]> = {
+  C4Context: optionsOf('Person', 'System', 'SystemDb', 'SystemQueue'),
+  C4Container: optionsOf('Person', 'System', 'Container', 'ContainerDb', 'ContainerQueue'),
+  C4Component: optionsOf('Person', 'System', 'Container', 'Component', 'ComponentDb', 'ComponentQueue'),
+  C4Dynamic: optionsOf('Person', 'System', 'Container', 'ContainerDb', 'ContainerQueue', 'Component'),
+  C4Deployment: optionsOf('Container', 'ContainerDb', 'ContainerQueue', 'System'),
 }

@@ -1,6 +1,7 @@
 // Os avisos no alto do desenho.
 import { computed, onScopeDispose, ref, shallowRef } from 'vue'
 import { t } from '@/config/i18n'
+import { hasGroups } from '../services/node-options'
 import { positionModeOf } from '../services/placement'
 import type { DiagramDrawing } from './useDiagramDrawing'
 import type { DiagramHistory } from './useDiagramHistory'
@@ -39,7 +40,9 @@ export function useNotices({ history, drawing, state, viewport }: Parts) {
     if (!history.canEdit.value) return t('Arraste para andar pelo desenho. Para mudar algo, clique em Editar.')
     if (!history.isVisual.value) return t('Este tipo muda pelo código ao lado. O desenho acompanha.')
     if (history.kind.value.id === 'mind') return t('Passe o mouse sobre uma ideia e clique na seta para criar um ramo.')
-    return history.kind.value.id === 'flow' && viewport.isRoomy.value
+    if (history.kind.value.id === 'c4')
+      return t('Puxe as setas para ligar ou criar. No Link, um objeto ganha o próprio diagrama.')
+    return hasGroups(history.kind.value.id) && viewport.isRoomy.value
       ? t('Puxe as setas de um objeto ou grupo para ligar ou criar. Shift e clique escolhe vários.')
       : t('Puxe as setas de um objeto ou grupo para ligar ou criar.')
   })

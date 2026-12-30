@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { t } from '@/config/i18n'
-import { SHAPE_OPTIONS } from '@/modules/mermaid'
 import { useDiagramParts } from '../composables/useDiagramEditor'
 import { GROUP_SHAPE } from '../composables/usePaletteGesture'
 import { ACTION_ICONS, shapeColor } from '../services/icons'
+import { hasGroups, shapesFor } from '../services/node-options'
 import ShapeIcon from './ShapeIcon.vue'
 
-const { history, viewport, state, changes, creation, pointer } = useDiagramParts()
+const { history, drawing, viewport, state, changes, creation, pointer } = useDiagramParts()
 const { isRoomy } = viewport
 
-const shapes = computed(() => (history.isVisual.value ? SHAPE_OPTIONS[creation.kind.value] : []))
+const shapes = computed(() => (history.isVisual.value ? shapesFor(creation.kind.value, drawing.diagram.value) : []))
 const snippets = computed(() => (history.isVisual.value ? [] : (history.kind.value.snippets ?? [])))
 
 function toggleGallery() {
@@ -63,7 +63,7 @@ const itemClass = computed(() => [
       />
       <span v-if="isRoomy" class="whitespace-nowrap">{{ shape.name }}</span>
     </button>
-    <template v-if="shapes.length && creation.kind.value === 'flow'">
+    <template v-if="shapes.length && hasGroups(creation.kind.value)">
       <button
         class="mt-1.5 touch-none"
         :class="itemClass"
@@ -76,6 +76,7 @@ const itemClass = computed(() => [
         <span v-if="isRoomy" class="whitespace-nowrap">{{ t('Grupo') }}</span>
       </button>
       <button
+        v-if="creation.kind.value === 'flow'"
         :class="[itemClass, { on: state.menu.value === 'gallery' }]"
         :aria-label="t('Mais formatos')"
         :title="t('Todos os formatos do Mermaid')"

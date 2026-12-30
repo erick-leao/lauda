@@ -57,6 +57,11 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** O editor de fluxograma cobre o que a documentação do Mermaid oferece: grupos, tipos de linha, animação, formas, dicas e links. (2026-12-28)
 - **[E]** Um clique só expande o diagrama; o botão Editar liga a edição. Sem ele, dá para ver o código, mas não mudar. (2026-12-28) Um diagrama novo já abre para editar.
 - Três modos de posição: Automática (igual em todo lugar), Grade (do próprio Mermaid, 12.3 ou mais novo) e Livre (comentário `%% layout`, que só o Lauda lê, com aviso na tela).
+- **[E]** Diagramas C4, com posições que dá para mudar e links entre eles, para ir navegando até o detalhe de cada componente. (2026-12-30) As escolhas abaixo são nossas.
+  - O link de um objeto (`$link`) abre o **diagrama** que está na parte ou no documento apontado, sem sair do editor, e o caminho percorrido fica no alto. O mesmo vale para os links do fluxograma.
+  - O detalhe novo nasce no fim do mesmo documento, com um título próprio, para o arquivo continuar inteiro em qualquer leitor. A ordem é contexto, contêineres, componentes e classes.
+  - O Mermaid guarda o `$link`, mas não o abre; por isso o painel avisa que ele só funciona no Lauda.
+  - Dois modos de posição, porque a grade do Mermaid não existe no C4: Automática, com o número de objetos por linha, que vale em todo lugar, e Livre.
 - Cronograma, pizza e linha do tempo são editados só pelo código, com o desenho ao lado.
 
 ## Marca

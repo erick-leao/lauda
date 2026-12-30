@@ -2,6 +2,7 @@
 import { computed, watch } from 'vue'
 import { useDiagramParts } from '../composables/useDiagramEditor'
 import CanvasOverlay from './CanvasOverlay.vue'
+import DetailsPanel from './DetailsPanel.vue'
 import DiagramMinimap from './DiagramMinimap.vue'
 import DiagramNotice from './DiagramNotice.vue'
 import DiagramTextField from './DiagramTextField.vue'
@@ -57,6 +58,9 @@ const showsFields = computed(() => {
   const hasFields = creation.kind.value === 'class' || creation.kind.value === 'er'
   return panel.value?.type === 'fields' && hasFields && !!actions.node.value
 })
+const showsDetails = computed(
+  () => panel.value?.type === 'details' && creation.kind.value === 'c4' && selection.value?.type !== 'many',
+)
 const showsLink = computed(() => panel.value?.type === 'link' && selection.value?.type === 'node')
 </script>
 
@@ -92,10 +96,11 @@ const showsLink = computed(() => panel.value?.type === 'link' && selection.value
     </div>
     <CanvasOverlay />
     <DiagramTextField v-if="editing.target.value" :key="JSON.stringify(editing.target.value)" />
-    <SelectionBar v-if="bar" v-bind="bar" />
+    <SelectionBar v-if="bar" :label="bar.label" :items="bar.items" :x="bar.x" :top="bar.top" />
     <template v-if="drawing.bounds.value">
       <OptionPanel v-if="panelContent" :content="panelContent" />
       <FieldsPanel v-else-if="showsFields" />
+      <DetailsPanel v-else-if="showsDetails" />
       <LinkPanel v-else-if="showsLink" />
     </template>
     <ObjectPalette v-if="history.canEdit.value" />

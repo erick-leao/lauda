@@ -8,8 +8,12 @@ const TIPOS = {
   entidades: 'erDiagram\n  CLIENTE ||--o{ PEDIDO : faz\n  CLIENTE {\n    int id\n    string nome\n  }\n  PEDIDO {\n    int id\n  }',
   sequência: 'sequenceDiagram\n  participant A as Ana\n  participant B as Banco\n  A->>B: pede\n  B-->>A: responde',
   ideias: 'mindmap\n  root((Lauda))\n    Escrever\n      Atalhos\n    Desenhar',
+  c4: 'C4Container\n  System_Boundary(loja, "Loja") {\n    Container(site, "Site", "Vue", "Mostra os produtos")\n    ContainerDb(dados, "Dados", "PostgreSQL")\n  }\n  System_Ext(banco, "Banco", "Cobra o cartão")\n  Person(ana, "Ana")\n  Rel(ana, site, "Compra")\n  Rel(site, dados, "Guarda")\n  Rel(site, banco, "Cobra", "HTTPS")',
   gráfico: 'pie title Tempo\n  "Ler" : 60\n  "Escrever" : 40',
 };
+// um sistema de longe e, em outro documento, por dentro
+const SISTEMA = '# Sistema\n\n```mermaid\nC4Context\n  Person(ana, "Ana")\n  System(loja, "Loja", "Recebe os pedidos", $link="Loja.md")\n  Rel(ana, loja, "Compra")\n```\n';
+const LOJA = '# Loja\n\n```mermaid\nC4Container\n  System_Boundary(loja, "Loja") {\n    Container(site, "Site", "Vue")\n    ContainerDb(dados, "Dados")\n  }\n  Rel(site, dados, "Guarda")\n```\n';
 const O = '# Desenhos\n\n' + Object.values(TIPOS).map(c => '```mermaid\n' + c + '\n```\n').join('\n');
 module.exports = () => require('./driver.js')('diagramas', async t => {
   const { ex, w, ptr, at, dn, up, click, type, key, foto, ok } = t;
@@ -41,20 +45,30 @@ module.exports = () => require('./driver.js')('diagramas', async t => {
 
   // editar: em cada tipo, o contorno do que foi escolhido fica em volta do objeto, também com o desenho ampliado
   const nomes = Object.keys(TIPOS);
-  for (const nome of nomes.slice(0, 6)) {
-    await ex(i => { __app.verDg(i); }, nomes.indexOf(nome)); await w(1200); await aperta('Editar'); await click('.cv button[aria-label="Diminuir zoom"]'); v = await ve(); const ruins = [];
-    for (const o of v.objetos.slice(0, 3)) { await ptr([at(o.x, o.y), dn, up]); await w(150); await ptr([at(v.cv.x + v.cv.l / 2 - 8, v.cv.y - v.cv.a / 2 + 8)]); await w(150); const n = await ve(), a = n.objetos.find(x => x.id === o.id), c = n.destaque[0]; if (n.destaque.length !== 1 || !perto(a.x, c.x, 3) || !perto(a.y, c.y, 3) || !perto(a.l, c.l, 16) || !perto(a.a, c.a, 16)) ruins.push([a, n.destaque]); }
+  for (const nome of nomes.slice(0, 7)) {
+    await ex(i => { __app.verDg(i); }, nomes.indexOf(nome)); await w(1200); await aperta('Editar'); await click('.cv button[aria-label="Diminuir zoom"]'); v = await ve(); const ruins = []; // o contorno de uma pessoa do C4 passa também em volta da cabeça
+    for (const o of v.objetos.filter(o => o.id !== 'ana').slice(0, 3)) { await ptr([at(o.x, o.y), dn, up]); await w(150); await ptr([at(v.cv.x + v.cv.l / 2 - 8, v.cv.y - v.cv.a / 2 + 8)]); await w(150); const n = await ve(), a = n.objetos.find(x => x.id === o.id), c = n.destaque[0]; if (n.destaque.length !== 1 || !perto(a.x, c.x, 3) || !perto(a.y, c.y, 3) || !perto(a.l, c.l, 16) || !perto(a.a, c.a, 16)) ruins.push([a, n.destaque]); }
     ok(nome + ': Editar libera a edição, e o contorno fica no objeto', v.objetos.length > 1 && await botao('Concluir') && await tem('[data-paleta]') && !ruins.length, ruins); await foto('editar-' + nome);
-    if (nome === 'fluxograma' || nome === 'estados') {
-      const antes = await ve(), m = antes.objetos.find(o => o.id === 'B' || o.id === 'Rascunho'); await ptr([at(m.x, m.y), dn, at(m.x + 10, m.y + 20, 100), at(m.x + 20, m.y + 60, 200), up]); await w(1200); const depois = await ve(), fora = antes.objetos.filter(o => { const n = depois.objetos.find(x => x.id === o.id), [x, y] = o.id === m.id ? [20, 60] : [0, 0]; return !perto(n.x - o.x, x, 4) || !perto(n.y - o.y, y, 4) || !perto(n.l, o.l, 2); });
+    if (['fluxograma', 'estados', 'c4'].includes(nome)) {
+      const antes = await ve(), m = antes.objetos.find(o => ['B', 'Rascunho', 'site'].includes(o.id)); await ptr([at(m.x, m.y), dn, at(m.x + 10, m.y + 20, 100), at(m.x + 20, m.y + 60, 200), up]); await w(1200); const depois = await ve(), fora = antes.objetos.filter(o => { const n = depois.objetos.find(x => x.id === o.id), [x, y] = o.id === m.id ? [20, 60] : [0, 0]; return !perto(n.x - o.x, x, 4) || !perto(n.y - o.y, y, 4) || !perto(n.l, o.l, 2); });
       ok(nome + ': arrastar move o objeto e deixa os outros no lugar', !fora.length, [antes.objetos, depois.objetos]); await foto('mover-' + nome); await w(500); ok(nome + ': a posição vai para o arquivo', /%% layout /.test(rd()), rd()); await key('Ctrl', 'z'); await w(700);
     }
     await aperta('Concluir');
   }
-  await ex(i => { __app.verDg(i); }, 6); await w(1200); ok('tipo que muda só pelo código também abre só para ver', await botao('Editar') && !await tem('aside textarea')); await aperta('Editar');
+  await ex(i => { __app.verDg(i); }, 7); await w(1200); ok('tipo que muda só pelo código também abre só para ver', await botao('Editar') && !await tem('aside textarea')); await aperta('Editar');
   ok('ao editar, o código aparece liberado', await ex(() => document.querySelector('aside textarea')?.readOnly === false)); await foto('editar-codigo'); await aperta('Concluir'); await w(900); ok('no fim, o arquivo voltou ao que era', rd() === O, rd());
 
   // um diagrama novo já nasce para editar
   await ex(() => { const v = __app.viz; v.focus(); getSelection().collapse(v.querySelector('h1').firstChild, 3); __app.sync(); }); await click('[role=toolbar] button[aria-label^="Diagrama"]'); await foto('novo'); await click('.pop[role=dialog] button'); await w(1500); ok('um diagrama novo já abre para editar', await botao('Concluir') && await tem('[data-paleta]')); await aperta('Concluir');
+
+  // de um diagrama do C4 a outro: o link leva para dentro, e o caminho no alto traz de volta
+  const le = p => fs.readFileSync(path.join(D, p), 'utf8'), trilha = () => ex(() => [...document.querySelectorAll('nav[aria-label="Caminho até este diagrama"] > :is(button, span)')].map(e => e.textContent.trim())), igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const clica = async id => { const o = (await ve()).objetos.find(o => o.id === id); await ptr([at(o.x, o.y), dn, up]); await w(1200); };
+  fs.writeFileSync(path.join(D, 'Sistema.md'), SISTEMA); fs.writeFileSync(path.join(D, 'Loja.md'), LOJA); await ex(() => __app.reler()); await w(800); await ex(() => { __app.open(__app.state.docs.findIndex(d => d.p === 'Sistema.md')); }); await w(800);
+  await ex(() => { __app.verDg(0); }); await w(1200); await clica('loja'); let c = await trilha(); ok('c4: clicar no sistema abre o diagrama dele em outro documento', igual(c, ['Sistema', 'Loja']) && (await ex(() => __app.path())) === 'Loja.md' && (await ve()).objetos.length === 2, c); await foto('c4-dentro');
+  await aperta('Editar'); await clica('site'); await click('.cv [role=toolbar] button[aria-label="Link"]'); await foto('c4-link'); await ex(() => { [...document.querySelectorAll('.cv button')].find(b => b.textContent.includes('Criar diagrama de detalhe'))?.setAttribute('data-detalhe', ''); }); await click('[data-detalhe]'); await w(1600);
+  c = await trilha(); ok('c4: cria o diagrama de detalhe e entra nele, editando', igual(c, ['Sistema', 'Loja', 'Site: componentes']) && await botao('Concluir') && (await ex(() => __dg.src)).startsWith('C4Component'), c); await foto('c4-detalhe'); await w(600);
+  ok('c4: o detalhe e o link vão juntos para o arquivo, e o resto fica como estava', le('Loja.md').startsWith(LOJA.replace('"Vue")', '"Vue", $link="#site-componentes")')) && /\n## Site: componentes\n\n```mermaid\nC4Component\n[^]*```\n$/.test(le('Loja.md')) && le('Sistema.md') === SISTEMA, le('Loja.md'));
+  await click('nav[aria-label="Caminho até este diagrama"] button'); await w(1200); c = await trilha(); ok('c4: o caminho volta ao começo', (await ex(() => __app.path())) === 'Sistema.md' && (await ve()).objetos.length === 2 && !c.length, c); await aperta('Concluir'); ok('c4: Concluir volta ao documento', !await tem('.cv') && (await ex(() => __app.path())) === 'Sistema.md');
 });
 if (require.main === module) module.exports().then(r => process.exit(r ? 1 : 0));

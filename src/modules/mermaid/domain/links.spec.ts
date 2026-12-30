@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { rewriteDiagramLinks } from './links'
+import { diagramLinksOf, rewriteDiagramLinks } from './links'
 
 const upper = (source: string) => rewriteDiagramLinks(source, (url) => url.toUpperCase())
 
@@ -12,5 +12,20 @@ describe('rewriteDiagramLinks', () => {
     ['função, que não é endereço', 'flowchart LR\n  click A abrir "a.md"', 'click A abrir "a.md"'],
   ])('%s', (_, source, expected) => {
     expect(upper(source)).toContain(expected)
+  })
+})
+
+describe('diagramLinksOf', () => {
+  it.each([
+    ['fluxograma, sem as imagens', 'flowchart LR\n  A@{ img: "a.png" }\n  click A href "a.md" "Abre b.md"', ['a.md']],
+    ['classes', 'classDiagram\n  class A\n  link A "a.md"', ['a.md']],
+    [
+      'C4, com o link de um grupo',
+      'C4Context\n  System_Boundary(g, "G", $link="g.md") {\n  System(a, "A", $link="#a")\n  }',
+      ['g.md', '#a'],
+    ],
+    ['sem links', 'C4Context\n  System(a, "a.md")', []],
+  ])('%s', (_, source, urls) => {
+    expect(diagramLinksOf(source)).toEqual(urls)
   })
 })

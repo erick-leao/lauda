@@ -6,6 +6,7 @@ import { sizeOfContent } from '../composables/usePanelPlace'
 import type { PanelContent } from '../types/diagram-editor.types'
 import ColorSwatch from './ColorSwatch.vue'
 import PanelFrame from './PanelFrame.vue'
+import PanelStepper from './PanelStepper.vue'
 import ShapeIcon from './ShapeIcon.vue'
 
 const props = defineProps<{ content: PanelContent }>()
@@ -54,24 +55,16 @@ const OPTION_CLASS = {
         </button>
       </div>
     </template>
-    <div v-if="content.stepper" class="mx-1 mt-1.5 mb-0.5 flex items-center gap-1 rounded-[10px] bg-fill p-0.75">
-      <button
-        class="h-8.5 w-9 rounded-lg text-[18px]"
-        :aria-label="t('Passo anterior')"
-        :disabled="!content.stepper.canDecrease"
-        @click="content.stepper.decrease"
-      >
-        −
-      </button>
-      <span class="flex-1 text-center font-semibold tabular-nums">{{ content.stepper.label }}</span>
-      <button
-        class="h-8.5 w-9 rounded-lg text-[18px]"
-        :aria-label="t('Próximo passo')"
-        @click="content.stepper.increase"
-      >
-        +
-      </button>
-    </div>
+    <PanelStepper
+      v-if="content.stepper"
+      :label="content.stepper.label"
+      :can-decrease="content.stepper.canDecrease"
+      can-increase
+      :decrease-label="t('Passo anterior')"
+      :increase-label="t('Próximo passo')"
+      @decrease="content.stepper.decrease"
+      @increase="content.stepper.increase"
+    />
     <p v-if="content.help" class="mx-2 mt-2 mb-1 max-w-60 text-[13px]/[1.42] text-sub">{{ content.help }}</p>
   </PanelFrame>
 </template>

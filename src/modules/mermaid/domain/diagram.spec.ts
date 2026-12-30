@@ -30,7 +30,7 @@ function change(source: string, edit: (diagram: ReturnType<typeof parseDiagram>)
 
 describe('ida e volta', () => {
   it('os exemplos do app têm diagramas de todos os tipos com edição', () => {
-    expect(new Set(editable.map(([, source]) => kindOf(source))).size).toBe(6)
+    expect(new Set(editable.map(([, source]) => kindOf(source))).size).toBe(7)
   })
 
   it.each(editable)('%s: escrever de novo não muda mais nada', (_, source) => {

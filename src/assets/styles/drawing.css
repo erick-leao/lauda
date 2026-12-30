@@ -259,3 +259,82 @@
 .dgv marker[id*='_er-'] circle {
   fill: var(--cv) !important;
 }
+
+/* C4: o nível dá a força da cor, e o que é de fora fica cinza */
+.dgv :is([class*='k-Person']) {
+  --nh: #0f9170;
+}
+.dgv :is([class*='k-System']) {
+  --nt: 17%;
+}
+.dgv :is([class*='k-Component']) {
+  --nt: 5%;
+}
+.dgv .nd[class*='Db'] {
+  --nh: #8a55d6;
+}
+.dgv .nd[class*='Queue'] {
+  --nh: #1b8fb5;
+}
+.dgv .nd.c4-external {
+  --nh: #6e7683;
+}
+.dgv .c4-shape .label:not(.c4-painted) {
+  color: var(--ink) !important;
+}
+.dgv .c4-shape .label text {
+  font-weight: 450 !important;
+}
+.dgv .c4-shape .label .c4-name text {
+  font-weight: 650 !important;
+}
+.dgv .c4-shape .label:not(.c4-painted) .c4-type {
+  color: var(--sub);
+}
+.dgv .c4-boundary > rect {
+  fill: color-mix(in srgb, var(--ink) 3%, transparent);
+  stroke: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.dgv .c4-boundary:not(.c4-machine) > rect {
+  stroke-dasharray: 6 5;
+}
+/* as linhas passam por trás do limite: ele não pode ficar com o clique delas */
+.dgv .c4-boundary > rect {
+  pointer-events: stroke;
+}
+.dgv .c4-boundary text {
+  paint-order: stroke;
+  stroke: color-mix(in srgb, var(--ink) 3%, var(--cv));
+  stroke-linejoin: round;
+  stroke-width: 6px;
+  fill: var(--ink);
+  font-size: 14.5px;
+  text-anchor: middle;
+}
+.dgv .c4-boundary .c4-kind {
+  fill: var(--sub);
+  font-size: 12px;
+  font-weight: 450 !important;
+}
+.dgv .c4-line {
+  fill: none;
+  stroke: var(--dl);
+}
+.dgv marker[id*='arrowend'] path {
+  fill: var(--dl);
+}
+.dgv .c4-label text {
+  font-size: 13px;
+  text-anchor: middle;
+}
+.dgv .c4-label .c4-kind {
+  fill: var(--sub) !important;
+  font-size: 12px;
+  font-weight: 450;
+}
+.dgv .c4-title {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 650;
+  text-anchor: middle;
+}

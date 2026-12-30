@@ -1,14 +1,17 @@
 import { t } from '@/config/i18n'
-import type { Diagram, DiagramItem, DiagramNode } from '../../types/mermaid.types'
+import type { Diagram, DiagramItem, DiagramNode, StyleItem } from '../../types/mermaid.types'
 import { END_ID, START_ID } from '../read/state'
-import { BRACKETS, FLOW_SHAPES, TEXTLESS_SHAPES } from '../shapes'
-import { escapeRegExp } from '../text'
+import { partsOf } from '../c4'
+import { BRACKETS, FLOW_SHAPES, SHAPE_OPTIONS, TEXTLESS_SHAPES } from '../shapes'
+import { escapeRegExp, hasProps } from '../text'
+import { removeEmptyGroups } from './c4'
 import { edgesOf, insertItems, removeEdge } from './edges'
 import { addIdea, removeIdea } from './mindmap'
 
 /** A, B, C… no fluxograma; nos outros tipos, o nome dado com um número se já existir */
 export function newNodeId(diagram: Diagram, base = '') {
-  const isUsed = (id: string) => diagram.nodes.has(id) || (diagram.kind === 'flow' && diagram.groups.has(id))
+  const hasNamedGroups = diagram.kind === 'flow' || diagram.kind === 'c4'
+  const isUsed = (id: string) => diagram.nodes.has(id) || (hasNamedGroups && diagram.groups.has(id))
   const nameAt = (n: number) => {
     if (diagram.kind !== 'flow') return base + (n ? n + 1 : '')
     return n < 26 ? String.fromCharCode(65 + n) : 'N' + (n - 25)
@@ -39,6 +42,13 @@ export function reorderParticipants(diagram: Diagram, reorder: (ids: string[]) =
 const isDeclared = (diagram: Diagram, id: string) =>
   diagram.items.some((item) => item.type === 'node' && item.id === id)
 
+/** o nome curto que o código usa; o que aparece no desenho é o texto */
+function newC4Name(shape: string) {
+  const { level, form } = partsOf(shape)
+  if (form) return form === 'Db' ? t('banco') : t('fila')
+  return { Person: t('pessoa'), System: t('sistema'), Container: t('conteiner'), Component: t('componente') }[level]
+}
+
 function newNodeName(diagram: Diagram, shape: string) {
   switch (diagram.kind) {
     case 'state':
@@ -49,6 +59,8 @@ function newNodeName(diagram: Diagram, shape: string) {
       return t('ENTIDADE')
     case 'seq':
       return shape === 'actor' ? t('Pessoa') : t('Parte')
+    case 'c4':
+      return newC4Name(shape)
     default:
       return ''
   }
@@ -71,7 +83,8 @@ export function addNode(diagram: Diagram, shape: string, text?: string, { parent
   }
   const id = newNodeId(diagram, newNodeName(diagram, shape))
   const flowText = () => (TEXTLESS_SHAPES.has(shape) ? id : (FLOW_SHAPES[shape]?.name ?? t('Etapa')))
-  const label = text ?? (kind === 'flow' ? flowText() : id)
+  const c4Text = () => SHAPE_OPTIONS.c4.find((option) => option.id === shape.replace('_Ext', ''))?.name ?? id
+  const label = text ?? (kind === 'flow' ? flowText() : kind === 'c4' ? c4Text() : id)
   const node: DiagramNode = {
     id,
     text: kind === 'state' && shape === 'choice' ? '' : label,
@@ -120,6 +133,11 @@ export function removeNode(diagram: Diagram, id: string) {
   diagram.parents.delete(id)
   delete diagram.positions?.[id]
   delete diagram.grid?.[id]
+
+  if (diagram.kind === 'c4') {
+    removeEmptyGroups(diagram)
+    return
+  }
 
   neighbors.forEach((group, other) => {
     const isMentioned = diagram.items.some(
@@ -207,8 +225,10 @@ export function setShape(diagram: Diagram, id: string, shape: string) {
 }
 
 export function setColor(diagram: Diagram, id: string, color: { fill: string; stroke: string } | null) {
+  const old = diagram.items.find((item): item is StyleItem => item.type === 'style' && item.id === id)
   diagram.items = diagram.items.filter((item) => !(item.type === 'style' && item.id === id))
-  if (color) diagram.items.push({ type: 'style', id, css: `fill:${color.fill},stroke:${color.stroke},color:#1d1d1f` })
+  const css = color ? `fill:${color.fill},stroke:${color.stroke},color:#1d1d1f` : ''
+  if (color || hasProps(old?.props)) diagram.items.push({ type: 'style', id, css, props: old?.props })
 }
 
 export function setClick(diagram: Diagram, id: string, click: { url?: string; tip?: string; newTab?: boolean } | null) {

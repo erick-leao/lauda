@@ -56,7 +56,7 @@ export type EdgePanelType =
 export type EditorPanel =
   | NewNodePanel
   | { type: 'shape'; showsAll?: boolean }
-  | { type: 'inside' | 'direction' | 'color' | 'fields' | 'link' }
+  | { type: 'inside' | 'direction' | 'boundary' | 'color' | 'fields' | 'link' | 'details' }
   | { type: EdgePanelType }
 
 export type PanelType = EditorPanel['type']
@@ -111,7 +111,15 @@ export interface PanelContent {
   stepper?: { label: string; canDecrease: boolean; decrease: () => void; increase: () => void }
 }
 
-/** outro documento da pasta, para o link de um objeto */
+/** um diagrama novo que mostra um objeto por dentro */
+export interface NewDetail {
+  title: string
+  source: string
+  /** o diagrama de agora, com o objeto apontando para o endereço do novo */
+  linkedBy: (url: string) => string
+}
+
+/** outro documento da pasta ou uma parte deste, para o link de um objeto */
 export interface LinkTarget {
   name: string
   detail: string

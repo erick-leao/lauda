@@ -1,11 +1,15 @@
 <script setup lang="ts">
 import AppIcon from '@/components/shared/AppIcon.vue'
-import { t } from '@/config/i18n'
+import { t, tn } from '@/config/i18n'
 import { useDiagramParts } from '../composables/useDiagramEditor'
 import { POSITION_MODES } from '../services/options'
+import PanelStepper from './PanelStepper.vue'
 
 const { positions } = useDiagramParts()
-const { mode, setMode } = positions
+const { mode, modes, isInRows, perRow, setMode, setPerRow } = positions
+
+/** mais que isto deixa o desenho largo demais */
+const MOST_PER_ROW = 8
 </script>
 
 <template>
@@ -17,18 +21,28 @@ const { mode, setMode } = positions
   >
     <div class="px-2.5 pt-1 pb-1.5 text-[13px] font-semibold text-sub">{{ t('Posição dos objetos') }}</div>
     <button
-      v-for="(option, id) in POSITION_MODES"
+      v-for="id in modes"
       :key="id"
       class="flex w-full items-start gap-3 rounded-[11px] p-2.5 text-left"
       :class="{ on: id === mode }"
       :aria-pressed="id === mode"
       @click="setMode(id)"
     >
-      <AppIcon :path="option.icon" :size="22" :stroke="1.4" class="mt-px flex-none text-act" />
+      <AppIcon :path="POSITION_MODES[id].icon" :size="22" :stroke="1.4" class="mt-px flex-none text-act" />
       <span class="flex flex-col gap-0.5">
-        <span class="font-semibold text-ink">{{ option.name }}</span>
-        <span class="text-[13px]/[1.42] text-sub">{{ option.description }}</span>
+        <span class="font-semibold text-ink">{{ POSITION_MODES[id].name }}</span>
+        <span class="text-[13px]/[1.42] text-sub">{{ POSITION_MODES[id].description }}</span>
       </span>
     </button>
+    <PanelStepper
+      v-if="isInRows && mode === 'auto'"
+      :label="tn(perRow, '{0} objeto por linha', '{0} objetos por linha')"
+      :can-decrease="perRow > 1"
+      :can-increase="perRow < MOST_PER_ROW"
+      :decrease-label="t('Menos objetos por linha')"
+      :increase-label="t('Mais objetos por linha')"
+      @decrease="setPerRow(perRow - 1)"
+      @increase="setPerRow(perRow + 1)"
+    />
   </div>
 </template>

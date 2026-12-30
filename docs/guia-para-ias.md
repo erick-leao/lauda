@@ -147,6 +147,7 @@ O Lauda desenha diagramas [Mermaid](https://mermaid.js.org) (versão 12.4.1) den
 | Classes | `classDiagram` | Edita no desenho |
 | Entidades | `erDiagram` | Edita no desenho |
 | Mapa mental | `mindmap` | Edita no desenho |
+| Arquitetura em níveis (C4) | `C4Context`, `C4Container` ou `C4Component` | Edita no desenho |
 | Cronograma | `gantt` | Edita pelo código |
 | Pizza | `pie` | Edita pelo código |
 | Linha do tempo | `timeline` | Edita pelo código |
@@ -262,6 +263,47 @@ mindmap
       Comida
 ```
 
+### Arquitetura em níveis (C4)
+
+O C4 mostra um sistema de longe e depois cada parte por dentro. Faça um diagrama para cada nível, cada um debaixo de um título, e ligue um ao outro com `$link`: no Lauda, um clique no objeto abre o diagrama que está naquele título ou documento.
+
+| Para | Escreva |
+| --- | --- |
+| Pessoa e sistema | `Person(id, "Nome", "Descrição")` e `System(id, "Nome", "Descrição")` |
+| Contêiner e componente | `Container(id, "Nome", "Tecnologia", "Descrição")` e `Component(…)`, igual |
+| Banco de dados e fila | `Db` ou `Queue` no fim da palavra: `ContainerDb(…)`, `SystemQueue(…)` |
+| Algo de fora | `_Ext` no fim da palavra: `System_Ext(…)`, `ContainerDb_Ext(…)` |
+| Grupo | `System_Boundary(id, "Nome") {` e, em outra linha, `}` |
+| Ligação | `Rel(de, para, "Texto", "Tecnologia")` |
+
+- Toda ligação precisa de um texto. Sem ele, o Mermaid não a desenha.
+- Um grupo vazio, ou uma ligação com um nome que não existe, faz o diagrama inteiro sumir.
+- O Mermaid põe os objetos em fila, na ordem em que você os escreve. `UpdateLayoutConfig($c4ShapeInRow="3", $c4BoundaryInRow="1")` diz quantos cabem em cada fila.
+
+```mermaid
+C4Context
+  Person(cliente, "Cliente", "Compra pelo celular")
+  System(loja, "Loja", "Mostra os produtos e recebe os pedidos", $link="#loja-contêineres")
+  System_Ext(pagamento, "Pagamento", "Cobra o cartão")
+  Rel(cliente, loja, "Compra")
+  Rel(loja, pagamento, "Cobra", "HTTPS")
+```
+
+### Loja: contêineres
+
+É para cá que a Loja do diagrama de cima leva.
+
+```mermaid
+C4Container
+  Person(cliente, "Cliente", "Compra pelo celular")
+  System_Boundary(loja, "Loja") {
+    Container(site, "Site", "Vue", "Mostra os produtos")
+    ContainerDb(dados, "Dados", "PostgreSQL", "Produtos e pedidos")
+  }
+  Rel(cliente, site, "Compra")
+  Rel(site, dados, "Guarda")
+```
+
 ### Cronograma
 
 Informe sempre o `axisFormat`, para as datas não ficarem umas sobre as outras. Evite `done` e `crit`, que deixam o texto difícil de ler.
@@ -336,6 +378,7 @@ O arquivo é Markdown comum e abre em qualquer programa. Alguns recursos mudam d
 | `[[Nome]]` | Funciona no Obsidian; em um arquivo do GitHub aparece como texto. Para servir nos dois, use o link com caminho |
 | `==texto==` | O Lauda e o Obsidian mostram como destaque. Prefira `<mark>` |
 | Quebra de linha simples | O GitHub junta as linhas do parágrafo. Se a quebra importa, use `<br>` |
+| `$link` em um diagrama C4 | O clique só funciona no Lauda. Se quem lê vai usar o GitHub, ponha também um link no texto |
 | Posições dos objetos | A linha `%% layout` de um diagrama só vale no Lauda. A grade vale no Mermaid 12.3 ou mais novo |
 
 ## O que evitar

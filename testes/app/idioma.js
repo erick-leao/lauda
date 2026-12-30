@@ -31,20 +31,21 @@ module.exports = () => require('./driver.js')('idioma', async t => {
   await ex(() => { document.querySelector('.addr').click(); }); await w(150); await olha('criar em'); await est({ pop: null }); await est({ finding: true }); await w(150); await olha('busca'); await est({ q: 'zzz' }); await w(150); await olha('busca vazia'); await est({ finding: false, q: '' });
   for (const mode of ['codigo', 'dividido', 'visual']) { await est({ mode }); await w(300); await olha(mode); }
   // editor de diagramas: cada tipo com o modelo dele, cada objeto e ligação com cada menu aberto
-  await ex(() => { __app.openDg(0); }); await w(1500); await foto('4'); const dg = s => ex(s => { __dg.setState(s); }, s), tipos = await ex(() => [...document.querySelectorAll('.nada')].length || Object.keys(DIC).filter(k => /^(flowchart|sequenceDiagram|stateDiagram|classDiagram|erDiagram|mindmap|gantt|pie|timeline)/.test(k)).map(k => DIC[k].replace('{0}', '2027-01-04')));
-  ok('modelos dos nove tipos', tipos.length === 9, tipos.length);
+  await ex(() => { __app.openDg(0); }); await w(1500); await foto('4'); const dg = s => ex(s => { __dg.setState(s); }, s), tipos = await ex(() => [...document.querySelectorAll('.nada')].length || Object.keys(DIC).filter(k => /^(flowchart|sequenceDiagram|stateDiagram|classDiagram|erDiagram|mindmap|C4Context|gantt|pie|timeline)/.test(k)).map(k => DIC[k].replace('{0}', '2027-01-04')));
+  ok('modelos dos dez tipos', tipos.length === 10, tipos.length);
   for (const src of tipos) {
     const nome = src.split(/\s/)[0]; await ex(s => { __dg.set(s, { sel: null }); }, src); await w(700); await olha(nome); const e = await ex(() => [__dg.state.err, __dg.kind, __dg.M ? [...__dg.M.nodes.keys()].filter(i => !i.startsWith('[*]')) : []]); ok('modelo ' + nome + ' desenha', !e[0], e);
     const novo = await ex(() => { if (!__dg.M || !document.querySelector('[data-paleta]')) return null; return __dg.opts().map(q => q[0]); }).catch(() => null);
     if (e[2].length) for (const sel of [{ t: 'n', id: e[2][0] }, { t: 'e', i: 0 }]) {
       await dg({ sel, pick: null }); await w(80); await olha(nome + ' ' + sel.t);
-      for (const k of ['shape', 'color', 'fields', 'link', 'line', 'move', 'ends', 'rel', 'msg', 'ca', 'cb', 'ecolor', 'new']) { await dg({ pick: { k } }); await w(30); await olha(nome + ' ' + sel.t + ' ' + k); } await dg({ pick: null });
+      for (const k of ['shape', 'color', 'fields', 'link', 'line', 'move', 'ends', 'rel', 'msg', 'ca', 'cb', 'ecolor', 'details', 'boundary', 'new']) { await dg({ pick: { k } }); await w(30); await olha(nome + ' ' + sel.t + ' ' + k); } await dg({ pick: null });
     }
     if (novo) criados += Math.min(4, novo.length); if (novo) for (const q of novo.slice(0, 4)) { await ex(q => { __dg.make(null, q); }, q); await w(450); const r = await ex(() => __dg.state.err); if (r) ok('criar ' + q + ' em ' + nome, false, [r, await ex(() => __dg.src)]); }
     await olha(nome + ' depois de criar'); await dg({ sel: null, pick: null });
   }
   await ex(s => { __dg.set(s, { sel: null }); }, tipos[0]); await w(700); await ex(() => { __dg.setState({ sel: { t: 'm', ids: ['A', 'B'] } }); }); await w(100); await olha('vários'); await ex(() => { __dg.addGroup(); }); await w(700); await olha('grupo');
   for (const k of ['in', 'gdir', 'color', 'link']) { await dg({ pick: { k } }); await w(50); await olha('grupo ' + k); } await dg({ pick: null });
+  await ex(s => { __dg.set(s, { sel: null }); }, 'C4Container\n  System_Boundary(store, "Store") {\n    Container(site, "Site", "Vue", $link="#one")\n  }'); await w(700); await dg({ sel: { t: 'n', id: 'store' } }); await w(100); await olha('limite do C4'); for (const k of ['in', 'color', 'link', 'boundary', 'details']) { await dg({ pick: { k } }); await w(50); await olha('limite do C4 ' + k); } await dg({ pick: null }); await dg({ sel: { t: 'n', id: 'site' } }); await w(100); await olha('objeto do C4 com link'); await dg({ sel: null, modeOpen: true }); await w(100); await olha('posições do C4'); await dg({ modeOpen: false });
   for (const s of [{ gal: true }, { gal: false, modeOpen: true }, { modeOpen: false, kindOpen: true }, { kindOpen: false, warn: true }, { warn: false, code: true }]) { await dg(s); await w(120); await olha('diagrama ' + JSON.stringify(s)); }
   await foto('5'); ok('cria objetos novos em cada tipo (' + criados + ')', criados >= 12, criados); ok('nada em português no app em inglês (' + lidos + ' textos lidos)', !sobras.size, [...sobras]);
   if (sobras.size) console.log([...sobras].join('\n'));

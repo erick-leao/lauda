@@ -4,24 +4,18 @@ import { useWindowEvent } from '@/composables/useWindowEvent'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AppHeader from '@/layouts/partials/AppHeader.vue'
 import { DiagramEditor } from '@/modules/diagram'
-import { EditorView, ModeSwitch, useEditorStore } from '@/modules/editor'
+import { EditorView, ModeSwitch, useDiagramTrail, useEditorStore } from '@/modules/editor'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
-import { useDocumentsStore, useFollowLink, useVsCodeFolder } from '@/modules/workspace'
+import { useDocumentsStore, useVsCodeFolder } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { swallow } from '@/utils/dom'
-import { isExternal } from '@/utils/url'
 
 const app = useAppStore()
 const documents = useDocumentsStore()
 const editor = useEditorStore()
 const outline = useOutlineStore()
-const follow = useFollowLink()
+const { diagram, targets, followLink, goBack, addDetail, closeDiagram } = useDiagramTrail()
 const { isReady } = useVsCodeFolder()
-
-function followFromDiagram(url: string) {
-  if (!isExternal(url)) app.openDiagram = null
-  follow({ url })
-}
 
 useWindowEvent('resize', () => {
   app.windowWidth = window.innerWidth
@@ -44,15 +38,19 @@ useWindowEvent('keydown', (e) => {
     <OutlinePanel v-if="outline.isOpen" />
     <template #overlays>
       <DiagramEditor
-        v-if="app.openDiagram"
-        :source="app.openDiagram.source"
-        :can-edit="app.openDiagram.canEdit"
-        :name="documents.title"
-        :documents="documents.linkTargets"
+        v-if="diagram"
+        :key="diagram.key"
+        :source="diagram.source"
+        :can-edit="diagram.canEdit"
+        :name="diagram.name"
+        :trail="diagram.trail"
+        :documents="targets"
         :resolve-image="documents.imageAddress"
         @change="editor.changeDiagram"
-        @follow="followFromDiagram"
-        @close="app.openDiagram = null"
+        @follow="followLink"
+        @back="goBack"
+        @detail="addDetail"
+        @close="closeDiagram"
       />
     </template>
   </AppLayout>

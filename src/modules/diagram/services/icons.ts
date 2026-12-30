@@ -20,6 +20,9 @@ export const ACTION_ICONS = {
   more: 'M6.7 10a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0zM13.2 10a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0zM19.7 10a1.2 1.2 0 1 1-2.4 0 1.2 1.2 0 0 1 2.4 0z',
   /** os objetos que são uma imagem ou um ícone, que só o código sabe criar */
   image: 'M3 3.5h18v13H3zM3 13.5l5-5 4 4 2.5-2.5 6.5 6M16 7h.01',
+  /** um objeto aberto em partes */
+  inside: 'M2 5.500V3.500h6M22 5.500V3.500h-6M2 14.500v2h6M22 14.500v2h-6M6 7.500h5v5H6zM13.500 7.500h5v5h-5z',
+  open: 'M10 4.500H5.500v11h13V12M13.500 3.500h5v5M18 4l-7 7',
   star: 'M12 2.5l2.3 5 5.2.6-3.9 3.6 1.1 5.3L12 14.3 7.3 17l1.1-5.3L4.5 8.1l5.2-.6z',
   shape: 'M2 4h20v12H2z',
 }
@@ -38,5 +41,12 @@ const SHAPE_COLORS: Record<string, string> = {
   hex: '#CC3F6B',
   flag: '#7c8491',
   sub: '#7c8491',
+  Person: '#0F9170',
+  SystemDb: '#8A55D6',
+  ContainerDb: '#8A55D6',
+  ComponentDb: '#8A55D6',
+  SystemQueue: '#1B8FB5',
+  ContainerQueue: '#1B8FB5',
+  ComponentQueue: '#1B8FB5',
 }
 export const shapeColor = (shape: string) => SHAPE_COLORS[shape] ?? 'var(--act)'

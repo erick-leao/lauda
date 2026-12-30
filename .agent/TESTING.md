@@ -34,7 +34,7 @@ Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste par
 ## A extensão do VS Code (`testes/vscode/`)
 
 - Monte antes: `npm ci --prefix vscode`, uma vez, e depois `npm run montar:vscode && npm run pacote:vscode`. O teste instala o pacote num VS Code separado, com outra pasta de dados.
-- `VSCODE` é o comando `code` (padrão: o do sistema), e `PORTA`, a de depuração. No Linux sem tela, use `xvfb-run -a`.
+- `VSCODE` é o comando `code` (padrão: o do sistema), e `PORTA`, a de depuração. No Linux sem tela, use `xvfb-run -a -s "-screen 0 1440x960x24"`: na tela padrão, menor, quatro passos falham sem que haja erro.
 - Só uma parte: `npm run teste:vscode -- arquivos`. Com portas diferentes, dá para rodar as partes ao mesmo tempo.
 - As abas escondidas continuam carregadas. Use `lauda()`, do `driver.js`, que devolve a que está na tela.
 

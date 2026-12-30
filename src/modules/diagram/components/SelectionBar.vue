@@ -15,7 +15,7 @@ const padding = ({ text, panel }: BarItem) => {
 <template>
   <div
     data-floating
-    class="glass absolute z-3 flex -translate-x-1/2 items-center gap-0.5 rounded-[13px] p-1"
+    class="glass absolute z-3 flex w-max max-w-[calc(100%-16px)] -translate-x-1/2 flex-wrap items-center justify-center gap-0.5 rounded-[13px] p-1"
     role="toolbar"
     :aria-label="label"
     :style="{ left: `${x}px`, top: `${top}px` }"

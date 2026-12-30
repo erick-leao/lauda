@@ -1,15 +1,21 @@
 // Aplica as posições livres, guardadas no comentário "%% layout", sobre o desenho do Mermaid.
+// O C4 passa por aqui também sem elas, para as ligações e os grupos ficarem com o mesmo traço dos outros tipos.
 import { childrenOf, edgesOf, type Box } from '../../domain/operations'
 import type { Diagram, EdgeItem } from '../../types/mermaid.types'
+import { c4Loop, placeC4Label, separateC4Labels, slideC4Label } from './c4'
 import type { DrawingMap, EdgeDrawing } from './drawing-map'
 import { boxesOf, fitViewBox, isClosedGroup, matrixBetween, moveBy, svgElement, translate } from './geometry'
 import { addLinkBadge } from './link-badge'
-import { markerSize, routeBetween, type Pair, type Route } from './routes'
+import { markerSize, routeBetween, spreadEnds, type Offsets, type Pair, type Route } from './routes'
 
+/** entre duas ligações dos mesmos objetos */
 const EDGE_SPACING = 16
+/** a largura do texto de uma ligação do objeto com ele mesmo, que fica ao lado dele */
+const LOOP_LABEL = 72
 
 export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: DrawingMap) {
-  const positions = diagram.positions!
+  const positions = diagram.positions ?? {}
+  const isC4 = diagram.kind === 'c4'
   const boxes = boxesOf(svg, map)
   /** um ponto do desenho nas medidas de um elemento */
   const toLocal = (element: Element, x: number, y: number) =>
@@ -33,7 +39,7 @@ export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: Drawin
     const rect = element.querySelector('rect')
     if (isClosedGroup(element) || !rect) return
     const label = element.querySelector<SVGGElement>('.cluster-label')
-    const labelWidth = label ? label.getBBox().width : 0
+    const { width: labelWidth, height: labelHeight } = label?.getBBox() ?? { width: 0, height: 0 }
     const inside = childrenOf(diagram, id)
       .map((child) => boxes[child])
       .filter(Boolean)
@@ -41,7 +47,7 @@ export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: Drawin
 
     let left = Math.min(...inside.map((box) => box.x - box.width / 2)) - 22
     let right = Math.max(...inside.map((box) => box.x + box.width / 2)) + 22
-    const top = Math.min(...inside.map((box) => box.y - box.height / 2)) - 40
+    const top = Math.min(...inside.map((box) => box.y - box.height / 2)) - (isC4 ? labelHeight + 28 : 40)
     const bottom = Math.max(...inside.map((box) => box.y + box.height / 2)) + 22
     const missing = (labelWidth + 28 - (right - left)) / 2
     if (missing > 0) {
@@ -119,7 +125,21 @@ export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: Drawin
     }
   }
 
-  function moveEdge(edge: EdgeItem, drawing: EdgeDrawing, from: Box, to: Box, offset: number) {
+  /** o texto da ligação vai para o meio dela; o do C4 cabe entre os dois objetos */
+  function moveLabel({ label, paths }: EdgeDrawing, edge: EdgeItem, { middle, start, end, isHorizontal }: Route) {
+    if (!label) return
+    if (isC4) {
+      const room = isHorizontal ? Math.abs(end[0] - start[0]) - 14 : undefined
+      placeC4Label(label, middle, room)
+      const nodes = Object.values(boxes).filter((box) => !box.isGroup)
+      slideC4Label(label, paths[0], edge, middle, nodes)
+      return
+    }
+    const local = toLocal(label.parentNode as Element, ...middle)
+    label.setAttribute('transform', translate(local.x, local.y))
+  }
+
+  function moveEdge(edge: EdgeItem, drawing: EdgeDrawing, from: Box, to: Box, offset: Offsets) {
     const path = drawing.paths[0]
     const route = routeBetween(from, to, {
       startTrim: markerSize(path.getAttribute('marker-start')),
@@ -139,37 +159,64 @@ export function applyPositions(svg: SVGSVGElement, diagram: Diagram, map: Drawin
     if (origin.x || origin.y) path.setAttribute('transform', translate(origin.x, origin.y))
     else path.removeAttribute('transform')
     moveAnimation(edge, path, animation, route, origin)
-    if (drawing.label) {
-      const local = toLocal(drawing.label.parentNode as Element, ...route.middle)
-      drawing.label.setAttribute('transform', translate(local.x, local.y))
-    }
+    moveLabel(drawing, edge, route)
     if (diagram.kind === 'class') moveCounts(edge, route)
   }
 
-  function moveEdges() {
-    const edges = edgesOf(diagram)
+  /** quanto cada ligação se afasta do meio dos objetos */
+  function offsetsOf(edges: EdgeItem[]): Offsets[] {
+    if (isC4) {
+      // com texto em quase todas, as ligações de um objeto se dividem pelo lado dele
+      const placed = edges.flatMap((edge, i) => {
+        const [from, to] = [boxes[edge.from], boxes[edge.to]]
+        return from && to && from !== to && map.edges[i].paths.length ? [{ i, from, to }] : []
+      })
+      const spread = spreadEnds(placed)
+      const offsets: Offsets[] = edges.map(() => [0, 0])
+      placed.forEach(({ i }, at) => (offsets[i] = spread[at]))
+      return offsets
+    }
     const pairOf = (edge: EdgeItem) => [edge.from, edge.to].sort().join('|')
     const total: Record<string, number> = {}
     for (const edge of edges) total[pairOf(edge)] = (total[pairOf(edge)] || 0) + 1
     const seen: Record<string, number> = {}
+    return edges.map((edge) => {
+      const pair = pairOf(edge)
+      const index = (seen[pair] = (seen[pair] ?? -1) + 1)
+      const offset = (index - (total[pair] - 1) / 2) * EDGE_SPACING
+      return [offset, offset]
+    })
+  }
+
+  function moveEdges() {
+    const edges = edgesOf(diagram)
+    const offsets = offsetsOf(edges)
     map.edges.forEach((drawing, i) => {
       const edge = edges[i]
       const from = boxes[edge.from]
       const to = boxes[edge.to]
       if (!from || !to || !drawing.paths.length) return
       if (edge.from === edge.to) {
-        moveLoop(edge, drawing)
+        if (isC4) drawLoop(drawing, from)
+        else moveLoop(edge, drawing)
         return
       }
-      const pair = pairOf(edge)
-      const index = (seen[pair] = (seen[pair] ?? -1) + 1)
-      moveEdge(edge, drawing, from, to, (index - (total[pair] - 1) / 2) * EDGE_SPACING)
+      moveEdge(edge, drawing, from, to, offsets[i])
     })
+  }
+
+  function drawLoop({ paths, label }: EdgeDrawing, box: Box) {
+    const { path, side } = c4Loop(box)
+    paths[0].setAttribute('d', path)
+    if (!label) return
+    placeC4Label(label, side, LOOP_LABEL)
+    moveBy(label, label.getBBox().width / 2, 0)
   }
 
   moveNodes()
   // do grupo mais fundo para fora
   for (const [id, element] of [...map.groups].sort((a, b) => depthOf(b[0]) - depthOf(a[0]))) wrapGroup(id, element)
   moveEdges()
+  if (isC4) separateC4Labels(map.edges.flatMap(({ label }) => label ?? []))
   fitViewBox(svg)
 }

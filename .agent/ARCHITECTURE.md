@@ -47,6 +47,8 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 **Diagrama.** O bloco vira figura em `parse.ts` e é desenhado por `drawDiagram`. Um clique põe `openDiagram` em `app.store`; cada mudança no editor de diagramas volta como texto por `editor.store.changeDiagram`.
 
+**De um diagrama a outro.** O link de um objeto sai de `DiagramEditor.vue` como `follow` → `useDiagramTrail`, no módulo `editor`, acha com `diagram-places.ts` o diagrama que está no lugar apontado e troca o `openDiagram`, com o caminho percorrido em `trail`. "Criar diagrama de detalhe" monta o próximo nível do C4 em `mermaid/domain/detail.ts` e o põe no fim do documento, junto com o link, numa mudança só.
+
 **Exportar para PDF.** `pdf.store` pergunta o lugar → `layOutSheet` monta fora da tela uma cópia do documento, sempre no tema claro, com diagramas e imagens prontos → comando `exportar_pdf` → `pdf.rs` manda o motor da janela imprimir a página num arquivo ao lado, que só então toma o lugar do antigo. Na impressão, `paper.css` esconde o app e mostra só a folha. No navegador, o gêmeo do comando abre a janela de impressão. No VS Code não há PDF.
 
 ## A extensão do VS Code

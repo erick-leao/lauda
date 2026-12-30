@@ -5,15 +5,31 @@ import ChevronDownIcon from '@/components/shared/ChevronDownIcon.vue'
 import IconButton from '@/components/shared/IconButton.vue'
 import { t } from '@/config/i18n'
 import { redoShortcutLabel, shortcutLabel } from '@/config/platform'
+import { levelNameOf } from '@/modules/mermaid'
 import { useDiagramParts } from '../composables/useDiagramEditor'
+import DiagramTrail from './DiagramTrail.vue'
 import PrimaryButton from './PrimaryButton.vue'
 
-defineProps<{ name: string }>()
-defineEmits<{ close: [] }>()
+const props = defineProps<{ name: string; trail: string[] }>()
+const emit = defineEmits<{ close: []; back: [level: number] }>()
 
 const { history, viewport, state, changes, focusEditor } = useDiagramParts()
 const { canEdit } = history
 const { isCodeOpen, menu } = state
+
+/** no C4, o nome do tipo é o do nível que o diagrama mostra */
+const kindName = computed(() => {
+  const level = levelNameOf(history.source.value)
+  // numa janela estreita só cabe o nível
+  return history.kind.value.id === 'c4' && viewport.isRoomy.value ? `C4 · ${level}` : level
+})
+
+/** de um diagrama aberto por um link, a seta volta para o anterior */
+const previous = computed(() => props.trail.at(-1))
+function goBack() {
+  if (previous.value === undefined) emit('close')
+  else emit('back', props.trail.length - 1)
+}
 
 interface HeaderButton {
   label: string
@@ -63,6 +79,16 @@ const buttons = computed((): HeaderButton[] => [
     isOn: isCodeOpen.value,
     run: toggleCode,
   },
+  // ao editar, quem fecha é o Concluir
+  ...(props.trail.length && !canEdit.value
+    ? [
+        {
+          label: t('Voltar ao documento'),
+          icon: 'M5 2.5h6.5L15 6v11.5H5zM11 2.500V6.500h4M7.500 10h5M7.500 13h5',
+          run: () => emit('close'),
+        },
+      ]
+    : []),
 ])
 </script>
 
@@ -71,11 +97,23 @@ const buttons = computed((): HeaderButton[] => [
   <header
     class="relative z-6 flex h-13 flex-none items-center gap-1.5 border-0 border-b border-solid border-line pr-33.5 pl-2.5 web:pr-3 mac:pr-3 mac:pl-(--window-buttons)"
   >
-    <div class="flex min-w-0 flex-[1_1_0] items-center gap-1">
-      <IconButton class="flex-none" is-narrow :label="t('Voltar ao documento')" @click="$emit('close')">
+    <div class="flex min-w-8 flex-[1_1_0] items-center gap-1">
+      <IconButton
+        class="flex-none"
+        is-narrow
+        :label="previous === undefined ? t('Voltar ao documento') : t('Voltar para {0}', previous)"
+        @click="goBack"
+      >
         <AppIcon path="M11 4L6 9l5 5" :size="18" :box="18" :stroke="1.6" />
       </IconButton>
-      <div v-if="viewport.isRoomy.value" class="one-line px-1.5 font-semibold">{{ name }}</div>
+      <DiagramTrail
+        v-if="trail.length"
+        class="max-[760px]:hidden"
+        :trail="trail"
+        :current="name"
+        @back="$emit('back', $event)"
+      />
+      <div v-else-if="viewport.isRoomy.value" class="one-line px-1.5 font-semibold">{{ name }}</div>
     </div>
     <button
       v-if="canEdit"
@@ -85,13 +123,13 @@ const buttons = computed((): HeaderButton[] => [
       :title="t('Tipo de diagrama')"
       @click="toggleKinds"
     >
-      <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act" />
-      <span>{{ history.kind.value.name }}</span>
+      <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act max-[460px]:hidden" />
+      <span>{{ kindName }}</span>
       <ChevronDownIcon :size="10" :stroke="1.6" />
     </button>
     <div v-else class="flex h-9 flex-none items-center gap-2.25 px-3 font-semibold">
       <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act" />
-      <span>{{ history.kind.value.name }}</span>
+      <span>{{ kindName }}</span>
     </div>
     <div class="flex flex-[1_1_0] items-center justify-end gap-0.5">
       <IconButton

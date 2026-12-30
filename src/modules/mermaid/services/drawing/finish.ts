@@ -2,6 +2,7 @@
 import { childrenOf } from '../../domain/operations'
 import { kindById } from '../../domain/kinds'
 import type { Diagram } from '../../types/mermaid.types'
+import { placeC4Title, prepareC4 } from './c4'
 import { mapDrawing, type DrawingMap } from './drawing-map'
 import { centerText, isClosedGroup, roundedRect, screenToLocal, svgElement } from './geometry'
 import { addLinkBadge } from './link-badge'
@@ -88,6 +89,7 @@ export function finishDrawing(svg: SVGSVGElement, diagram: Diagram): DrawingMap 
   const { kind } = diagram
   svg.removeAttribute('height')
   svg.classList.add('dgv')
+  if (kind === 'c4') prepareC4(svg, diagram)
   const map = mapDrawing(svg, diagram)
   roundBoxes(svg)
   map.nodes.forEach((element, id) => element.classList.add('nd', 'k-' + diagram.nodes.get(id)?.shape))
@@ -110,6 +112,8 @@ export function finishDrawing(svg: SVGSVGElement, diagram: Diagram): DrawingMap 
     box.setAttribute('d', roundedRect(box.getBBox(), 10))
   }
   if (kind === 'mind') arrangeMindmap(svg, diagram, map)
-  if (diagram.positions && kindById(kind).movable) applyPositions(svg, diagram, map)
+  // no C4 as ligações são sempre traçadas aqui: as do Mermaid passam por cima dos textos
+  if (kind === 'c4' || (diagram.positions && kindById(kind).movable)) applyPositions(svg, diagram, map)
+  if (kind === 'c4') placeC4Title(svg)
   return map
 }

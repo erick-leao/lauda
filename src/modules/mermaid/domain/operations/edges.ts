@@ -13,16 +13,25 @@ function endOfContent({ kind, items }: Diagram) {
   const isFinish = (item: DiagramItem) =>
     item.type === 'style' ||
     item.type === 'click' ||
+    (kind === 'c4' && item.type === 'raw' && /^Update/.test(item.text)) ||
     (kind === 'flow' && item.type === 'raw' && /^(classDef|class|linkStyle)\b/.test(item.text))
   let end = items.length
   while (end && isFinish(items[end - 1])) end--
   return end
 }
 
+/** no C4 os objetos vêm antes das ligações */
+function endOfObjects(diagram: Diagram) {
+  const last = diagram.items.findLastIndex((item) => item.type === 'node' || item.type === 'end')
+  const firstEdge = diagram.items.findIndex((item) => item.type === 'edge')
+  return last >= 0 ? last + 1 : firstEdge >= 0 ? firstEdge : endOfContent(diagram)
+}
+
 /** põe linhas no fim de um grupo ou, sem grupo, no fim do diagrama */
 export function insertItems(diagram: Diagram, items: DiagramItem[], group?: string | null) {
   const groupEnd = group ? diagram.items.findIndex((item) => item.type === 'end' && item.id === group) : -1
-  diagram.items.splice(groupEnd >= 0 ? groupEnd : endOfContent(diagram), 0, ...items)
+  const end = diagram.kind === 'c4' && items[0]?.type !== 'edge' ? endOfObjects(diagram) : endOfContent(diagram)
+  diagram.items.splice(groupEnd >= 0 ? groupEnd : end, 0, ...items)
 }
 
 /** o grupo em que cada linha está */
@@ -65,6 +74,7 @@ export function keepingEdgeColors(diagram: Diagram, change: () => void) {
 }
 
 export function edgeColorOf(diagram: Diagram, index: number): string | null | undefined {
+  if (diagram.kind === 'c4') return edgesOf(diagram)[index]?.style?.lineColor
   const style = diagram.items.findLast((item) => {
     const numbers = item.type === 'raw' && item.text.match(/^linkStyle\s+(\d[\d,\s]*)/)
     return numbers && numbers[1].split(',').some((n) => +n === index)
@@ -73,6 +83,12 @@ export function edgeColorOf(diagram: Diagram, index: number): string | null | un
 }
 
 export function setEdgeColor(diagram: Diagram, index: number, color: string | null) {
+  if (diagram.kind === 'c4') {
+    const edge = edgesOf(diagram)[index]
+    const { lineColor: _line, textColor: _text, ...style } = edge.style ?? {}
+    edge.style = color ? { lineColor: color, textColor: color, ...style } : style
+    return
+  }
   mapLinkStyles(diagram, (numbers) => (numbers.includes(index) ? numbers.filter((n) => n !== index) : undefined))
   if (color) diagram.items.push({ type: 'raw', text: `linkStyle ${index} stroke:${color}` })
 }
@@ -88,11 +104,17 @@ export function connect(diagram: Diagram, from: string, to: string): number | un
   }
   // nada sai do fim nem chega ao começo
   if (kind === 'state' && (from === END_ID || to === START_ID)) [from, to] = [to, from]
+  if (kind === 'c4') {
+    // duas ligações na mesma direção seriam desenhadas como uma só
+    const existing = edgesOf(diagram).findLastIndex((other) => other.from === from && other.to === to)
+    if (existing >= 0) return existing
+  }
   const edge: EdgeItem = { type: 'edge', from, to, label: '' }
   if (kind === 'flow') Object.assign(edge, { line: 'solid', start: '', end: '>' })
   if (kind === 'class') Object.assign(edge, { operator: '-->', fromCount: '', toCount: '' })
   if (kind === 'er') Object.assign(edge, { operator: '||--o{', label: t('tem') })
   if (kind === 'seq') Object.assign(edge, { operator: '->>', activation: '', label: t('Mensagem') })
+  if (kind === 'c4') Object.assign(edge, { operator: 'Rel', label: t('Usa') })
 
   // um objeto recém-criado, na última linha, passa a ser escrito junto com a ligação
   const target = diagram.items.findIndex((item) => item.type === 'node' && item.id === to)
@@ -154,6 +176,12 @@ export function setEdgeProps(diagram: Diagram, index: number, props: Record<stri
 
 export function flipEdge(diagram: Diagram, index: number) {
   const edge = edgesOf(diagram)[index]
+  const hasReturn = edgesOf(diagram).some((other) => other.from === edge.to && other.to === edge.from)
+  if (diagram.kind === 'c4' && hasReturn) {
+    // trocar as pontas juntaria esta ligação com a de volta: só a seta muda de lado
+    edge.operator = edge.operator === 'Rel_Back' ? 'Rel' : 'Rel_Back'
+    return
+  }
   ;[edge.from, edge.to] = [edge.to, edge.from]
   if (diagram.kind === 'state') {
     if (edge.from === END_ID) edge.from = START_ID

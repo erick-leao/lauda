@@ -1,6 +1,7 @@
 // Troca o tipo do diagrama sem perder o conteúdo: tira dele os objetos e as ligações e monta o outro tipo.
 import { t } from '@/config/i18n'
 import type { Diagram, DiagramNode, EditableKind, KindId } from '../types/mermaid.types'
+import { isElement, partsOf } from './c4'
 import { parseDiagram, writeDiagram } from './diagram'
 import { kindById, kindOf, today } from './kinds'
 import { connect, edgesOf, newNodeId } from './operations'
@@ -93,6 +94,7 @@ const EMPTY_DIAGRAM: Record<GraphKind, string> = {
   state: 'stateDiagram-v2\n  direction LR',
   class: 'classDiagram',
   er: 'erDiagram',
+  c4: 'C4Context',
 }
 
 const MAIN_SHAPE: Record<GraphKind, string> = {
@@ -101,15 +103,36 @@ const MAIN_SHAPE: Record<GraphKind, string> = {
   state: 'state',
   class: 'class',
   er: 'entity',
+  c4: 'System',
 }
 
 function flowShapeOf(shape = '') {
   if (FLOW_SHAPES[shape]) return shape
+  if (isElement(shape)) {
+    const { level, form } = partsOf(shape)
+    if (level === 'Person') return 'stadium'
+    return { '': 'rect', Db: 'cyl', Queue: 'h-cyl' }[form]
+  }
   return shape === 'choice' ? 'diamond' : MAIN_SHAPE.flow
+}
+
+function c4ShapeOf(shape = '') {
+  if (/cyl|disk/.test(shape)) return shape === 'h-cyl' ? 'SystemQueue' : 'SystemDb'
+  return shape === 'actor' || shape === 'person' ? 'Person' : MAIN_SHAPE.c4
+}
+
+function shapeIn(to: GraphKind, shape?: string) {
+  if (to === 'flow') return flowShapeOf(shape)
+  if (to === 'c4') return c4ShapeOf(shape)
+  if (to === 'seq') return shape && isElement(shape) && partsOf(shape).level === 'Person' ? 'actor' : MAIN_SHAPE.seq
+  return MAIN_SHAPE[to]
 }
 
 const firstNode = ({ nodes, edges }: Graph) =>
   nodes.find((node) => !edges.some((edge) => edge.to === node.id)) || nodes[0]
+
+/** o texto vai entre aspas: aceita linhas e sinais */
+const takesAnyText = (kind: GraphKind) => kind === 'flow' || kind === 'c4'
 
 function toEditable(graph: Graph, to: GraphKind) {
   const diagram = parseDiagram(EMPTY_DIAGRAM[to])
@@ -125,8 +148,8 @@ function toEditable(graph: Graph, to: GraphKind) {
     newIds[oldId] = id
     const node: DiagramNode = {
       id,
-      text: to === 'flow' ? text : clean(text),
-      shape: to === 'flow' ? flowShapeOf(shape) : MAIN_SHAPE[to],
+      text: takesAnyText(to) ? text : clean(text),
+      shape: shapeIn(to, shape),
       members: [],
       declared: true,
     }
@@ -136,11 +159,11 @@ function toEditable(graph: Graph, to: GraphKind) {
     diagram.items.push({ type: 'node', id })
   }
   if (to === 'state') diagram.items.push({ type: 'edge', from: START_ID, to: newIds[firstNode(graph).id], label: '' })
-  const usualLabel = { er: t('tem'), seq: t('Mensagem') }[to as string] ?? ''
+  const usualLabel = { er: t('tem'), seq: t('Mensagem'), c4: t('Usa') }[to as string] ?? ''
   for (const { from, to: target, label } of graph.edges) {
     const index = connect(diagram, newIds[from], newIds[target])!
     const edge = edgesOf(diagram)[index]
-    edge.label = to === 'flow' ? label : clean(label || usualLabel)
+    edge.label = takesAnyText(to) ? label || usualLabel : clean(label || usualLabel)
   }
   return writeDiagram(diagram)
 }

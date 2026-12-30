@@ -138,6 +138,36 @@ export const MESSAGES: Option<string>[] = [
   { value: '-x', name: t('Falha'), icon: 'M2 10h16M15 6.5l6 7M21 6.5l-6 7' },
 ]
 
+/** C4 */
+export const C4_RELATIONS: Option<string>[] = [
+  { value: 'Rel', name: t('Um sentido'), icon: 'M2 10h19M16 5.5l5 4.5-5 4.5' },
+  {
+    value: 'BiRel',
+    name: t('Dois sentidos'),
+    icon: 'M3 10h18M16.5 5.5l4.5 4.5-4.5 4.5M7.5 5.5L3 10l4.5 4.5',
+  },
+]
+
+export const C4_BOUNDARIES: Option<string>[] = [
+  {
+    value: 'Enterprise_Boundary',
+    name: t('Empresa'),
+    icon: 'M3 17V3h10v14M13 8h8v9M6.500 6.500h3M6.500 10h3M6.500 13.500h3M16 11.500h2M2 17h20',
+  },
+  { value: 'System_Boundary', name: t('Sistema'), icon: 'M2 4h20v12H2z' },
+  { value: 'Container_Boundary', name: t('Contêiner'), icon: 'M2 3h20v14H2zM2 7h20M4.500 5h.01M7 5h.01' },
+  {
+    value: 'Deployment_Node',
+    name: t('Máquina ou ambiente'),
+    icon: 'M3 3h18v6H3zM3 11h18v6H3zM6 6h.01M6 14h.01M10 6h7M10 14h7',
+  },
+  {
+    value: 'Boundary',
+    name: t('Outro tipo'),
+    icon: 'M2 4h3M8 4h3M14 4h3M20 4h2v2M22 9v3M22 15v1h-2M17 16h-3M11 16H8M5 16H2v-2M2 11V8',
+  },
+]
+
 /** estes ícones são desenhados num quadro de 20 por 20 */
 export const POSITION_MODES: Record<PositionMode, { name: string; description: string; icon: string }> = {
   auto: {

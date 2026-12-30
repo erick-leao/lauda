@@ -3,24 +3,31 @@ import { computed } from 'vue'
 import { t, tn } from '@/config/i18n'
 import {
   addNode,
+  detailOf,
   edgesOf,
   flipEdge,
   gridFromDrawing,
   moveToCell,
+  parseDiagram,
   removeEdge,
   removeGroup,
   removeNode,
   reorderParticipants,
+  setC4Details,
   setClick,
   setEdgeProps,
   setProp,
   shiftEdge,
+  shiftInRow,
   ungroup as ungroupObjects,
+  writeDiagram,
+  type C4Details,
   type Diagram,
   type EdgeItem,
 } from '@/modules/mermaid'
+import { isSafeUrl } from '@/utils/url'
 import { membersFrom } from '../services/node-options'
-import type { EdgeAnimation } from '../types/diagram-editor.types'
+import type { EdgeAnimation, NewDetail } from '../types/diagram-editor.types'
 import type { DiagramChanges } from './useDiagramChanges'
 import type { DiagramDrawing } from './useDiagramDrawing'
 import type { DiagramHistory } from './useDiagramHistory'
@@ -35,6 +42,8 @@ interface Parts {
   notices: Notices
   editing: TextEditing
   changes: DiagramChanges
+  onFollow: (url: string) => void
+  onDetail: (detail: NewDetail) => void
 }
 
 export type SelectionActions = ReturnType<typeof useSelectionActions>
@@ -52,7 +61,8 @@ function parentIdeaOf(diagram: Diagram, id: string) {
   return ids.slice(0, ids.indexOf(id)).findLast((other) => levelOf(other) < levelOf(id)) ?? id
 }
 
-export function useSelectionActions({ history, drawing, state, notices, editing, changes }: Parts) {
+export function useSelectionActions(parts: Parts) {
+  const { history, drawing, state, notices, editing, changes, onFollow, onDetail } = parts
   const { selection, selectedIds } = state
 
   const node = computed(() =>
@@ -107,8 +117,11 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
     const target = selection.value
     if (!target) return
     const hasGroup = target.type === 'node' && drawing.isGroup(target.id)
+    /** no C4, um grupo que fica vazio sai junto com o último objeto */
+    let emptied: string | undefined
     changes.change(
       (diagram) => {
+        const groups = new Map(diagram.groups)
         if (target.type === 'edge') {
           removeEdge(diagram, target.index)
           return
@@ -117,6 +130,8 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
           if (diagram.groups.has(id)) removeGroup(diagram, id)
           else if (diagram.nodes.has(id)) removeNode(diagram, id)
         }
+        const chosen = state.selectedIds.value
+        emptied = [...groups.values()].find(({ id }) => !diagram.groups.has(id) && !chosen.includes(id))?.title
       },
       { selection: null },
     )
@@ -124,6 +139,7 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
     state.clearHover()
     if (target.type === 'many') notices.say(t('{0} objetos excluídos.', target.ids.length))
     else if (hasGroup) notices.say(t('Grupo excluído com tudo que estava dentro.'))
+    else if (emptied !== undefined) notices.say(t('O grupo {0} ficou vazio e saiu junto.', emptied))
   }
 
   function duplicate(id: string) {
@@ -141,6 +157,10 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
           if (original.props) copy.props = { ...original.props }
         }
         if (original.members) copy.members = [...original.members]
+        if (diagram.kind === 'c4') {
+          const { technology, description, props } = original
+          Object.assign(copy, { technology, description, props: props && { ...props } })
+        }
         const style = diagram.items.find((item) => item.type === 'style' && item.id === id)
         if (style?.type === 'style') diagram.items.push({ ...style, id: copyId })
 
@@ -169,6 +189,13 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
       return id
     })
   }
+
+  /** C4: troca de lugar com o vizinho na linha em que o Mermaid o põe */
+  const moveInRow = (id: string, by: -1 | 1) =>
+    changes.change((diagram) => {
+      shiftInRow(diagram, id, by)
+      return id
+    })
 
   const moveMessage = (index: number, by: -1 | 1) => changes.change((diagram) => shiftEdge(diagram, index, by))
 
@@ -229,6 +256,41 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
         diagram.items.push({ type: 'node', id })
     })
 
+  /** C4: o nome, a tecnologia e a descrição do que está escolhido */
+  const setDetails = (details: C4Details) =>
+    changeSelected((diagram) => {
+      const current = selection.value
+      const target =
+        current?.type === 'edge'
+          ? edgesOf(diagram)[current.index]
+          : current?.type === 'node' && (diagram.nodes.get(current.id) ?? diagram.groups.get(current.id))
+      if (target) setC4Details(target, details)
+    })
+
+  const link = computed(() => {
+    const url = click.value?.url
+    return url && isSafeUrl(url) ? url : undefined
+  })
+  const openLink = () => link.value && onFollow(link.value)
+
+  /** C4: o diagrama que mostraria o objeto escolhido por dentro; uma pessoa não tem um */
+  const detail = computed(() =>
+    node.value && drawing.diagram.value ? detailOf(drawing.diagram.value, node.value.id) : null,
+  )
+  /** cria esse diagrama no documento, já com o link até ele */
+  function createDetail() {
+    const id = node.value?.id
+    if (!id || !detail.value) return
+    onDetail({
+      ...detail.value,
+      linkedBy(url) {
+        const diagram = parseDiagram(history.source.value)
+        setClick(diagram, id, { url })
+        return writeDiagram(diagram)
+      },
+    })
+  }
+
   const setLink = (link: Parameters<typeof setClick>[2]) =>
     changeSelected((diagram) => setClick(diagram, selectedIds.value[0], link))
 
@@ -238,6 +300,8 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
     group,
     edge,
     click,
+    link,
+    detail,
     fill,
     changeSelected,
     changeEdge,
@@ -245,12 +309,16 @@ export function useSelectionActions({ history, drawing, state, notices, editing,
     remove,
     duplicate,
     moveParticipant,
+    moveInRow,
     moveMessage,
     flip,
     setAnimation,
     fold,
     ungroup,
     setLink,
+    openLink,
+    createDetail,
     setMembers,
+    setDetails,
   }
 }

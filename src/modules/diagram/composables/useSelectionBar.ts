@@ -2,12 +2,14 @@
 import { computed } from 'vue'
 import { shortcutLabel } from '@/config/platform'
 import { t } from '@/config/i18n'
-import { edgeColorOf, SHAPE_OPTIONS, TEXTLESS_SHAPES, type EdgeItem } from '@/modules/mermaid'
+import { edgeColorOf, hasTechnology, SHAPE_OPTIONS, TEXTLESS_SHAPES, type EdgeItem } from '@/modules/mermaid'
 import { clamp } from '@/utils/text'
 import { ACTION_ICONS } from '../services/icons'
-import { isTerminal, shapeOf } from '../services/node-options'
+import { hasGroups, isTerminal, shapeOf } from '../services/node-options'
 import {
   ANIMATIONS,
+  C4_BOUNDARIES,
+  C4_RELATIONS,
   CARDINALITIES,
   DIRECTIONS,
   ENDS,
@@ -26,7 +28,9 @@ import { animationOf, type SelectionActions } from './useSelectionActions'
 import type { TextEditing } from './useTextEditing'
 import type { ViewportControls } from './useViewport'
 
-export const BAR_HEIGHT = 48
+const BAR_HEIGHT = 48
+/** a distância até a borda da janela */
+const MARGIN = 8
 
 interface Parts {
   drawing: DiagramDrawing
@@ -67,8 +71,28 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
   }
 
   const colorMenu = (label: string) => menu({ panel: 'color', label, swatch: swatchOf(actions.fill.value) })
-  const linkMenu = () =>
-    menu({ panel: 'link', label: t('Dica e link'), icon: ACTION_ICONS.link, isOn: !!actions.click.value })
+  /** o link e, se já houver um, o botão que o abre */
+  function linkItems(): BarItem[] {
+    const isC4 = kind.value === 'c4'
+    const items = [
+      menu({
+        panel: 'link',
+        label: isC4 ? t('Link') : t('Dica e link'),
+        icon: ACTION_ICONS.link,
+        isOn: !!actions.click.value,
+      }),
+    ]
+    if (!actions.link.value) return items
+    return [...items, { label: t('Abrir o link'), icon: ACTION_ICONS.open, run: actions.openLink }]
+  }
+  /** C4: o nome, a tecnologia e a descrição */
+  const detailsMenu = () =>
+    menu({
+      panel: 'details',
+      label: t('Conteúdo'),
+      icon: ACTION_ICONS.fields,
+      text: viewport.isRoomy.value ? t('Conteúdo') : '',
+    })
   const removeItem = (label: string): BarItem => ({
     label,
     icon: ACTION_ICONS.remove,
@@ -90,7 +114,34 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
     ]
   }
 
+  function itemsOfBoundary(id: string): BarItem[] {
+    const { shape = '' } = actions.group.value!
+    const type = C4_BOUNDARIES.find(({ value }) => value === shape) ?? C4_BOUNDARIES.at(-1)!
+    return [
+      menu({ panel: 'boundary', label: t('Tipo do grupo: {0}', type.name), icon: type.icon, text: type.name }),
+      hasTechnology(shape)
+        ? detailsMenu()
+        : { label: t('Mudar o nome do grupo'), icon: ACTION_ICONS.text, run: () => actions.editText() },
+      menu({ panel: 'inside', label: t('Criar um objeto dentro do grupo'), icon: ACTION_ICONS.plus }),
+      colorMenu(t('Cor do grupo')),
+      ...linkItems(),
+      ...itemsOfRow(id),
+      { label: t('Desagrupar e manter os objetos'), icon: ACTION_ICONS.ungroup, run: () => actions.ungroup(id) },
+      removeItem(t('Excluir o grupo e o conteúdo')),
+    ]
+  }
+
+  /** C4: a ordem em que o Mermaid arruma objetos e grupos */
+  const itemsOfRow = (id: string): BarItem[] =>
+    positions.mode.value === 'auto'
+      ? [
+          { label: t('Mover para antes'), icon: ACTION_ICONS.left, run: () => actions.moveInRow(id, -1) },
+          { label: t('Mover para depois'), icon: ACTION_ICONS.right, run: () => actions.moveInRow(id, 1) },
+        ]
+      : []
+
   function itemsOfGroup(id: string): BarItem[] {
+    if (kind.value === 'c4') return itemsOfBoundary(id)
     const group = actions.group.value!
     const isFolded = group.props?.view === 'collapsed'
     const direction = DIRECTIONS.find(({ value }) => value === (group.direction ?? null)) ?? DIRECTIONS[0]
@@ -110,7 +161,7 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
     return [
       ...items,
       colorMenu(t('Cor do grupo')),
-      linkMenu(),
+      ...linkItems(),
       {
         label: isFolded ? t('Abrir o grupo') : t('Recolher o grupo'),
         icon: isFolded ? ACTION_ICONS.unfold : ACTION_ICONS.fold,
@@ -135,7 +186,8 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
       items.push(
         menu({ panel: 'shape', label: t('Tipo do objeto: {0}', shape.name), icon: shape.icon, text: shape.name }),
       )
-    if (hasText) items.push({ label: t('Editar texto'), icon: ACTION_ICONS.text, run: () => actions.editText() })
+    if (kind.value === 'c4') items.push(detailsMenu())
+    else if (hasText) items.push({ label: t('Editar texto'), icon: ACTION_ICONS.text, run: () => actions.editText() })
     if (kind.value === 'class' || kind.value === 'er') {
       const isEntity = kind.value === 'er'
       items.push(
@@ -148,12 +200,13 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
       )
     }
     if (kind.value !== 'seq' && kind.value !== 'mind' && isNamed) items.push(colorMenu(t('Cor')))
-    if (kind.value === 'flow')
-      items.push(linkMenu(), {
+    if (hasGroups(kind.value))
+      items.push(...linkItems(), {
         label: t('Criar um grupo com este objeto ({0})', shortcutLabel('G')),
         icon: ACTION_ICONS.group,
         run: () => creation.createGroup(),
       })
+    if (kind.value === 'c4') items.push(...itemsOfRow(id))
     if (kind.value === 'seq')
       items.push(
         { label: t('Mover para a esquerda'), icon: ACTION_ICONS.left, run: () => actions.moveParticipant(id, -1) },
@@ -163,11 +216,15 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
     return [...items, removeItem(t('Excluir'))]
   }
 
+  function edgeColorMenu(index: number) {
+    const color = edgeColorOf(drawing.diagram.value!, index) || 'var(--dl)'
+    return menu({ panel: 'edge-color', label: t('Cor da linha'), swatch: { fill: color, ring: color } })
+  }
+
   function menusOfFlowEdge(edge: EdgeItem, index: number): BarItem[] {
     const line = LINES.find(({ value }) => value === edge.line) ?? LINES[0]
     const ends = ENDS.find(({ start, end }) => start === edge.start && end === edge.end) ?? ENDS[0]
     const animation = ANIMATIONS.find(({ value }) => value === animationOf(edge))!
-    const color = edgeColorOf(drawing.diagram.value!, index) || 'var(--dl)'
     return [
       menu({ panel: 'line', label: t('Linha: {0}', line.fullName.toLowerCase()), icon: line.icon }),
       menu({ panel: 'ends', label: t('Pontas: {0}', ends.name.toLowerCase()), icon: ends.icon }),
@@ -178,13 +235,21 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
         text: edge.props?.step ? t('Passo {0}', edge.props.step) : '',
         isOn: !!animation.value,
       }),
-      menu({ panel: 'edge-color', label: t('Cor da linha'), swatch: { fill: color, ring: color } }),
+      edgeColorMenu(index),
     ]
   }
 
   function menusOfEdge(edge: EdgeItem, index: number): BarItem[] {
     const { operator = '' } = edge
     if (kind.value === 'flow') return menusOfFlowEdge(edge, index)
+    if (kind.value === 'c4') {
+      const relation = C4_RELATIONS.find(({ value }) => value === operator) ?? C4_RELATIONS[0]
+      return [
+        menu({ panel: 'relation', label: t('Sentido da ligação: {0}', relation.name), icon: relation.icon }),
+        detailsMenu(),
+        edgeColorMenu(index),
+      ]
+    }
     if (kind.value === 'class') {
       const relation = RELATIONS.find(({ value }) => isRelation(operator, value)) ?? RELATIONS.at(-1)!
       const label = t('Tipo da relação: {0}', relation.name)
@@ -213,7 +278,9 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
   function itemsOfEdge(edge: EdgeItem, index: number): BarItem[] {
     const items: BarItem[] = [
       ...menusOfEdge(edge, index),
-      { label: t('Editar texto da ligação'), icon: ACTION_ICONS.text, run: () => actions.editText() },
+      ...(kind.value === 'c4'
+        ? []
+        : [{ label: t('Editar texto da ligação'), icon: ACTION_ICONS.text, run: () => actions.editText() }]),
       { label: t('Inverter a direção'), icon: ACTION_ICONS.flip, run: () => actions.flip(index) },
     ]
     if (kind.value === 'seq')
@@ -274,9 +341,13 @@ export function useSelectionBar({ drawing, viewport, state, editing, positions, 
     const fitsAbove = y > (isEdge ? 84 : 98)
     const above = y - (isEdge ? 52 : 78)
     const below = y + height + (isEdge ? 10 : 32)
-    const margin = widthOf(content.value.items) / 2 + 10
+    // numa janela estreita a barra ocupa mais de uma linha
+    const room = viewport.size.width - 2 * MARGIN
+    const width = widthOf(content.value.items)
+    const margin = Math.min(width, room) / 2 + MARGIN
     return {
       ...content.value,
+      height: BAR_HEIGHT * Math.ceil(width / room),
       x: Math.max(margin, Math.min(viewport.size.width - margin, x)),
       top: clamp(fitsAbove ? above : below, 8, Math.max(8, viewport.size.height - 120)),
     }

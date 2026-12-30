@@ -3,16 +3,18 @@ import { computed } from 'vue'
 import { t } from '@/config/i18n'
 import {
   addNode,
+  boundaryFor,
   connect,
   createGroup as groupObjects,
   isEditable,
   moveToCell,
   shiftEdge,
+  usualShape,
   type Diagram,
   type EditableKind,
   type Point,
 } from '@/modules/mermaid'
-import { hasStart, newNodeOptions, startsWithText } from '../services/node-options'
+import { hasGroups, hasStart, newNodeOptions, startsWithText } from '../services/node-options'
 import { cellUnder, freeSpot, groupUnder, nextCell, spotBeside, spotInside } from '../services/placement'
 import type { LinkOrigin } from '../types/diagram-editor.types'
 import type { DiagramChanges } from './useDiagramChanges'
@@ -48,7 +50,7 @@ export function useCreation({ history, drawing, viewport, state, changes, positi
   const canMove = computed(() => history.canEdit.value && !!history.kind.value.movable)
 
   const options = (from?: string) =>
-    isEditable(history.kind.value.id) ? newNodeOptions(kind.value, from, hasStart(boxes.value)) : []
+    isEditable(history.kind.value.id) ? newNodeOptions(kind.value, diagram.value, from, hasStart(boxes.value)) : []
 
   /** na sequência a mensagem nova vai para a altura em que foi puxada, e não para o fim */
   function placeMessage(target: Diagram, index: number | undefined, y?: number | null) {
@@ -62,9 +64,10 @@ export function useCreation({ history, drawing, viewport, state, changes, positi
     const mode = positions.mode.value
     const { from, side = 'right', y } = origin ?? {}
     let group: string | null = null
-    if (kind.value === 'flow') {
+    if (hasGroups(kind.value)) {
       if (at) group = groupUnder(at, diagram.value!, boxes.value)
       else if (from) group = diagram.value!.parents.get(from) ?? null
+      if (!at && kind.value === 'c4') group = boundaryFor(diagram.value!, shape, group)
     }
 
     changes.change(
@@ -107,7 +110,10 @@ export function useCreation({ history, drawing, viewport, state, changes, positi
         if (ids.length) return groupObjects(updated, ids)
         const above = at ? groupUnder(at, diagram.value!, boxes.value) : null
         if (mode === 'free') changes.freeze(updated)
-        const id = addNode(updated, 'rect', t('Etapa'), { group: above })
+        const id =
+          kind.value === 'c4'
+            ? addNode(updated, usualShape(updated), undefined, { group: above })
+            : addNode(updated, 'rect', t('Etapa'), { group: above })
         if (above) updated.parents.set(id, above)
         if (mode === 'free') updated.positions![id] = at ? { x: at.x, y: at.y } : viewport.center()
         if (mode === 'grid')

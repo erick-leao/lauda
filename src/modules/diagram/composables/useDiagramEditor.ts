@@ -2,7 +2,7 @@
 import { inject, onMounted, provide, shallowRef, watch, type InjectionKey } from 'vue'
 import { ACCENT } from '@/config/theme'
 import { useAppStore } from '@/stores/app.store'
-import type { LinkTarget } from '../types/diagram-editor.types'
+import type { LinkTarget, NewDetail } from '../types/diagram-editor.types'
 import { useCanvasPointer } from './useCanvasPointer'
 import { useCreation } from './useCreation'
 import { useDiagramChanges } from './useDiagramChanges'
@@ -30,11 +30,13 @@ export interface DiagramEditorOptions {
   onChange: (source: string) => void
   /** abre o link de um objeto */
   onFollow: (url: string) => void
+  /** põe no documento um diagrama novo, que mostra um objeto por dentro */
+  onDetail: (detail: NewDetail) => void
   onClose: () => void
 }
 
 function createDiagramEditor(options: DiagramEditorOptions) {
-  const { documents, resolveImage, onFollow, onClose } = options
+  const { documents, resolveImage, onFollow, onDetail, onClose } = options
   const app = useAppStore()
   const root = shallowRef<HTMLElement | null>(null)
   const focusEditor = () => root.value?.focus({ preventScroll: true })
@@ -48,7 +50,16 @@ function createDiagramEditor(options: DiagramEditorOptions) {
   const changes = useDiagramChanges({ history, drawing, viewport, state, notices, editing })
   const positions = usePositions({ drawing, viewport, state, notices, changes })
   const creation = useCreation({ history, drawing, viewport, state, changes, positions })
-  const actions = useSelectionActions({ history, drawing, state, notices, editing, changes })
+  const actions = useSelectionActions({
+    history,
+    drawing,
+    state,
+    notices,
+    editing,
+    changes,
+    onFollow,
+    onDetail,
+  })
   const { bar } = useSelectionBar({ drawing, viewport, state, editing, positions, creation, actions })
   const { content: panelContent } = useOptionPanel({ drawing, state, positions, creation, actions })
   const placePanel = usePanelPlace(state, viewport, { bar })

@@ -2,6 +2,7 @@
 import { edgesOf } from '../../domain/operations'
 import { END_ID, START_ID } from '../../domain/read/state'
 import type { Diagram, EdgeItem, KindId } from '../../types/mermaid.types'
+import { c4EdgeId } from './c4'
 
 export interface EdgeDrawing {
   /** uma ligação de um objeto com ele mesmo tem mais de um traço */
@@ -25,6 +26,7 @@ const NODE_IDS: Partial<Record<KindId, RegExp>> = {
   class: /^classId-(.+)-\d+$/,
   er: /^entity-(.+)-\d+$/,
   mind: /^(node_\d+)$/,
+  c4: /^(.+)$/,
 }
 
 function nodeIdOf(kind: KindId, element: Element) {
@@ -52,6 +54,7 @@ const LOOP_PREFIX: Partial<Record<KindId, string>> = { flow: '', state: 'state-'
 function isPathOf(kind: KindId, id: string, edge: EdgeItem, index: number) {
   if (kind === 'flow') return id.startsWith(`L_${edge.from}_${edge.to}_`)
   if (kind === 'state') return id === `edge${index}`
+  if (kind === 'c4') return id === c4EdgeId(index)
   if (kind === 'class') return id === `id_${edge.from}_${edge.to}_${index + 1}`
   return id.endsWith(`_${index}`)
 }
@@ -70,7 +73,7 @@ function mapEdges(svg: SVGSVGElement, diagram: Diagram): EdgeDrawing[] {
     let own: SVGPathElement[] = []
     if (edge.edgeId)
       own = paths.filter(({ dataset: { id } }) => id === edge.edgeId || id!.startsWith(edge.edgeId + '-cyclic'))
-    else if (edge.from === edge.to)
+    else if (edge.from === edge.to && diagram.kind !== 'c4')
       own = paths.filter(
         ({ dataset: { id } }) => id!.startsWith(LOOP_PREFIX[diagram.kind] + edge.from) && /cyclic-special/.test(id!),
       )
