@@ -1,5 +1,5 @@
 // Renomear, mover e apagar pela lista, em uma pasta de verdade: o disco muda, os links acompanham e nada passa por cima de nada.
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), ate = require('./ate.js');
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = p => fs.readFileSync(path.join(D, p), 'utf8'), tem = p => fs.existsSync(path.join(D, p));
 const grava = (p, m) => { fs.mkdirSync(path.dirname(path.join(D, p)), { recursive: true }); fs.writeFileSync(path.join(D, p), m); };
 grava('index.md', '# Começo\r\n\r\nVeja [o plano](Viagens/Plano.md), [[Plano|de novo]] e [a mala](Viagens/Plano/Mala.md).\r\n');
@@ -26,8 +26,8 @@ module.exports = () => require('./driver.js')('organizar', async t => {
 
   // arrastar para outra pasta, e desfazer
   const antes = rd('index.md'); await arrasta('Roteiro a b', 'Notas', () => foto('3')); s = await st();
-  ok('arrastar leva para a pasta', tem('Notas/Roteiro a b.md') && tem('Notas/Roteiro a b/Mala.md') && s.cur === 'Notas/Roteiro a b.md', s); await w(500);
-  ok('a imagem que ficou continua a aparecer', /\.\.\/Viagens\/imagens\/%C3%ADcone\.png/.test(rd('Notas/Roteiro a b.md')) && await ex(() => __app.viz.querySelector('img')?.naturalWidth) === 512, rd('Notas/Roteiro a b.md').slice(0, 90)); await foto('4');
+  ok('arrastar leva para a pasta', tem('Notas/Roteiro a b.md') && tem('Notas/Roteiro a b/Mala.md') && s.cur === 'Notas/Roteiro a b.md', s);
+  ok('a imagem que ficou continua a aparecer', await ate(async () => /\.\.\/Viagens\/imagens\/%C3%ADcone\.png/.test(rd('Notas/Roteiro a b.md')) && await ex(() => __app.viz.querySelector('img')?.naturalWidth) === 512), [rd('Notas/Roteiro a b.md').slice(0, 90), await ex(() => __app.viz.querySelector('img')?.naturalWidth)]); await foto('4');
   await botao('Desfazer'); await w(900); ok('Desfazer põe tudo de volta', tem('Viagens/Roteiro a b/Mala.md') && !tem('Notas/Roteiro a b.md') && rd('index.md') === antes && /\]\(imagens\//.test(rd('Viagens/Roteiro a b.md')), [rd('index.md'), fs.readdirSync(D + '/Notas')]);
   s = await st(); await click(await linha('Outro', '.nm')); await w(300); ok('depois de arrastar, clicar ainda abre', (await st()).cur === 'Viagens/Outro.md', s);
 

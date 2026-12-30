@@ -65,9 +65,13 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **O TypeScript fica na 6.x:** o `vue-tsc` 3.4.5 não roda com a 7 (conferido em 2026-12-29).
 - **O repositório usa SHA-256 no Git.** Clone a partir dele; um `git init` comum cria um repositório que não consegue enviar. No CI, use `actions/checkout@v7`.
 - **Não há WebDriver para a janela do Mac.** Os testes usam o app montado com `--features teste`, que nunca vai para as pessoas.
+- **No Mac, a tecla End não leva o cursor ao fim da linha.** Num teste, clique depois da última letra.
+- **Teste que espera algo chegar ao arquivo usa `testes/app/ate.js`:** `await ate(() => /texto/.test(rd('nota.md')))`. Existir o arquivo não basta, porque o texto novo pode chegar depois.
+- **O que os testes do app recebem vem de dois lugares:** `driver.js` no Linux e `conversa.js` no Windows e no Mac. Função nova só em um deles passa aqui e quebra lá.
 - **Como administrador, o WebView2 ignora a porta de depuração dada por variável de ambiente.** Por isso existe `tauri.teste-windows.json`.
 - **No Windows e no Mac, os dados do app passam de um teste de `testes/app` para o outro;** no Linux, cada um começa do zero. Um documento chamado "Sistema", deixado nos recentes, fez o teste de idioma falhar só lá. O teste que depende dos dados limpa os que usa.
 - **Um teste que lê o arquivo logo depois de uma espera fixa falha quando o disco está lento**, sobretudo no Windows do GitHub. Espere o arquivo aparecer, como o `gravou` de `testes/app/pastas.js`.
+- **A tela do Windows do GitHub tem 1024 pontos de largura,** e a janela do Lauda já nasce ocupando toda ela. Um teste não pode contar com a janela crescer: `testes/app/janela.js` pergunta ao sistema se ela está maximizada.
 - **O programa do Windows montado no Linux precisa do `WebView2Loader.dll` ao lado.** O montado no GitHub é um arquivo só.
 
 ## Processo

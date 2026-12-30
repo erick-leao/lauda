@@ -1,5 +1,5 @@
 // Abrir, salvar, conflito com mudança de fora, imagens e recentes, em uma pasta de verdade.
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), ate = require('./ate.js');
 const T = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), D = path.join(T, 'Caderno de teste'), V = path.join(T, 'Sem documentos'), rd = p => fs.readFileSync(path.join(D, p), 'utf8');
 fs.mkdirSync(D + '/Notas/imagens', { recursive: true }); fs.mkdirSync(D + '/Vazia'); fs.mkdirSync(V);
 const O='# Lista\r\n\r\n* um\r\n* dois\r\n\r\nTexto com __força__ e\r\nquebra de linha.\r\n\r\n|a|b|\r\n|-|-|\r\n|1|2|\r\n\r\nÚltimo parágrafo\r\n';
@@ -60,8 +60,7 @@ await go('Notas/foto.md');
   await w(700);
   ok('imagem da pasta',await ex(()=>{const i=__app.viz.querySelector('img');return i&&i.naturalWidth})===512,await ex(()=>__app.viz.innerHTML));
 await ex(()=>{const c=document.createElement('canvas');c.width=c.height=9;c.toBlob(b=>__app.addImages([new File([b],'colada.png',{type:'image/png'})]))});
-  await w(1200);
-  ok('imagem colada vai para a pasta',fs.existsSync(D+'/Notas/imagens/colada.png')&&/imagens\/colada\.png/.test(rd('Notas/foto.md')),[fs.readdirSync(D+'/Notas/imagens'),rd('Notas/foto.md')]);
+  ok('imagem colada vai para a pasta',await ate(()=>fs.existsSync(D+'/Notas/imagens/colada.png')&&/imagens\/colada\.png/.test(rd('Notas/foto.md'))),[fs.readdirSync(D+'/Notas/imagens'),rd('Notas/foto.md')]);
 await go('velho.md');
   await w(300);
   await end().catch(()=>{});
