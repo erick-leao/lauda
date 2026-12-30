@@ -6,7 +6,7 @@ grava('index.md', '# Começo\r\n\r\nVeja [o plano](Viagens/Plano.md), [[Plano|de
 grava('Viagens/Plano.md', '# Plano\n\n![x](imagens/%C3%ADcone.png)\n\n[Começo](../index.md)\n\n' + 'Linha.\n\n'.repeat(60)); grava('Viagens/Plano/Mala.md', '# Mala\n\n[Plano](../Plano.md)\n');
 grava('Viagens/Outro.md', '# Outro\n'); grava('Notas/a.md', '# a\n'); grava('Notas/dados.csv', '1;2'); grava('Notas/b.md', '# b\n'); fs.mkdirSync(path.join(D, 'Viagens/imagens')); fs.copyFileSync(path.join(__dirname, '../../src-tauri/icons/icon.png'), path.join(D, 'Viagens/imagens/ícone.png'));
 module.exports = () => require('./driver.js')('organizar', async t => {
-  const { ex, w, ptr, at, dn, up, click, type, key, foto, ok } = t;
+  const { ex, w, ate, ptr, at, dn, up, click, type, key, foto, ok } = t;
   const st = () => ex(() => ({ cur: __app.path(), docs: __app.state.docs.map(d => d.p).join('|'), note: __app.state.note, dirs: __app.state.dirs, aviso: document.querySelector('[role=status].glass.absolute')?.innerText ?? '' }));
   const linha = async (n, q = '') => { await ex((n, q) => { document.querySelectorAll('[data-alvo]').forEach(e => e.removeAttribute('data-alvo')); const r = [...document.querySelectorAll('nav .rw')].find(r => r.querySelector('.nm').textContent.trim() === n); if (!r) throw new Error('sem a linha ' + n); (q ? r.querySelector(q) : r).dataset.alvo = 1; }, n, q); return '[data-alvo]'; };
   const meio = async (n, q) => { const s = await linha(n, q); return ex(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, s); };
@@ -26,8 +26,8 @@ module.exports = () => require('./driver.js')('organizar', async t => {
 
   // arrastar para outra pasta, e desfazer
   const antes = rd('index.md'); await arrasta('Roteiro a b', 'Notas', () => foto('3')); s = await st();
-  ok('arrastar leva para a pasta', tem('Notas/Roteiro a b.md') && tem('Notas/Roteiro a b/Mala.md') && s.cur === 'Notas/Roteiro a b.md', s); await w(500);
-  ok('a imagem que ficou continua a aparecer', /\.\.\/Viagens\/imagens\/%C3%ADcone\.png/.test(rd('Notas/Roteiro a b.md')) && await ex(() => __app.viz.querySelector('img')?.naturalWidth) === 512, rd('Notas/Roteiro a b.md').slice(0, 90)); await foto('4');
+  ok('arrastar leva para a pasta', tem('Notas/Roteiro a b.md') && tem('Notas/Roteiro a b/Mala.md') && s.cur === 'Notas/Roteiro a b.md', s);
+  ok('a imagem que ficou continua a aparecer', await ate(async () => /\.\.\/Viagens\/imagens\/%C3%ADcone\.png/.test(rd('Notas/Roteiro a b.md')) && await ex(() => __app.viz.querySelector('img')?.naturalWidth) === 512), [rd('Notas/Roteiro a b.md').slice(0, 90), await ex(() => __app.viz.querySelector('img')?.naturalWidth)]); await foto('4');
   await botao('Desfazer'); await w(900); ok('Desfazer põe tudo de volta', tem('Viagens/Roteiro a b/Mala.md') && !tem('Notas/Roteiro a b.md') && rd('index.md') === antes && /\]\(imagens\//.test(rd('Viagens/Roteiro a b.md')), [rd('index.md'), fs.readdirSync(D + '/Notas')]);
   s = await st(); await click(await linha('Outro', '.nm')); await w(300); ok('depois de arrastar, clicar ainda abre', (await st()).cur === 'Viagens/Outro.md', s);
 

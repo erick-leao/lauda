@@ -3,7 +3,7 @@ const fs = require('fs'), os = require('os'), path = require('path'), idioma = r
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = () => fs.readFileSync(path.join(D, 'index.md'), 'utf8');
 const O = '# Linhas\n\nTexto.\n\n```mermaid\nflowchart LR\n  A e1@--> B\n  B e2@--> C\n  C e3@--> D\n  e1@{ animation: slow }\n  e2@{ animation: fast }\n  e3@{ step: 1 }\n```\n';
 module.exports = () => require('./driver.js')('ajustes', async t => {
-  const { ex, w, ptr, at, dn, up, click, type, key, foto, ok } = t;
+  const { ex, w, ate, ptr, at, dn, up, click, type, key, foto, ok } = t;
   fs.writeFileSync(path.join(D, 'index.md'), O); await ex(d => { __app.abrir(d); }, D); await w(2500);
   const aberta = () => ex(() => !!document.querySelector('.ajustes')), menu = async n => { await click(`.ajustes nav button:nth-of-type(${n})`); await w(100); };
   const lembra = k => ex(k => JSON.parse(localStorage.getItem('lauda') || '{}')[k], k), tema = () => ex(() => document.querySelector('.app').dataset.theme);
@@ -24,8 +24,9 @@ module.exports = () => require('./driver.js')('ajustes', async t => {
   for (let i = 0; i < 14; i++) await key('Tab'); ok('o Tab não sai da janela', await ex(() => !!document.activeElement.closest('.ajustes')), await ex(() => document.activeElement.outerHTML.slice(0, 200)));
   await key('Esc'); ok('Esc fecha', !await aberta());
 
-  const p = await ex(() => { const r = document.querySelector('.doc p').getBoundingClientRect(); return [r.x + 20, r.y + r.height / 2]; }); await ptr([at(...p), dn, up]); await key('End'); await key('Ctrl', ','); ok('o atalho também abre', await aberta());
-  await ptr([at(12, 300), dn, up]); await w(200); ok('clicar fora fecha', !await aberta()); await type(' Mais.'); await w(900); ok('e o cursor volta para onde estava', rd() === O.replace('Texto.', 'Texto. Mais.'), rd());
+  // o clique depois da última letra põe o cursor no fim da linha; a tecla End não serve, porque no Mac ela não move o cursor
+  const p = await ex(() => { const r = document.querySelector('.doc p').getBoundingClientRect(); return [r.right - 20, r.y + r.height / 2]; }); await ptr([at(...p), dn, up]); await key('Ctrl', ','); ok('o atalho também abre', await aberta());
+  await ptr([at(12, 300), dn, up]); await w(200); ok('clicar fora fecha', !await aberta()); await type(' Mais.'); ok('e o cursor volta para onde estava', await ate(() => rd() === O.replace('Texto.', 'Texto. Mais.')), rd());
 
   await ex(() => { __app.setState({ home: true }); }); await w(200); await click('.home button[aria-label="Configurações"]'); ok('abre também na tela inicial', await aberta()); await key('Esc'); ok('Esc fecha só as configurações', !await aberta() && await ex(() => __app.state.home)); await ex(() => { __app.setState({ home: false }); }); await w(200);
   await click('header button[aria-label="Configurações"]'); await ex(() => { window.__velha = true; const s = document.querySelector('.ajustes select'); s.value = 'en'; s.dispatchEvent(new Event('change', { bubbles: true })); }); await idioma.nova(ex); const v = await ex(() => [document.documentElement.lang, __app.state.home, __app.path()]);

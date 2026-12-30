@@ -27,7 +27,9 @@ module.exports = OUTRO ? require(OUTRO) : async (nome, fn) => {
     const key = async (...k) => { const v = k.map(x => TECLA[x] || x); await act([{ type: 'key', id: 'k', actions: [...v.map(c => ({ type: 'keyDown', value: c })), ...[...v].reverse().map(c => ({ type: 'keyUp', value: c }))] }]); await espera(200); };
     const foto = async f => { fs.mkdirSync(FOTOS, { recursive: true }); fs.writeFileSync(path.join(FOTOS, nome + '-' + f + '.png'), Buffer.from(await rq('GET', s + '/screenshot'), 'base64')); };
     await ponte(ex); await espera(800); await idioma(ex, 'pt');
-    await fn({ ex, w: espera, ptr, at, dn, up, click, hover, type, key, foto, ok, dados: env.XDG_DATA_HOME });
+    // espera até valer, por no máximo 8 segundos: o disco de uma máquina ocupada demora mais que uma espera fixa
+    const ate = async f => { let v = await f(); for (let i = 0; i < 80 && !v; i++) { await espera(100); v = await f(); } return v; };
+    await fn({ ex, w: espera, ate, ptr, at, dn, up, click, hover, type, key, foto, ok, dados: env.XDG_DATA_HOME });
   } catch (e) { ok('chegar ao fim', false, e.stack); } finally { try { if (s) await rq('DELETE', s); } catch (e) { } dr.kill(); if (xv) xv.kill(); }
   console.log(`${nome}: ${ruim} falhas de ${n}`); return ruim;
 };
