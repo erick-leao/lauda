@@ -275,6 +275,138 @@
   stroke: none;
 }
 
+/* ---- o chapéu e quem mora nele */
+
+.mascot {
+  --felt: #24324d;
+  --band: #5a9ff8;
+  --hole: #121a2b;
+}
+.app[data-theme='dark'] .mascot {
+  --felt: #9db2d6;
+  --band: #0a56c4;
+  --hole: #5d6f92;
+}
+.mascot .hat-felt {
+  fill: var(--felt);
+}
+.mascot .hat-band {
+  fill: var(--band);
+}
+.mascot .hat-inside {
+  fill: var(--hole);
+}
+.mascot .is-clickable:hover {
+  filter: brightness(1.12);
+}
+.mascot .area {
+  fill: transparent;
+}
+.mascot .rabbit :is(path, ellipse, circle) {
+  fill: #fff;
+  stroke: #0a1f44;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mascot .rabbit .pink {
+  fill: #ffb0c0;
+  stroke: none;
+}
+.mascot .props .rabbit-face {
+  fill: #0a1f44;
+  stroke: none;
+}
+.mascot .gold {
+  fill: #d18f00;
+}
+.app[data-theme='dark'] .mascot .gold {
+  fill: #ffd257;
+}
+.mascot .carrot {
+  fill: #f5822a;
+  stroke: var(--ring);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.mascot .carrot-leaf {
+  fill: none;
+  stroke: #2f9e57;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mascot .carrot-line {
+  fill: none;
+  stroke: #c65f12;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+/* a placa: papel e madeira, iguais nos dois temas */
+.rabbit-sign {
+  border-radius: 12px;
+  background: #fff7e2;
+  color: #0a1f44;
+  box-shadow:
+    0 2px 0 #d9c48b,
+    0 12px 30px #0003;
+  transform-origin: var(--stick-x) calc(100% + 40px);
+}
+.rabbit-sign::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(var(--stick-x) - 3px);
+  z-index: -1;
+  width: 6px;
+  height: var(--stick-height);
+  border-radius: 0 0 3px 3px;
+  background: #b7793f;
+}
+.rabbit-sign p {
+  font:
+    700 16px/1.35 'JetBrains Mono',
+    Consolas,
+    monospace;
+}
+.rabbit-sign small {
+  color: #5b5238;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.rabbit-sign button {
+  background: #0a56c4;
+  color: #fff;
+}
+.rabbit-sign button:hover {
+  background: #0847a3;
+}
+.rabbit-sign-enter-active {
+  transition:
+    transform 0.34s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.16s;
+}
+.rabbit-sign-leave-active {
+  transition:
+    transform 0.2s,
+    opacity 0.16s;
+}
+:is(.rabbit-sign-enter-from, .rabbit-sign-leave-to) {
+  opacity: 0;
+  transform: translateY(60px) rotate(9deg) scale(0.3);
+}
+
+/* ---- o pé do menu das configurações */
+
+.support {
+  background: var(--soft);
+  color: var(--act);
+  transition: transform 0.16s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.support.is-poked {
+  transform: translateX(3px) rotate(0.6deg);
+}
+
 /* ---- em cima do documento */
 
 .mascot-layer .touch {
@@ -290,6 +422,10 @@
 }
 .mascot-layer :is(.props, .rule) {
   pointer-events: none;
+}
+.mascot-layer .is-clickable .area {
+  pointer-events: auto;
+  cursor: pointer;
 }
 /* o fim da lista de arquivos não fica atrás dele */
 .app:has(.on-list) [data-seat='list'] {

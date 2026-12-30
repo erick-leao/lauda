@@ -4,6 +4,7 @@ import { computed, reactive, ref, watch } from 'vue'
 import { preferences } from '@/services/storage/preferences'
 import { useAppStore } from '@/stores/app.store'
 import type { MascotMovement, MascotSettings, MascotSpot } from '@/types/mascot.types'
+import { isHatDue } from '../domain/invitation'
 
 const DEFAULTS: MascotSettings = {
   isVisible: true,
@@ -11,6 +12,7 @@ const DEFAULTS: MascotSettings = {
   size: 'medium',
   spot: { place: 'bar', right: 84 },
   canTalk: true,
+  canInvite: true,
 }
 /** ao escolher um lugar nas configurações, onde ele começa; dali a pessoa o leva pela mão */
 export const FIRST_SPOTS: Record<MascotSpot['place'], MascotSpot> = {
@@ -45,5 +47,23 @@ export const useMascotStore = defineStore('mascot', () => {
     sceneRequests.value++
   }
 
-  return { settings, movement, place, sceneRequests, showScene }
+  // ---- o chapéu, que leva à página de apoio
+
+  const readHat = () => preferences.get('chapeu') ?? { desde: Date.now() }
+  preferences.set('chapeu', readHat())
+
+  /** lê de novo a cada vez: outra janela do Lauda pode ter mostrado o chapéu */
+  function canShowHat() {
+    const { desde: since, visto: seen } = readHat()
+    return settings.canInvite && movement.value === 'full' && isHatDue({ since, seen }, Date.now())
+  }
+  const noticeHat = () => preferences.set('chapeu', { ...readHat(), visto: Date.now() })
+  /** cada pedido para ver o chapéu agora, feito nas configurações */
+  const hatRequests = ref(0)
+  function showHat() {
+    app.isSettingsOpen = false
+    hatRequests.value++
+  }
+
+  return { settings, movement, place, sceneRequests, showScene, canShowHat, noticeHat, hatRequests, showHat }
 })

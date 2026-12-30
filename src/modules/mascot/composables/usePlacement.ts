@@ -116,6 +116,12 @@ export function usePlacement(svg: SVGSVGElement, character: Character, presence:
     return character.drop(character.x + (before.x - origin.x) / s, character.y + (before.y - origin.y) / s)
   }
 
+  /** até onde há lugar à direita dele, nas medidas do desenho: o fim da barra, ou o da janela */
+  function room() {
+    const bar = mascot.settings.spot.place === 'bar' && seat('bar')?.getBoundingClientRect()
+    return toDrawing(bar ? bar.right : innerWidth, 0)[0]
+  }
+
   /** um ponto da janela, nas medidas do desenho dele */
   const toDrawing = (x: number, y: number): Point => [(x - origin.x) / scale.value, (y - origin.y) / scale.value]
 
@@ -137,6 +143,6 @@ export function usePlacement(svg: SVGSVGElement, character: Character, presence:
   watch([isCovered, () => presence.isReady, () => presence.isReading], stand)
   nextTick(followSeats)
 
-  return { place, stand, release, head, scale, isCovered, toDrawing }
+  return { place, stand, release, head, scale, isCovered, room, toDrawing }
 }
 export type Placement = ReturnType<typeof usePlacement>

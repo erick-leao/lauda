@@ -74,7 +74,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 
 ## Laudinho, o mascote
 
-- **[E]** O Lauda tem um mascote, o Laudinho, que olha para o mouse e digita junto. (2026-12-30) A ideia nasceu para incentivar doações, mas a doação fica de fora por enquanto.
+- **[E]** O Lauda tem um mascote, o Laudinho, que olha para o mouse e digita junto. (2026-12-30) A ideia nasceu para incentivar doações; veja "Apoio", abaixo.
 - **[E]** São duas versões, a Folha (a do logo, com rosto) e o Bichinho, e quem usa escolhe nas configurações, junto com o tamanho e o resto. (2026-12-30) O Bichinho é um desenho original: não pode lembrar um personagem que já existe.
 - **[E]** Dá para pegá-lo pela mão, com o braço esticando, e deixá-lo em qualquer lugar da tela. (2026-12-30)
 - **[E]** Com o Lauda parado ou atrás de outra janela, ele dorme e faz cenas curtas e engraçadas, no espírito da proteção de tela do Johnny Castaway, com os sinais do Markdown. (2026-12-30) Acontecem no lugar dele. A ilha em tela cheia foi testada e saiu.
@@ -83,6 +83,17 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - Com os efeitos de animação do sistema desligados, começa no movimento Suave, sem pulos nem cenas. A escolha feita nas configurações vale mais.
 - Abaixa-se durante a rolagem e some com um painel aberto, para nunca ficar na frente do que a pessoa lê.
 - Na extensão do VS Code ele não aparece por enquanto.
+
+## Apoio
+
+- **[E]** O Laudinho incentiva a doação de um jeito divertido, sem parecer pedinte. (2026-12-30)
+- **[E]** A ideia escolhida, entre quatro simuladas, é o chapéu do músico de rua. Ele precisa chamar a atenção e dar curiosidade de clicar. (2026-12-30) Por isso o coelho que espia, brilha e se esconde quando o mouse chega.
+- **[E]** O pé do menu das configurações tem um canto para o apoio, com o Laudinho assobiando, se mexendo e apontando para o botão. (2026-12-30)
+- **[E]** O dinheiro chega pelo GitHub Sponsors e por Pix. (2026-12-30)
+- O clique no chapéu só mostra a surpresa; quem abre o navegador é o botão da placa. Assim ninguém é levado a uma página de doação por curiosidade.
+- O chapéu é raro: na volta de uma pausa de dois minutos ou mais, com 14 dias de uso ou 90 desde o último. A primeira tecla guarda tudo, e dá para desligar. Quem não percebeu o chapéu ainda não conta como tendo visto.
+- Os botões abrem `docs/apoiar.md` ou `docs/support.md`, no repositório, para o jeito de apoiar mudar sem uma versão nova do app.
+- Quem apoia não ganha nada dentro do app. O Lauda não sabe quem apoiou, e a Microsoft Store só aceita doação por fora se ela não der nada digital em troca (políticas 10.8.1 e 10.8.2).
 
 ## Marca
 

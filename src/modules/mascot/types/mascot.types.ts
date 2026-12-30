@@ -10,6 +10,15 @@ export type Mood = 'calm' | 'surprise' | 'effort' | 'dizzy' | 'sad'
 /** em pé, só com os olhos de fora, ou fora da tela */
 export type Posture = 'up' | 'peeking' | 'gone'
 
+/** a placa do coelho: o convite para apoiar, ou o obrigado de depois */
+export type SignKind = 'invite' | 'thanks'
+/** onde está quem segura a placa, na janela, e quanto mede um ponto do desenho dele */
+export interface SignSpot {
+  x: number
+  y: number
+  unit: number
+}
+
 /** o que o desenho de uma versão recebe para se mostrar */
 export interface SkinState {
   face: Face

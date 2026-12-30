@@ -12,6 +12,7 @@ import AppearanceSection from '../components/AppearanceSection.vue'
 import DiagramSection from '../components/DiagramSection.vue'
 import GeneralSection from '../components/GeneralSection.vue'
 import MascotSection from '../components/MascotSection.vue'
+import SupportCorner from '../components/SupportCorner.vue'
 
 interface Section {
   name: string
@@ -66,7 +67,7 @@ function moveFocus(e: KeyboardEvent) {
     />
     <div
       ref="dialog"
-      class="ajustes relative flex h-120 max-h-full w-180 max-w-full overflow-hidden rounded-2xl bg-page shadow-pop outline-none max-[640px]:flex-col"
+      class="ajustes relative grid h-120 max-h-full w-180 max-w-full grid-cols-[200px_minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] overflow-hidden rounded-2xl bg-page shadow-pop outline-none max-[640px]:grid-cols-1 max-[640px]:grid-rows-[auto_minmax(0,1fr)_auto]"
       role="dialog"
       aria-modal="true"
       tabindex="-1"
@@ -74,7 +75,7 @@ function moveFocus(e: KeyboardEvent) {
       @keydown.tab.prevent="moveFocus"
     >
       <nav
-        class="box-border flex w-50 flex-none flex-col gap-0.5 bg-side p-3 max-[640px]:w-full max-[640px]:flex-row max-[640px]:pr-13"
+        class="box-border flex flex-col gap-0.5 overflow-y-auto bg-side p-3 max-[640px]:flex-row max-[640px]:pr-13"
         :aria-label="t('Configurações')"
       >
         <h2 class="m-0 px-2.5 pt-1.5 pb-3 text-[15px]/[1.4] font-semibold max-[640px]:hidden">
@@ -92,7 +93,11 @@ function moveFocus(e: KeyboardEvent) {
           <span class="one-line">{{ item.name }}</span>
         </button>
       </nav>
-      <div class="min-h-0 min-w-0 flex-1 overflow-y-auto px-7 pt-4 pb-6 max-[640px]:px-5">
+      <!-- na extensão, o Laudinho ainda não aparece -->
+      <SupportCorner v-if="!isVsCode" class="bg-side max-[640px]:row-start-3" />
+      <div
+        class="col-start-2 row-span-2 row-start-1 overflow-y-auto px-7 pt-4 pb-6 max-[640px]:col-start-1 max-[640px]:row-span-1 max-[640px]:row-start-2 max-[640px]:px-5"
+      >
         <h3 class="mt-0 mb-2 pr-9 text-[20px]/[1.4] font-semibold">{{ section.name }}</h3>
         <div class="flex flex-col divide-y divide-line">
           <component :is="section.content" />

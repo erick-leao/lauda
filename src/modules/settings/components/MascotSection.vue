@@ -81,5 +81,13 @@ const movements: { value: MascotMovement; label: string }[] = [
     >
       <ToggleSwitch :id="id" v-model="mascot.settings.canTalk" :aria-describedby="detailId" />
     </SettingRow>
+    <SettingRow
+      v-if="mascot.movement === 'full'"
+      v-slot="{ id, detailId }"
+      :label="t('Chapéu')"
+      :detail="t('No máximo a cada três meses, ele mostra o que tem no chapéu e convida a apoiar o Lauda.')"
+    >
+      <ToggleSwitch :id="id" v-model="mascot.settings.canInvite" :aria-describedby="detailId" />
+    </SettingRow>
   </template>
 </template>

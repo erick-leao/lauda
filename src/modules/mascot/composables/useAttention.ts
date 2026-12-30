@@ -149,7 +149,7 @@ export function useAttention({ svg, character, placement, presence, speech, rest
       // o navegador também avisa quando a página muda debaixo de um mouse parado
       if (mouse && Math.hypot(clientX - mouse[0], clientY - mouse[1]) < 3) return
       mouse = [clientX, clientY]
-      rest.wake({ isLight: true })
+      rest.wake('move')
       later('look ahead', 6 * SECOND, () => {
         mouse = null
         if (!presence.isTyping) look()
@@ -163,7 +163,7 @@ export function useAttention({ svg, character, placement, presence, speech, rest
   useWindowEvent(
     'click',
     ({ target }) => {
-      rest.wake()
+      rest.wake('click')
       if (!(target instanceof HTMLInputElement) || target.type !== 'checkbox' || !isText(target)) return
       // o editor ainda vai mudar o texto
       later('task', 60, () => {
