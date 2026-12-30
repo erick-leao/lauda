@@ -23,7 +23,7 @@ Pilha: Tauri 2 e Rust na parte nativa; Vue 3, TypeScript, Pinia e Tailwind CSS 4
 
 | Pasta | O que tem |
 | --- | --- |
-| `src/modules/` | O app, uma pasta por assunto: `mermaid`, `markdown`, `workspace`, `editor`, `outline`, `pdf`, `search`, `settings`, `home`, `diagram` |
+| `src/modules/` | O app, uma pasta por assunto: `mermaid`, `markdown`, `workspace`, `editor`, `outline`, `pdf`, `search`, `mascot`, `settings`, `home`, `diagram` |
 | `src/App.vue`, `src/VsCodeApp.vue` | Juntam os módulos na janela, ou numa aba do VS Code |
 | Resto de `src/` | O que é de todos: moldura, peças comuns, tema, traduções, caminho até o Rust |
 | `src-tauri/src/` | A parte nativa: comandos (`main.rs`), leitura e gravação (`arquivos.rs`), a Lixeira (`lixeira.rs`), PDF (`pdf.rs`), barra de menus do Mac (`mac.rs`) |

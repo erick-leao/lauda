@@ -61,6 +61,12 @@ Light and dark, with three reading styles.
 
 <img src="docs/en/escuro.webp" alt="Dark theme">
 
+### Laudinho
+
+The mascot that keeps you company while you write. You choose how he looks and where he stays, or turn him off.
+
+<img src="docs/en/laudinho.webp" alt="Laudinho on top of the format bar, talking in a balloon">
+
 ## What it does
 
 - Edits the text already formatted, straight in the code, or with both side by side.
@@ -74,7 +80,8 @@ Light and dark, with three reading styles.
 - Exports to PDF with the look of the reading view: diagrams that stay sharp at any zoom, text you can copy, and page breaks where you put them. In the browser version, through the print window.
 - Light and dark themes and three reading styles.
 - In English and Portuguese. It follows the language of your computer, and you can change it on the home screen or in the settings.
-- Settings in a single window, from the gear or with `Ctrl ,`: language, theme, reading, and the animation of diagram lines.
+- Settings in a single window, from the gear or with `Ctrl ,`: language, theme, reading, the animation of diagram lines, and Laudinho.
+- Laudinho, the mascot, keeps you company on top of the format bar: he follows the mouse and the cursor, types along with you, and gets up to something when Lauda sits idle. Grab his hand to leave him anywhere on the screen. In the settings you choose the version, the size, the place and how much he moves and talks, or turn him off.
 
 Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text. See [Privacy](PRIVACY.md).
 
@@ -157,7 +164,8 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `outline` | The panel with headings and links | `editor`, `workspace`, `markdown` |
 | `pdf` | Export the document to PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Search in the whole folder | `workspace`, `markdown` |
-| `settings` | The settings window | `workspace` |
+| `mascot` | Laudinho: the drawing, the scenes and what he says | `pdf`, `editor`, `workspace` |
+| `settings` | The settings window | `mascot`, `workspace` |
 | `home` | The home screen | `settings`, `workspace` |
 | `diagram` | The diagram editor | `mermaid` |
 

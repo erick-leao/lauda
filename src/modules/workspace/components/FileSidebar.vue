@@ -90,7 +90,7 @@ const isSame = (row: Row, other: { type: string; path: string } | null) =>
       <span class="flex-1 text-left">{{ t('Buscar') }}</span>
       <span class="text-[12px]">{{ shortcutLabel('K') }}</span>
     </button>
-    <div ref="list" class="flex flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-4">
+    <div ref="list" data-seat="list" class="flex flex-1 flex-col gap-px overflow-y-auto px-2.5 pb-4">
       <template v-for="row in documents.rows" :key="row.type === 'input' ? 'input' : row.type + row.path">
         <NameInput
           v-if="row.type === 'input'"

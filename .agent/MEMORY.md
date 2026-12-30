@@ -72,6 +72,18 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** Nas configurações dá para parar as linhas animadas. (2026-12-30) Vale para todos os documentos; sem escolha, elas andam.
 - Cronograma, pizza e linha do tempo são editados só pelo código, com o desenho ao lado.
 
+## Laudinho, o mascote
+
+- **[E]** O Lauda tem um mascote, o Laudinho, que olha para o mouse e digita junto. (2026-12-30) A ideia nasceu para incentivar doações, mas a doação fica de fora por enquanto.
+- **[E]** São duas versões, a Folha (a do logo, com rosto) e o Bichinho, e quem usa escolhe nas configurações, junto com o tamanho e o resto. (2026-12-30) O Bichinho é um desenho original: não pode lembrar um personagem que já existe.
+- **[E]** Dá para pegá-lo pela mão, com o braço esticando, e deixá-lo em qualquer lugar da tela. (2026-12-30)
+- **[E]** Com o Lauda parado ou atrás de outra janela, ele dorme e faz cenas curtas e engraçadas, no espírito da proteção de tela do Johnny Castaway, com os sinais do Markdown. (2026-12-30) Acontecem no lugar dele. A ilha em tela cheia foi testada e saiu.
+- **[E]** Ele fala em balões, com as letras surgindo como se fossem digitadas, no idioma do app. (2026-12-30)
+- Aparece ligado, na versão Bichinho, em cima da barra. Comenta pouco: no mínimo três minutos entre um comentário e outro. Depois de 12 cenas sem ninguém voltar, só dorme, para não gastar bateria.
+- Com os efeitos de animação do sistema desligados, começa no movimento Suave, sem pulos nem cenas. A escolha feita nas configurações vale mais.
+- Abaixa-se durante a rolagem e some com um painel aberto, para nunca ficar na frente do que a pessoa lê.
+- Na extensão do VS Code ele não aparece por enquanto.
+
 ## Marca
 
 - **[E]** O nome é Lauda, e nome e logo precisam ter uma ideia por trás. (2026-12-28) Lauda é a face de uma folha: uma folha, duas faces, o código e a leitura. No logo, a margem da folha forma o L.

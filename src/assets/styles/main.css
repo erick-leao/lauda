@@ -10,6 +10,7 @@
 @import './drawing.css';
 @import './source.css';
 @import './diagram-editor.css';
+@import './mascot.css';
 @import './paper.css';
 
 @custom-variant mac (&:where(.mac *));

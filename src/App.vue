@@ -5,6 +5,7 @@ import AppHeader from '@/layouts/partials/AppHeader.vue'
 import { DiagramEditor } from '@/modules/diagram'
 import { EditorView, ModeSwitch, useDiagramTrail, useEditorStore } from '@/modules/editor'
 import { HomeView } from '@/modules/home'
+import { MascotLayer, useMascotStore } from '@/modules/mascot'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
 import { ExportPdfButton, usePdfShortcut } from '@/modules/pdf'
 import { SearchDialog, useSearchShortcut } from '@/modules/search'
@@ -27,6 +28,7 @@ const app = useAppStore()
 const documents = useDocumentsStore()
 const editor = useEditorStore()
 const outline = useOutlineStore()
+const mascot = useMascotStore()
 const { diagram, targets, followLink, goBack, addDetail, closeDiagram } = useDiagramTrail()
 
 useDesktopFolder()
@@ -59,6 +61,7 @@ useWindowEvent('keydown', (e) => {
     <EditorView />
     <OutlinePanel v-if="outline.isOpen" />
     <template #overlays>
+      <MascotLayer v-if="mascot.settings.isVisible" />
       <SearchDialog v-if="app.isSearchOpen" />
       <NewItemMenu v-if="app.popover === 'new-item'" />
       <ItemMenu v-if="app.popover === 'item'" />

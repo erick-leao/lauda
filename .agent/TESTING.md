@@ -8,7 +8,7 @@
 | `npx prettier --check src` | Formato. O CI não confere | Antes de cada commit |
 | `npm run montar && cargo test --manifest-path src-tauri/Cargo.toml` | Leitura e gravação no disco | Mudou algo em `src-tauri/` |
 | `npm run teste:app` | O app aberto, com teclado e mouse | Mudou editor, listas, diagramas, arquivos ou idioma |
-| `npm run teste:navegador` | A versão de navegador: abre um ZIP, edita, baixa e confere, e as linhas animadas dos diagramas | Mudou `src/services/browser/`, o Docker ou a animação dos diagramas |
+| `npm run teste:navegador` | A versão de navegador: abre um ZIP, edita, baixa e confere; as linhas animadas dos diagramas; e o Laudinho com o Lauda parado, com o relógio adiantado | Mudou `src/services/browser/`, o Docker, a animação dos diagramas ou o Laudinho |
 | `npm run teste:vscode` | A extensão num VS Code de verdade | Mudou `vscode/`, `src/services/vscode/`, salvar, desfazer ou colar |
 
 Se um teste falhar, rode só ele até passar. Nunca pule nem apague um teste para o CI ficar verde.

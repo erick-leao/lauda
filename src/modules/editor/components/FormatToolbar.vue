@@ -38,6 +38,7 @@ function onLinkKey(e: KeyboardEvent) {
     :ref="(element) => (bar = element as HTMLElement | null)"
     class="pointer-events-auto box-border flex max-w-full flex-wrap justify-center gap-0.5 rounded-[14px] bg-pop p-1.25 shadow-pop backdrop-blur-[20px]"
     role="toolbar"
+    data-seat="bar"
     :aria-label="t('Formatação')"
   >
     <template v-if="links.isOpen.value">

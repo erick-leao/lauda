@@ -15,7 +15,8 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 | `outline` | Títulos, "Links para" e "Citado em" | `components/OutlinePanel.vue` | `editor`, `workspace`, `markdown` |
 | `pdf` | Exportar para PDF | `stores/pdf.store.ts` (do nome do arquivo ao aviso), `services/sheet.service.ts` (a folha), `domain/paper.ts` | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Busca na pasta inteira | `services/search.service.ts` | `workspace`, `markdown` |
-| `settings` | A janela de configurações, com uma parte para cada assunto, e a troca de idioma | `views/SettingsDialog.vue` | `workspace` |
+| `mascot` | O Laudinho: desenho, cenas, falas e onde ele fica | `composables/useMascot.ts` (monta as partes), `services/character.ts` (o corpo), `services/scenes/` (uma cena por arquivo), `domain/phrases.ts` | `pdf`, `editor`, `workspace` |
+| `settings` | A janela de configurações, com uma parte para cada assunto, e a troca de idioma | `views/SettingsDialog.vue` | `mascot`, `workspace` |
 | `home` | Tela inicial, recentes | `views/HomeView.vue` | `settings`, `workspace` |
 | `diagram` | Editor de diagramas em tela cheia | `composables/useDiagramEditor.ts` (monta as partes) | `mermaid` |
 
@@ -52,7 +53,11 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 **Exportar para PDF.** `pdf.store` pergunta o lugar → `layOutSheet` monta fora da tela uma cópia do documento, sempre no tema claro, com diagramas e imagens prontos → comando `exportar_pdf` → `pdf.rs` manda o motor da janela imprimir a página num arquivo ao lado, que só então toma o lugar do antigo. Na impressão, `paper.css` esconde o app e mostra só a folha. No navegador, o gêmeo do comando abre a janela de impressão. No VS Code não há PDF.
 
-**Uma configuração nova.** A escolha é um `ref` em `app.store.ts`, guardado por `preferences.ts` → uma linha (`SettingRow`) na parte dela, em `modules/settings/components/`. Um assunto novo é mais um item em `SECTIONS`, no `SettingsDialog.vue`. No VS Code, o que é dele (idioma, tema) não aparece ali.
+**O Laudinho.** `MascotLayer.vue` põe na janela um SVG que o próprio `Character` escreve a cada quadro, e só enquanto algo se mexe. `useAttention` percebe o mouse, as teclas, a rolagem, as tarefas e o PDF; `useRest` faz cochilar e chama as cenas com o Lauda parado; `useGrip` o leva pela mão; `usePlacement` diz onde ele pisa, pelos elementos com `data-seat` (`bar`, `list` e `notice`). O que ele está fazendo fica em `usePresence`, e cada parte olha ali antes de agir. Ele nunca toca no documento.
+
+**Uma cena nova.** Um arquivo em `services/scenes/`, posto em `SCENES`: um roteiro com `await`, que usa só o que está em `Show` (`stage.ts`), para poder parar em qualquer ponto, e `caught`, o que ele diz se alguém volta no meio. O `scenes.spec.ts` a confere sozinho.
+
+**Uma configuração nova.** A escolha é um `ref` em `app.store.ts`, ou no store do módulo quando só ele a usa, como a do Laudinho, guardado por `preferences.ts` → uma linha (`SettingRow`) na parte dela, em `modules/settings/components/`. Um assunto novo é mais um item em `SECTIONS`, no `SettingsDialog.vue`. No VS Code, o que é dele (idioma, tema) não aparece ali.
 
 ## A extensão do VS Code
 

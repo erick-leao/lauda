@@ -15,6 +15,7 @@ Nada no momento.
 - Imprimir direto do programa. A folha do PDF já serve; falta mandar para a impressora. Na versão de navegador já funciona.
 - Abrir `.md` direto do sistema no Windows (fora da loja) e no Linux. No Mac e no pacote da loja já funciona.
 - No Mac, as configurações também na barra de menus, como "Ajustes…". A engrenagem e o `⌘,` já funcionam.
+- Laudinho: decidir se ele vai também para a extensão do VS Code. A doação, que deu origem à ideia, ficou para depois, a pedido do Erick.
 - Assinatura digital no Mac, que hoje mostra aviso de desenvolvedor desconhecido. A da Apple é paga.
 
 ## Limites conhecidos
@@ -32,6 +33,7 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
+- **Depois da 0.3.0, ainda não lançado:** o Laudinho, o mascote, com duas versões, cenas, falas e uma parte dele nas configurações (#25).
 - **0.3.0 (2026-12-30):** diagramas C4 editados no desenho, com posições livres e links de um nível para o outro (#16); as linhas animadas dos diagramas andam também com os efeitos de animação do sistema desligados (#18); no Windows e no Linux, o botão de maximizar muda de ícone quando a janela está maximizada (#19); janela de configurações, pela engrenagem, com idioma, tema, leitura e a opção de parar as linhas animadas (#20).
 - **0.2.0 (2026-12-29):** versão de navegador com Docker e ZIP (#5), com a imagem pública no GitHub; pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10); exportar para PDF (#9).
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.

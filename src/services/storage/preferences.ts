@@ -1,6 +1,7 @@
 // O que o Lauda lembra entre uma vez e outra. Fica num registro só, "lauda", com chaves curtas que já estão
 // gravadas nos computadores de quem usa; por isso os nomes daqui não mudam. No VS Code, quem guarda é a extensão.
 import { isVsCode, request, setup } from '@/services/vscode/client'
+import type { MascotSettings } from '@/types/mascot.types'
 import type { PageWidth, ReadingLook, ReadingStyle, Theme } from '@/types/reading.types'
 
 export interface StoredRecent {
@@ -19,6 +20,7 @@ interface Stored {
   look?: { st: ReadingStyle; size: number; w: PageWidth }
   /** as linhas animadas dos diagramas se mexem; sem escolha, sim */
   linhas?: boolean
+  laudinho?: MascotSettings
   rec?: StoredRecent[]
   /** o que reabrir depois que a troca de idioma recarrega a página */
   volta?: { raiz: string; doc: string; inicio: boolean }

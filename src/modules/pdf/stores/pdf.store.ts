@@ -25,6 +25,8 @@ export const usePdfStore = defineStore('pdf', () => {
   const folder = useFolderStore()
 
   const isExporting = ref(false)
+  /** quantos já ficaram prontos: quem quer comemorar observa */
+  const savedCount = ref(0)
   const canExport = computed(() => !isExporting.value && !app.isHomeOpen && !app.openDiagram && !app.isSettingsOpen)
 
   /** pergunta onde salvar e grava; no navegador, abre a janela de impressão */
@@ -63,6 +65,7 @@ export const usePdfStore = defineStore('pdf', () => {
       if (isBrowser) finish()
       const name = await pdfService.write(target, paper)
       finish()
+      savedCount.value++
       if (!isBrowser) app.question = { text: t('PDF salvo: “{0}”.', name), confirm: t('Abrir§PDF'), onConfirm: open }
     } catch (error) {
       app.notice = t('Não consegui salvar o PDF: {0}', t(String(error)))
@@ -77,5 +80,5 @@ export const usePdfStore = defineStore('pdf', () => {
     })
   }
 
-  return { isExporting, canExport, exportDocument, save }
+  return { isExporting, canExport, savedCount, exportDocument, save }
 })

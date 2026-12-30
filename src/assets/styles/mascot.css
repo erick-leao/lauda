@@ -1,0 +1,379 @@
+/* O Laudinho. As cores são as do logo, no claro e no escuro. O desenho é escrito por modules/mascot. */
+.mascot {
+  --body: #0a56c4;
+  --front: #8fbeff;
+  --ink-face: #0a1f44;
+  --ring: #fff;
+  --code: #0b2550;
+  --code-ink: #a9cdff;
+  --limb: var(--body);
+  --rule: #a9b4c6;
+  --sign: #0a56c4;
+  display: block;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mascot[data-version='creature'] {
+  --skin: #5a9ff8;
+  --belly: #dbe9ff;
+  --inner-ear: #0a56c4;
+  --limb: #5a9ff8;
+  --code: #123162;
+  --code-belly: #1d4788;
+}
+.app[data-theme='dark'] .mascot {
+  --body: #fff;
+  --front: #4c93f2;
+  --ink-face: #071a3a;
+  --ring: #1c1c1e;
+  --code: #0d2a57;
+  --rule: #6b7280;
+  --sign: #8fbeff;
+}
+.app[data-theme='dark'] .mascot[data-version='creature'] {
+  --body: #2f74dd;
+  --inner-ear: #1f5fc6;
+  --code: #17396f;
+  --code-belly: #24549c;
+}
+/* o contorno das mãos é da cor do que está atrás dele */
+.on-list .mascot {
+  --ring: var(--side);
+}
+
+/* ---- o corpo */
+
+.mascot :is(.margin, .foot, .board) {
+  fill: var(--body);
+}
+.mascot .front {
+  fill: var(--front);
+}
+.mascot .skin {
+  fill: var(--skin);
+}
+.mascot .inner-ear {
+  fill: var(--inner-ear);
+}
+.mascot .belly {
+  fill: var(--belly);
+}
+.mascot :is(.code, .is-code .ear) {
+  fill: var(--code);
+}
+.mascot :is(.code-belly, .is-code .fold) {
+  fill: var(--code-belly);
+}
+.mascot .cheek {
+  fill: #ff8fa6;
+  opacity: 0.85;
+}
+.mascot :is(.tail, .hash, .leg, .arms path) {
+  fill: none;
+  stroke-linecap: round;
+}
+.mascot .tail {
+  stroke: var(--skin);
+  stroke-width: 8;
+}
+.mascot .hash {
+  stroke: var(--body);
+  stroke-width: 5;
+}
+.mascot .leg {
+  stroke: var(--body);
+  stroke-width: 9;
+}
+.mascot .arms path {
+  stroke: var(--limb);
+}
+.mascot .hands circle {
+  fill: var(--limb);
+  stroke: var(--ring);
+  stroke-width: 4;
+}
+.mascot .rule rect {
+  fill: var(--rule);
+  stroke: var(--ring);
+  stroke-width: 4;
+  paint-order: stroke;
+}
+.mascot[data-version='sheet'] .board {
+  display: none;
+}
+.mascot .keys rect {
+  fill: var(--front);
+  opacity: 0.75;
+}
+.mascot .keys .on {
+  fill: #fff;
+  opacity: 1;
+}
+.app[data-theme='dark'] .mascot[data-version='sheet'] .keys .on {
+  fill: var(--ink-face);
+}
+
+/* ---- o rosto */
+
+.mascot .face path {
+  fill: none;
+  stroke: var(--ink-face);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mascot .face .thin {
+  stroke-width: 3;
+}
+.mascot .face .fill {
+  fill: var(--ink-face);
+  stroke: none;
+}
+/* no Código, ele é feito de letras: cantos retos */
+.mascot .face .typed {
+  stroke: var(--code-ink);
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+.mascot .face .fill.typed {
+  fill: var(--code-ink);
+  stroke: none;
+}
+.mascot .face circle {
+  fill: #fff;
+}
+
+/* ---- as cenas */
+
+.mascot text {
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-weight: 700;
+  font-variant-ligatures: none;
+  white-space: pre;
+  fill: var(--sign);
+}
+/* um contorno da cor do papel, para ler por cima do texto e das imagens */
+.mascot .props text {
+  stroke: var(--ring);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.mascot .snore {
+  font-family: Newsreader, Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+.mascot :is(.ink, .paper-0) {
+  fill: var(--sign);
+}
+.mascot .paper-1 {
+  fill: var(--front);
+}
+.mascot .paper-2 {
+  fill: #c9defc;
+}
+.mascot .soft {
+  opacity: 0.55;
+}
+.mascot .heart {
+  fill: #ff5f7e;
+}
+.mascot .rod {
+  fill: none;
+  stroke: #b7793f;
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.mascot .string {
+  fill: none;
+  stroke: var(--sign);
+  stroke-width: 1.6;
+}
+.mascot .sheep path {
+  stroke: #0a1f44;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mascot .sheep g {
+  fill: #fff;
+  stroke: #0a1f44;
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+.mascot .sheep ellipse {
+  fill: #0a1f44;
+}
+.mascot .sheep text {
+  fill: #0a56c4;
+  stroke: #fff;
+  stroke-width: 3px;
+}
+.app[data-theme='dark'] .mascot .sheep path {
+  stroke: #8fbeff;
+}
+.app[data-theme='dark'] .mascot .sheep ellipse {
+  fill: #8fbeff;
+}
+.mascot .boat path {
+  fill: #fff;
+  stroke: #0a1f44;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mascot .boat .shade {
+  fill: #c9dcf7;
+}
+.mascot .mermaid-skin {
+  fill: #ffd2b8;
+}
+.mascot .mermaid-hair {
+  fill: #d8456b;
+}
+.mascot .mermaid-tail path {
+  fill: #17a08c;
+}
+.mascot .mermaid-tail text {
+  fill: #17a08c;
+  stroke: none;
+}
+.mascot .mermaid-face {
+  fill: #0a1f44;
+}
+.mascot .mermaid-face path {
+  fill: none;
+  stroke: #0a1f44;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.mascot .mermaid-arm {
+  fill: none;
+  stroke: #ffd2b8;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.mascot .glass-bottle {
+  fill: #7fd1b9d9;
+  stroke: #1f7a63;
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.mascot .cork {
+  fill: #b7793f;
+}
+.mascot .note {
+  fill: #fff7e2;
+}
+.mascot .page {
+  fill: #fff7e2;
+  stroke: #c9b27c;
+  stroke-width: 2;
+}
+.mascot .written {
+  fill: #0a1f44;
+  stroke: none;
+}
+
+/* ---- em cima do documento */
+
+.mascot-layer .touch {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.mascot-layer.is-passable .touch {
+  pointer-events: none;
+}
+.mascot-layer.is-held .touch {
+  cursor: grabbing;
+}
+.mascot-layer :is(.props, .rule) {
+  pointer-events: none;
+}
+/* o fim da lista de arquivos não fica atrás dele */
+.app:has(.on-list) [data-seat='list'] {
+  padding-bottom: 110px;
+}
+
+/* trocando de versão, ele vira uma sombra de si mesmo */
+.mascot.is-changing :is(.face, .keys, .board) {
+  display: none;
+}
+.mascot.is-changing .touch :is(path, circle):not(.tail, .hash, .leg, .arms path) {
+  fill: var(--front);
+}
+
+/* ---- o balão */
+
+.balloon {
+  position: relative;
+  margin: 0;
+  padding: 9px 14px 10px;
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 15px;
+  line-height: 1.4;
+  box-shadow: var(--sh);
+  transform-origin: var(--beak) 100%;
+}
+.balloon::after {
+  content: '';
+  position: absolute;
+  bottom: -6px;
+  left: calc(var(--beak) - 7px);
+  z-index: -1;
+  width: 14px;
+  height: 14px;
+  border-radius: 0 0 4px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.balloon.is-under {
+  transform-origin: var(--beak) 0;
+}
+.balloon.is-under::after {
+  top: -6px;
+  bottom: auto;
+}
+.balloon i {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin: 0 -1px;
+  vertical-align: -0.16em;
+  background: var(--act);
+}
+.balloon.is-done i {
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.balloon-enter-active .balloon {
+  transition:
+    transform 0.26s cubic-bezier(0.3, 1.5, 0.5, 1),
+    opacity 0.14s;
+}
+.balloon-leave-active .balloon {
+  transition:
+    transform 0.16s,
+    opacity 0.16s;
+}
+.balloon-enter-active,
+.balloon-leave-active {
+  transition: opacity 0.26s;
+}
+:is(.balloon-enter-from, .balloon-leave-to) .balloon {
+  opacity: 0;
+  transform: scale(0.4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .balloon.is-done i {
+    animation: none;
+  }
+}
