@@ -91,7 +91,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - **[E]** O pé do menu das configurações tem um canto para o apoio, com o Laudinho assobiando, se mexendo e apontando para o botão. (2026-12-30)
 - **[E]** O dinheiro chega pelo GitHub Sponsors e por Pix. (2026-12-30)
 - O clique no chapéu só mostra a surpresa; quem abre o navegador é o botão da placa. Assim ninguém é levado a uma página de doação por curiosidade.
-- O chapéu é raro: na volta de uma pausa de dois minutos ou mais, com 14 dias de uso ou 90 desde o último. A primeira tecla guarda tudo, e dá para desligar. Quem não percebeu o chapéu ainda não conta como tendo visto.
+- O chapéu é raro: na volta de uma pausa de dois minutos ou mais, com 14 dias de uso ou 90 desde o último. A primeira tecla guarda tudo, e dá para desligar. No movimento Suave ele não aparece sozinho, mas um clique no Laudinho, no pé das configurações, o mostra em qualquer movimento: ali foi a pessoa que pediu. Quem não percebeu o chapéu ainda não conta como tendo visto.
 - Os botões abrem `docs/apoiar.md` ou `docs/support.md`, no repositório, para o jeito de apoiar mudar sem uma versão nova do app.
 - Quem apoia não ganha nada dentro do app. O Lauda não sabe quem apoiou, e a Microsoft Store só aceita doação por fora se ela não der nada digital em troca (políticas 10.8.1 e 10.8.2).
 

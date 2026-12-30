@@ -109,7 +109,7 @@ function olha() {
       ok('se ninguém volta, as cenas acabam e ele só dorme, sem gastar quadros', cenas > 5 && cenas < 14 && visto.dorme && !visto.coisas && !visto.quadros, visto);
     },
     async () => {
-      const { pula, ve } = await abre({ reducedMotion: 'reduce' });
+      const { pagina, passa, pula, chapeu, ve } = await abre({ reducedMotion: 'reduce' });
       let coisas = 0;
       for (let i = 0; i < 80; i++) {
         await pula(5, 5);
@@ -117,6 +117,10 @@ function olha() {
       }
       const visto = await ve();
       ok('com os efeitos do sistema desligados, dorme e não faz cenas', !coisas && visto.dorme, { ...visto, coisas });
+      await pagina.keyboard.press('Control+,');
+      await pagina.locator('.ajustes [aria-label^="Ver o que tem no chapéu"]').click();
+      await passa(3);
+      ok('mas mostra o chapéu a quem clica nele, no pé das configurações', await chapeu());
     },
     async () => {
       const { pagina, passa, volta, chapeu } = await abre({ dias: 15 });

@@ -15,8 +15,8 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-function open(version: MascotVersion = 'creature', room = 400) {
-  const buddy = new Character(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), { version })
+function open(version: MascotVersion = 'creature', room = 400, isCalm = false) {
+  const buddy = new Character(document.createElementNS('http://www.w3.org/2000/svg', 'svg'), { version, isCalm })
   buddy.stay('up')
   const signs: SignKind[] = []
   const seen = { signs, isOpen: false, noticed: 0 }
@@ -96,6 +96,18 @@ describe.each(['sheet', 'creature'] as const)('o chapéu, na versão %s', (versi
 })
 
 describe('o convite', () => {
+  it('no movimento suave, a quem pede, a cena vai até o fim', async () => {
+    const opened = open('creature', 400, true)
+    opened.start(busking)
+    await vi.advanceTimersByTimeAsync(7000)
+    opened.clickHat()
+    await waitFor(() => opened.seen.isOpen)
+    expect(opened.seen.signs).toEqual(['invite'])
+    opened.reply.answer = 'no'
+    await waitFor(() => !!opened.end.mock.calls.length)
+    await expectAtHome(opened)
+  })
+
   it('sem resposta, a placa desce sozinha; com alguém lendo, ela espera', async () => {
     const opened = open()
     opened.start(busking)
