@@ -17,10 +17,18 @@ export interface Question {
   onConfirm: () => void
 }
 
-/** um diagrama do documento, aberto no editor de diagramas */
-export interface OpenDiagram {
-  /** a posição dele entre os diagramas do documento */
+/** onde está um diagrama: o documento e a posição entre os diagramas dele */
+export interface DiagramPlace {
+  path: string
   index: number
+}
+
+/** um diagrama do documento, aberto no editor de diagramas */
+export interface OpenDiagram extends DiagramPlace {
+  /** muda a cada diagrama aberto, e não quando o documento dele muda de nome */
+  id: number
+  /** os diagramas por onde a pessoa passou até chegar nele, de link em link */
+  trail: DiagramPlace[]
   source: string
   /** abre no modo de editar, e não só para ver */
   canEdit: boolean

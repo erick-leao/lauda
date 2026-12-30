@@ -185,19 +185,34 @@ export function useEditorSync(surface: EditorSurface, { insertion, tracker, cont
 
   // ---- o editor de diagramas cobre o texto; ao fechar, tudo volta à mesma altura
 
-  let kept: { visual?: number; source?: number } = {}
+  /** null: a pessoa foi de um diagrama a outro pelos links, e a altura de antes já não serve */
+  let kept: { visual?: number; source?: number } | null = null
+  let shownWithDiagram: Arrival | null = null
+
+  function restoreScroll(lastDiagram: number) {
+    if (!kept) {
+      scroll.goToDiagram(lastDiagram)
+      return
+    }
+    if (visualScroller.value && kept.visual !== undefined) visualScroller.value.scrollTop = kept.visual
+    if (sourceScroller.value && kept.source !== undefined) sourceScroller.value.scrollTop = kept.source
+  }
+
   watch(
-    () => !!app.openDiagram,
-    (isOpen) => {
-      if (isOpen) {
-        hideTools()
-        kept = { visual: visualScroller.value?.scrollTop, source: sourceScroller.value?.scrollTop }
+    () => app.openDiagram,
+    (open, before) => {
+      const { arrival } = documents
+      if (open) {
+        shownWithDiagram = arrival
+        // é o mesmo diagrama, num documento que mudou de nome
+        if (open.id === before?.id) return
+        if (!before) hideTools()
+        kept = before ? null : { visual: visualScroller.value?.scrollTop, source: sourceScroller.value?.scrollTop }
         return
       }
-      const restore = () => {
-        if (visualScroller.value && kept.visual !== undefined) visualScroller.value.scrollTop = kept.visual
-        if (sourceScroller.value && kept.source !== undefined) sourceScroller.value.scrollTop = kept.source
-      }
+      // o diagrama saiu da frente para mostrar o lugar que um link aponta
+      if (arrival !== shownWithDiagram) return
+      const restore = () => restoreScroll(before!.index)
       restore()
       // os desenhos mudam de altura quando chegam
       requestAnimationFrame(() => requestAnimationFrame(restore))

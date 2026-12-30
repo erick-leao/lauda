@@ -20,6 +20,16 @@ describe('documentLinksOf', () => {
       '[a](A.md) [[B]] [[C|nome]] ![img](i.png) [site](https://x.y) `[d](D.md)` <!-- [e](E.md) -->\n\n```\n[f](F.md)\n```'
     expect(documentLinksOf(markdown)).toEqual([{ url: 'A.md' }, { wiki: 'B' }, { wiki: 'C' }])
   })
+
+  it('acha também os dos objetos de um diagrama, menos os de sites', () => {
+    const markdown = [
+      '[a](A.md)',
+      '```mermaid\nC4Context\n  System(b, "B", $link="B.md#telas")\n  System(s, "S", $link="https://x.y")\n```',
+      '```mermaid\nflowchart LR\n  click A "C.md"\n```',
+      '```\nclick A "D.md"\n```',
+    ].join('\n\n')
+    expect(documentLinksOf(markdown)).toEqual([{ url: 'A.md' }, { url: 'B.md#telas' }, { url: 'C.md' }])
+  })
 })
 
 describe('plainText', () => {

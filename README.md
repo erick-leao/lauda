@@ -66,6 +66,7 @@ Light and dark, with three reading styles.
 - Saves by itself and changes only the part of the file you edited. If the file was changed by another program, it keeps both versions.
 - Tables, images, task lists, callouts, footnotes, LaTeX formulas and collapsible sections.
 - Mermaid diagrams edited on the drawing itself: drag to connect, change shapes, group.
+- C4 diagrams to show a system in levels: click an object to see it from the inside, from the context to the containers, the components and the classes, and use the path at the top to come back.
 - Exports to PDF with the look of the reading view: diagrams that stay sharp at any zoom, text you can copy, and page breaks where you put them. In the browser version, through the print window.
 - Light and dark themes and three reading styles.
 - In English and Portuguese. It follows the language of your computer, and you can change it on the home screen.

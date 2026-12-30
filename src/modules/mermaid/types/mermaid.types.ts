@@ -1,4 +1,4 @@
-export type EditableKind = 'flow' | 'seq' | 'state' | 'class' | 'er' | 'mind'
+export type EditableKind = 'flow' | 'seq' | 'state' | 'class' | 'er' | 'mind' | 'c4'
 export type KindId = EditableKind | 'gantt' | 'pie' | 'time' | 'other'
 
 export interface DiagramKind {
@@ -55,6 +55,9 @@ export interface DiagramNode {
   /** no mapa mental: o nível e o que vem antes do formato */
   level?: number
   prefix?: string
+  /** no C4: com o que é feito e para que serve */
+  technology?: string
+  description?: string
 }
 
 export interface DiagramGroup {
@@ -62,6 +65,10 @@ export interface DiagramGroup {
   title: string
   direction?: string
   props?: Props
+  /** no C4: a palavra que abre o limite, como System_Boundary, o tipo e a descrição dele */
+  shape?: string
+  technology?: string
+  description?: string
 }
 
 export interface EdgeItem {
@@ -84,6 +91,13 @@ export interface EdgeItem {
   toCount?: string
   /** sequência: + ou − ao lado da seta */
   activation?: string
+  // C4
+  technology?: string
+  description?: string
+  /** o número de RelIndex */
+  order?: string
+  /** o que UpdateRelStyle muda: cores e o lugar do texto */
+  style?: Props
 }
 
 export interface NodeItem {
@@ -102,12 +116,20 @@ export interface ClickItem {
   call?: string
 }
 
+export interface StyleItem {
+  type: 'style'
+  id: string
+  css: string
+  /** C4: o que mais houver em UpdateElementStyle */
+  props?: Props
+}
+
 /** uma linha do diagrama, na ordem em que aparece no código */
 export type DiagramItem =
   | NodeItem
   | EdgeItem
   | ClickItem
-  | { type: 'style'; id: string; css: string }
+  | StyleItem
   | { type: 'group'; id: string }
   | { type: 'end'; id: string }
   /** o que o Lauda não edita fica como estava */

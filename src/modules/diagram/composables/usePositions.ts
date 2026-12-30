@@ -1,6 +1,6 @@
 // Quem arruma os objetos: o Mermaid, a grade ou a mão.
 import { computed, nextTick } from 'vue'
-import { gridFromDrawing, isHorizontal, toggleDirection } from '@/modules/mermaid'
+import { gridFromDrawing, isHorizontal, objectsPerRow, setObjectsPerRow, toggleDirection } from '@/modules/mermaid'
 import { positionModeOf } from '../services/placement'
 import type { PositionMode } from '../types/diagram-editor.types'
 import type { DiagramChanges } from './useDiagramChanges'
@@ -21,6 +21,10 @@ export type Positions = ReturnType<typeof usePositions>
 
 export function usePositions({ drawing, viewport, state, notices, changes }: Parts) {
   const mode = computed(() => positionModeOf(drawing.diagram.value))
+  /** a grade e a direção do Mermaid só valem no fluxograma e nos tipos parecidos; o C4 é arrumado em linhas */
+  const isInRows = computed(() => drawing.diagram.value?.kind === 'c4')
+  const modes = computed((): PositionMode[] => (isInRows.value ? ['auto', 'free'] : ['auto', 'grid', 'free']))
+  const perRow = computed(() => (isInRows.value ? objectsPerRow(drawing.diagram.value!) : 0))
   const isDrawnHorizontally = computed(() => !!drawing.diagram.value && isHorizontal(drawing.diagram.value))
 
   async function fitAfter(change: Promise<void>) {
@@ -46,5 +50,7 @@ export function usePositions({ drawing, viewport, state, notices, changes }: Par
 
   const turn = () => fitAfter(changes.change(toggleDirection))
 
-  return { mode, isDrawnHorizontally, setMode, turn }
+  const setPerRow = (count: number) => fitAfter(changes.change((diagram) => setObjectsPerRow(diagram, count)))
+
+  return { mode, modes, isInRows, perRow, isDrawnHorizontally, setMode, setPerRow, turn }
 }

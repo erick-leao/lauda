@@ -26,6 +26,49 @@ flowchart LR
 
 Passe o mouse no Estoque: ele tem uma dica e abre outro documento. A ligação para Enviar sai do grupo inteiro, não de um objeto.
 
+## Arquitetura em níveis (C4)
+
+```mermaid
+C4Context
+  Person(cliente, "Cliente", "Compra pelo celular")
+  System(loja, "Loja", "Mostra os produtos e recebe os pedidos", $link="#loja-contêineres")
+  System_Ext(pagamento, "Pagamento", "Cobra o cartão")
+  Rel(cliente, loja, "Compra")
+  Rel(loja, pagamento, "Cobra", "HTTPS")
+```
+
+O C4 mostra um sistema de longe e depois cada parte por dentro. Expanda o desenho e clique na Loja para entrar nela; no alto fica o caminho de volta. Ao editar, o link de um objeto cria o diagrama do próximo nível.
+
+### Loja: contêineres
+
+```mermaid
+C4Container
+  Person(cliente, "Cliente", "Compra pelo celular")
+  System_Boundary(loja, "Loja") {
+    Container(site, "Site", "Vue", "Mostra os produtos")
+    Container(pedidos, "Pedidos", "Node", "Confere e guarda cada compra", $link="#pedidos-componentes")
+    ContainerDb(dados, "Dados", "PostgreSQL", "Produtos e pedidos")
+  }
+  System_Ext(pagamento, "Pagamento", "Cobra o cartão")
+  Rel(cliente, site, "Compra")
+  Rel(site, pedidos, "Envia")
+  Rel(pedidos, dados, "Guarda")
+  Rel(pedidos, pagamento, "Cobra", "HTTPS")
+```
+
+### Pedidos: componentes
+
+```mermaid
+C4Component
+  Container_Boundary(pedidos, "Pedidos") {
+    Component(carrinho, "Carrinho", "Express", "Soma os itens")
+    Component(cobranca, "Cobrança", "Express", "Fala com o pagamento")
+  }
+  ContainerDb(dados, "Dados", "PostgreSQL", "Produtos e pedidos")
+  Rel(carrinho, cobranca, "Pede")
+  Rel(carrinho, dados, "Guarda")
+```
+
 ## Mapa mental
 
 ```mermaid

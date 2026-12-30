@@ -13,7 +13,7 @@ This is the first version. Keep your files in Git, or keep a copy of them. Found
 Open a `.md` file and click the Lauda icon at the top right of the tab, or right-click the file and choose **Open in Lauda**. The `</>` icon goes back to the text editor.
 
 - **Visual, Code or Split:** edit the formatted text, the Markdown, or both at once.
-- **Diagrams:** click one to expand it, then **Edit** to move, connect and create objects on the drawing itself. The result is plain Mermaid code in your file.
+- **Diagrams:** click one to expand it, then **Edit** to move, connect and create objects on the drawing itself. The result is plain Mermaid code in your file. In C4 diagrams, each object can lead to the diagram that shows it from the inside.
 - **Outline:** headings, links to other documents and the documents that link to this one.
 - **Tables, images, tasks, callouts, footnotes and formulas.** A pasted image is saved in your folder.
 
@@ -50,7 +50,7 @@ Esta é a primeira versão. Mantenha os arquivos no Git ou guarde uma cópia. Ac
 Abra um arquivo `.md` e clique no ícone do Lauda, no alto da aba, à direita, ou clique com o botão direito no arquivo e escolha **Abrir no Lauda**. O ícone `</>` volta para o editor de texto.
 
 - **Visual, Código ou Dividido:** edite o texto formatado, o Markdown ou os dois ao mesmo tempo.
-- **Diagramas:** clique em um para expandir e depois em **Editar** para mover, ligar e criar objetos no próprio desenho. O resultado é código Mermaid comum no seu arquivo.
+- **Diagramas:** clique em um para expandir e depois em **Editar** para mover, ligar e criar objetos no próprio desenho. O resultado é código Mermaid comum no seu arquivo. Nos diagramas C4, cada objeto pode levar ao diagrama que o mostra por dentro.
 - **Sumário:** os títulos, os links para outros documentos e os documentos que apontam para este.
 - **Tabelas, imagens, tarefas, avisos, notas de rodapé e fórmulas.** Uma imagem colada fica guardada na sua pasta.
 

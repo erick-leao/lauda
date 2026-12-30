@@ -1,5 +1,5 @@
 // Puxar uma seta: cria uma ligação ou muda a ponta de uma que já existe.
-import { connect, edgesOf, END_ID, START_ID } from '@/modules/mermaid'
+import { connect, edgesOf, END_ID, START_ID, type Diagram, type EdgeItem } from '@/modules/mermaid'
 import type { CanvasPoint, Gesture, LinkOrigin } from '../types/diagram-editor.types'
 import type { Creation } from './useCreation'
 import type { DiagramChanges } from './useDiagramChanges'
@@ -57,6 +57,10 @@ export function useLinkGesture({ drawing, state, notices, hitTest, changes, crea
     }
   }
 
+  /** no C4, duas ligações na mesma direção seriam desenhadas como uma só */
+  const isRepeated = (diagram: Diagram, { from, to }: EdgeItem, index: number) =>
+    diagram.kind === 'c4' && edgesOf(diagram).some((edge, i) => i !== index && edge.from === from && edge.to === to)
+
   function moveEnd(index: number, end: 'from' | 'to'): Gesture {
     const other = () => edgesOf(drawing.diagram.value!)[index]?.[end === 'from' ? 'to' : 'from']
     const targetAt = (point: CanvasPoint) => hitTest.nodeAt(point.inDrawing, { isDropping: true, from: other() })
@@ -73,7 +77,8 @@ export function useLinkGesture({ drawing, state, notices, hitTest, changes, crea
         changes.change((diagram) => {
           // nada sai do fim nem chega ao começo
           const isAllowed = target !== (end === 'from' ? END_ID : START_ID)
-          if (isAllowed) edgesOf(diagram)[index][end] = target
+          const moved = { ...edgesOf(diagram)[index], [end]: target }
+          if (isAllowed && !isRepeated(diagram, moved, index)) edgesOf(diagram)[index][end] = target
           return index
         })
       },

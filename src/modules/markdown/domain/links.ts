@@ -1,3 +1,4 @@
+import { diagramLinksOf } from '@/modules/mermaid'
 import type { DocumentLink, Heading } from '../types/markdown.types'
 import { withoutComments } from './comments'
 
@@ -24,16 +25,19 @@ export function headingsOf(markdown: string): Heading[] {
 /** [[nome]] ou [texto](endereço); com "!" na frente é uma imagem */
 export const LINK = /(!?)\[\[([^\]|]+)(?:\|[^\]]+)?\]\]|(!?)\[[^\]]*\]\(([^)\s]+)\)/g
 
-/** os links do documento para outros documentos */
+const isInFolder = (url: string) => !/^[a-z]+:/i.test(url)
+
+/** os links do documento para outros documentos, no texto e nos diagramas */
 export function documentLinksOf(markdown: string): DocumentLink[] {
-  const withoutCode = withoutComments(markdown)
-    .replace(/```[\s\S]*?(```|$)/g, '')
-    .replace(/`[^`\n]+`/g, '')
+  const text = withoutComments(markdown)
+  const withoutCode = text.replace(/```[\s\S]*?(```|$)/g, '').replace(/`[^`\n]+`/g, '')
   const links: DocumentLink[] = []
   for (const [, wikiImage, wiki, image, url] of withoutCode.matchAll(LINK)) {
     if (wikiImage || image) continue
     if (wiki) links.push({ wiki })
-    else if (!/^[a-z]+:/i.test(url)) links.push({ url })
+    else if (isInFolder(url)) links.push({ url })
   }
-  return links
+  const diagrams = [...text.matchAll(/^```[ \t]*mermaid[ \t]*\n([\s\S]*?)^```/gm)]
+  const inDiagrams = diagrams.flatMap(([, source]) => diagramLinksOf(source)).filter((url) => url && isInFolder(url))
+  return [...links, ...inDiagrams.map((url) => ({ url }))]
 }

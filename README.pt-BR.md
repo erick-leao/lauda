@@ -66,6 +66,7 @@ Claro e escuro, com três estilos de leitura.
 - Salva sozinho e muda no arquivo só o trecho editado. Se o arquivo mudou em outro programa, guarda as duas versões.
 - Tabelas, imagens, listas de tarefas, avisos, notas de rodapé, fórmulas em LaTeX e seções recolhíveis.
 - Diagramas Mermaid editados no próprio desenho: arrastar para ligar, trocar formas, agrupar.
+- Diagramas C4 para mostrar um sistema em níveis: clique em um objeto para ver como ele é por dentro, do contexto aos contêineres, aos componentes e às classes, e volte pelo caminho que fica no alto.
 - Exporta para PDF com o visual da leitura: diagramas nítidos em qualquer zoom, texto que dá para copiar e quebras de página onde você marcou. Na versão de navegador, pela janela de impressão.
 - Tema claro e escuro e três estilos de leitura.
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.

@@ -1,5 +1,6 @@
 import { t } from '@/config/i18n'
 import type { Diagram, DiagramItem } from '../../types/mermaid.types'
+import { removeEmptyGroups, usualBoundary } from './c4'
 import { edgesOf, groupOfEachItem, insertItems, keepingEdgeColors, removeEdge } from './edges'
 import { placeNewGroup } from './grid'
 import { removeNode } from './nodes'
@@ -36,9 +37,13 @@ export function moveToGroup(diagram: Diagram, id: string, group?: string | null)
     const remaining: DiagramItem[] = []
     diagram.items.forEach((item, i) => {
       const home = homes[i]
+      // no C4, quem liga não decide o grupo: só a linha do objeto, que é uma só
       const mentionsMoving =
-        item.type === 'edge' ? moving.has(item.from) || moving.has(item.to) : item.type === 'node' && item.id === id
-      if (!home || !mentionsMoving || canStay(home)) {
+        item.type === 'edge'
+          ? diagram.kind !== 'c4' && (moving.has(item.from) || moving.has(item.to))
+          : item.type === 'node' && item.id === id
+      const isDeclaration = diagram.kind === 'c4' && item.type === 'node' && mentionsMoving
+      if (!isDeclaration && (!home || !mentionsMoving || canStay(home))) {
         remaining.push(item)
         return
       }
@@ -57,6 +62,7 @@ export function moveToGroup(diagram: Diagram, id: string, group?: string | null)
     if (group) parents.set(id, group)
     else parents.delete(id)
   })
+  if (diagram.kind === 'c4') removeEmptyGroups(diagram)
 }
 
 /** cria um grupo em volta dos objetos e devolve o nome dele */
@@ -73,6 +79,7 @@ export function createGroup(diagram: Diagram, ids: string[], title?: string) {
   const homes = chosen.map((child) => parents.get(child) || null)
   const home = homes.length && homes.every((other) => other === homes[0]) ? homes[0] : null
   groups.set(id, { id, title: title || t('Grupo {0}', n) })
+  if (diagram.kind === 'c4') groups.get(id)!.shape = usualBoundary(diagram)
   insertItems(
     diagram,
     [

@@ -1,6 +1,7 @@
 // O mouse, a caneta e os dedos na área do desenho: descobre qual gesto começou e o acompanha até o fim.
 import { linkAt, type Point } from '@/modules/mermaid'
 import { edgeIndexAt } from '../services/edges'
+import { hasGroups } from '../services/node-options'
 import type { CanvasPoint, Gesture, LinkOrigin } from '../types/diagram-editor.types'
 import { useAreaGesture } from './useAreaGesture'
 import type { Creation } from './useCreation'
@@ -121,12 +122,12 @@ export function useCanvasPointer(parts: Parts) {
     // a ligação que passa por dentro de um grupo vem antes dele
     if (edge !== null && id && drawing.isGroup(id)) id = null
 
-    const isFlowchart = creation.kind.value === 'flow'
-    if (e.shiftKey && isFlowchart && edge === null && (!id || drawing.isGroup(id)))
+    const canChooseMany = hasGroups(creation.kind.value)
+    if (e.shiftKey && canChooseMany && edge === null && (!id || drawing.isGroup(id)))
       return areas.select(point, () => id && state.toggle(id))
     if (id && history.isVisual.value) {
       const node = id
-      return nodes.carry(node, point, () => clickOnNode(node, e.shiftKey && isFlowchart))
+      return nodes.carry(node, point, () => clickOnNode(node, e.shiftKey && canChooseMany))
     }
     if (edge !== null)
       return moveCanvas(point, () => {

@@ -38,6 +38,7 @@ interface Parts {
 /** o desenho como estava quando o objeto saiu do lugar */
 interface Departure {
   source: string
+  diagram: Diagram
   boxes: Boxes
   mode: PositionMode
   home: string | null
@@ -59,6 +60,7 @@ export function useNodeGesture(parts: Parts) {
     const begin = () => {
       const departure: Departure = {
         source: history.source.value,
+        diagram: drawing.diagram.value!,
         boxes: { ...drawing.boxes.value },
         mode: positions.mode.value,
         home: drawing.diagram.value!.parents.get(id) ?? null,
@@ -83,8 +85,8 @@ export function useNodeGesture(parts: Parts) {
   const selectionOf = ({ id, ids }: Carried): Selection =>
     ids.length > 1 ? { type: 'many', ids } : { type: 'node', id }
 
-  const groupAt = (point: CanvasPoint, { ids }: Carried, { boxes }: Departure) =>
-    drawing.diagram.value!.groups.size ? groupUnder(point.inDrawing, drawing.diagram.value!, boxes, ids) : null
+  const groupAt = (point: CanvasPoint, { ids }: Carried, { diagram, boxes }: Departure) =>
+    diagram.groups.size ? groupUnder(point.inDrawing, diagram, boxes, ids) : null
 
   /** conta que o objeto entrou num grupo ou saiu dele */
   function announceMove({ id, ids }: Carried, group: string | null) {

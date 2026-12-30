@@ -17,6 +17,9 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 - **No WebKit, `getScreenCTM()` ignora a escala do CSS**, e os objetos pulam ao arrastar com zoom. Use `matrixBetween` e `screenToLocal`, em `mermaid/services/drawing/geometry.ts`.
 - **Erro que só aparece no Linux provavelmente existe no Mac também:** é o mesmo motor.
 - **O WebKit do macOS 13 não tem `Object.groupBy`**, que o Mermaid usa. Está em `src/boot/polyfills.ts`.
+- **O Mermaid põe na página figuras com `id` terminado em `-database`, `-computer` e `-clock`,** e um objeto do C4 com esse nome era confundido com elas. Procure sempre por `g.node`, como em `drawing-map.ts`.
+- **O analisador do C4 aceita menos do que parece:** um limite vazio (`{ }`), uma ligação com um nome que não existe ou `click` derrubam o desenho inteiro; `Rel` sem texto some calado; `UpdateLayoutConfig` olha a ordem dos valores e ignora os nomes. `removeEmptyGroups`, em `operations/groups.ts`, tira os limites que ficam vazios.
+- **Um objeto do C4 não pode ser escrito duas vezes.** Mudar de grupo é levar a linha dele junto, e não escrever outra, como no fluxograma (`moveToGroup`).
 - **Desenho que chega atrasado troca o mais novo.** Antes de mostrar, confira se ele ainda é o pedido atual, como em `drawFigure`.
 
 ## Arquivos

@@ -4,7 +4,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { isVsCode } from '@/config/platform'
 import { headingsOf } from '@/modules/markdown'
 import { useDocumentsStore, useFolderStore } from '@/modules/workspace'
-import { useAppStore } from '@/stores/app.store'
+import { useAppStore, type DiagramPlace } from '@/stores/app.store'
 import { diagramSourceOf, replaceDiagramSource } from '../services/source-fences'
 import type { ActiveFormats, EditorMode } from '../types/editor.types'
 
@@ -66,6 +66,11 @@ export const useEditorStore = defineStore('editor', () => {
           return [pathOf(path), { past: past.map(update), future: future.map(update), changedAt }]
         }),
       )
+      const { openDiagram } = app
+      if (openDiagram) {
+        const moved = <Place extends DiagramPlace>(place: Place): Place => ({ ...place, path: pathOf(place.path) })
+        app.openDiagram = { ...moved(openDiagram), trail: openDiagram.trail.map(moved) }
+      }
     },
     { flush: 'sync' },
   )
@@ -118,16 +123,18 @@ export const useEditorStore = defineStore('editor', () => {
 
   // ---- os diagramas do documento, no editor de diagramas
 
+  let openedDiagrams = 0
+
   /** expande o diagrama só para ver; um que acaba de nascer já abre para editar */
-  function openDiagram(index: number, { canEdit = false } = {}) {
+  function openDiagram(index: number, { canEdit = false, trail = [] as DiagramPlace[] } = {}) {
     const source = diagramSourceOf(documents.content, index)
     if (source === undefined) return
     app.popover = null
-    app.openDiagram = { index, source, canEdit }
+    app.openDiagram = { id: ++openedDiagrams, path: documents.path, index, source, canEdit, trail }
   }
 
   function changeDiagram(source: string) {
-    if (!app.openDiagram) return
+    if (app.openDiagram?.path !== documents.path) return
     save(replaceDiagramSource(documents.content, app.openDiagram.index, source), { isStep: true })
   }
 

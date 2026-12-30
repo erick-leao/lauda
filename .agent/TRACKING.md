@@ -6,7 +6,7 @@ O retrato do projeto hoje. O histórico detalhado está nos [pull requests](http
 
 ## Em andamento
 
-Nada no momento.
+- Diagramas C4 editados no desenho, com posições livres e links entre os níveis. No pull request, esperando a revisão do Erick.
 
 ## Por fazer
 

@@ -1,6 +1,6 @@
 import { hasModifier } from '@/config/platform'
 import { swallow } from '@/utils/dom'
-import { shapeAfter } from '../services/node-options'
+import { hasGroups, shapeAfter } from '../services/node-options'
 import type { Creation } from './useCreation'
 import type { DiagramChanges } from './useDiagramChanges'
 import type { DiagramDrawing } from './useDiagramDrawing'
@@ -37,7 +37,7 @@ export function useDiagramKeyboard(parts: Parts) {
     else if (key === '-') viewport.zoomBy(ZOOM_OUT)
     else if (key === '0') viewport.fit()
     else if (key === 'd' && target?.type === 'node' && !drawing.isGroup(target.id)) actions.duplicate(target.id)
-    else if (key === 'g' && creation.kind.value === 'flow') {
+    else if (key === 'g' && hasGroups(creation.kind.value)) {
       if (target && target.type !== 'edge') creation.createGroup()
     } else return key === 'k'
     return true

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import type { PanelContent } from '../types/diagram-editor.types'
 import type { EditorState } from './useEditorState'
-import { BAR_HEIGHT, type SelectionBar } from './useSelectionBar'
+import type { SelectionBar } from './useSelectionBar'
 import type { ViewportControls } from './useViewport'
 
 const MARGIN = 8
@@ -41,7 +41,9 @@ export function usePanelPlace(state: EditorState, viewport: ViewportControls, { 
         y = panel.y - 30
         if (x + width > canvasWidth - MARGIN) x = panel.x - width - 14
       } else {
-        const anchor = bar.value ? { x: bar.value.x, y: bar.value.top + BAR_HEIGHT } : { x: canvasWidth / 2, y: 60 }
+        const anchor = bar.value
+          ? { x: bar.value.x, y: bar.value.top + bar.value.height }
+          : { x: canvasWidth / 2, y: 60 }
         x = anchor.x - width / 2
         y = anchor.y + 4
         const above = anchor.y - 54 - height

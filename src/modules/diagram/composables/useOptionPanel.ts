@@ -4,9 +4,11 @@ import { t } from '@/config/i18n'
 import {
   edgeColorOf,
   FLOW_SHAPES,
+  isExternalShape,
   setColor,
   setEdgeColor,
   setEdgeProps,
+  setExternal,
   setGroupDirection,
   setShape,
   SHAPE_GALLERY,
@@ -14,8 +16,11 @@ import {
   type EdgeItem,
 } from '@/modules/mermaid'
 import { ACTION_ICONS } from '../services/icons'
+import { hasGroups, withoutExternal } from '../services/node-options'
 import {
   ANIMATIONS,
+  C4_BOUNDARIES,
+  C4_RELATIONS,
   CARDINALITIES,
   COLORS,
   CURVES,
@@ -86,15 +91,9 @@ export function useOptionPanel({ drawing, state, positions, creation, actions }:
     const options: PanelOption[] = creation
       .options(origin?.from)
       .map(({ id, name, icon }) => ({ label: name, icon, run: run(id) }))
-    if (kind.value === 'flow') {
-      if (!origin)
-        options.push({
-          label: t('Grupo'),
-          icon: ACTION_ICONS.group,
-          run: () => creation.createGroup(at ?? undefined),
-        })
-      options.push(moreShapes(() => (panel.value = { ...current, showsAll: true })))
-    }
+    if (hasGroups(kind.value) && !origin)
+      options.push({ label: t('Grupo'), icon: ACTION_ICONS.group, run: () => creation.createGroup(at ?? undefined) })
+    if (kind.value === 'flow') options.push(moreShapes(() => (panel.value = { ...current, showsAll: true })))
     return list(title, options, { columns: 2 })
   }
 
@@ -113,7 +112,44 @@ export function useOptionPanel({ drawing, state, positions, creation, actions }:
 
   // ---- objetos e grupos
 
+  /** no C4 qualquer nível aceita todos os tipos, e cada um pode ser de fora do que se desenha */
+  function c4ShapeContent(id: string, current: string): PanelContent {
+    const isOutside = isExternalShape(current)
+    const types = SHAPE_OPTIONS.c4.map((option) => ({
+      label: option.name,
+      icon: option.icon,
+      isOn: option.id === withoutExternal(current),
+      run: () => actions.changeSelected((diagram) => setShape(diagram, id, option.id + (isOutside ? '_Ext' : ''))),
+    }))
+    const owners = [
+      { label: t('Nosso'), icon: 'M3 9.5L12 3l9 6.5M5.5 8v9h13V8M10 17v-5h4v5', isOn: !isOutside },
+      { label: t('De fora'), icon: 'M3 3.5h9v13H3zM12 10h9M17.500 6.500L21 10l-3.500 3.500', isOn: isOutside },
+    ].map((option, i) => ({
+      ...option,
+      run: () => actions.changeSelected((diagram) => setExternal(diagram, id, i === 1)),
+    }))
+    return list(t('Tipo do objeto'), [], {
+      columns: 2,
+      sections: [{ options: types }, { title: t('De quem é'), options: owners }],
+    })
+  }
+
+  function boundaryContent(id: string): PanelContent {
+    const { shape = '' } = actions.group.value!
+    const current = /Node/.test(shape) ? 'Deployment_Node' : shape
+    return list(
+      t('Tipo do grupo'),
+      C4_BOUNDARIES.map(({ value, name, icon }) => ({
+        label: name,
+        icon,
+        isOn: value === current,
+        run: () => actions.changeSelected((diagram) => (diagram.groups.get(id)!.shape = value) && undefined),
+      })),
+    )
+  }
+
   function shapeContent(id: string, current: string, showsAll?: boolean): PanelContent {
+    if (kind.value === 'c4') return c4ShapeContent(id, current)
     const title = t('Tipo do objeto')
     const optionOf = (shape: string) => ({
       isOn: shape === current,
@@ -265,6 +301,23 @@ export function useOptionPanel({ drawing, state, positions, creation, actions }:
     )
   }
 
+  function c4RelationContent(edge: EdgeItem): PanelContent {
+    const isTwoWay = edge.operator === 'BiRel'
+    return list(
+      t('Sentido da ligação'),
+      C4_RELATIONS.map(({ value, name, icon }) => {
+        const isOn = (value === 'BiRel') === isTwoWay
+        return {
+          label: name,
+          icon,
+          isOn,
+          // Rel_Up, RelIndex e outras também são de um sentido só: ficam como estão
+          run: () => actions.changeEdge((item) => (item.operator = isOn ? item.operator : value)),
+        }
+      }),
+    )
+  }
+
   function edgeContent(type: EdgePanelType, edge: EdgeItem, index: number): PanelContent {
     switch (type) {
       case 'line':
@@ -284,6 +337,7 @@ export function useOptionPanel({ drawing, state, positions, creation, actions }:
           })),
         )
       case 'relation':
+        if (kind.value === 'c4') return c4RelationContent(edge)
         return list(
           t('Tipo da relação'),
           RELATIONS.map((option) => operatorOption(option, isRelation(edge.operator, option.value))),
@@ -305,15 +359,16 @@ export function useOptionPanel({ drawing, state, positions, creation, actions }:
     const current = panel.value
     const target = selection.value
     if (current?.type === 'new') return newNodeContent(current)
-    if (!current || !target || current.type === 'fields' || current.type === 'link') return null
+    if (!current || !target || current.type === 'fields' || current.type === 'link' || current.type === 'details')
+      return null
     if (current.type === 'color') return target.type === 'edge' ? null : colorContent(state.selectedIds.value)
     if (current.type === 'shape')
       return target.type === 'node' && actions.node.value
         ? shapeContent(target.id, actions.node.value.shape, current.showsAll)
         : null
-    if (current.type === 'inside' || current.type === 'direction') {
+    if (current.type === 'inside' || current.type === 'direction' || current.type === 'boundary') {
       if (target.type !== 'node' || !actions.group.value) return null
-      return current.type === 'inside' ? insideContent(target.id) : directionContent(target.id)
+      return { inside: insideContent, direction: directionContent, boundary: boundaryContent }[current.type](target.id)
     }
     return target.type === 'edge' && actions.edge.value
       ? edgeContent(current.type, actions.edge.value, target.index)

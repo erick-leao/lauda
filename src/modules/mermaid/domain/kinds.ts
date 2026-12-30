@@ -1,5 +1,6 @@
 import { t } from '@/config/i18n'
 import type { DiagramKind, KindId } from '../types/mermaid.types'
+import { C4_LEVELS } from './c4'
 
 const twoDigits = (value: number) => String(value).padStart(2, '0')
 
@@ -79,6 +80,18 @@ export const KINDS: DiagramKind[] = [
     template: t('mindmap\n  root((Ideia central))\n    Primeira\n      Detalhe\n    Segunda\n    Terceira'),
   },
   {
+    id: 'c4',
+    name: 'C4',
+    hint: t('Um sistema e as partes dele'),
+    header: /^C4(Context|Container|Component|Dynamic|Deployment)\b/,
+    editable: true,
+    movable: true,
+    icon: 'M14.500 4.500a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM12 7v5M3 15h7v6H3zM14 15h7v6h-7zM6.500 15v-3h11v3',
+    template: t(
+      'C4Context\n  Person(cliente, "Cliente", "Quem compra")\n  System(loja, "Loja", "Mostra os produtos e recebe os pedidos")\n  System_Ext(pagamento, "Pagamento", "Cobra o cartão")\n  Rel(cliente, loja, "Compra")\n  Rel(loja, pagamento, "Cobra")',
+    ),
+  },
+  {
     id: 'gantt',
     name: t('Cronograma'),
     hint: t('Tarefas no tempo'),
@@ -139,3 +152,10 @@ export function kindOf(source: string): KindId {
 }
 
 export const kindNameOf = (source: string) => kindById(kindOf(source)).name
+
+/** o tipo do diagrama ou, no C4, o nível que ele mostra */
+export function levelNameOf(source: string) {
+  const lines = source.split('\n')
+  const header = (lines[headerLineOf(lines)] || '').trim()
+  return C4_LEVELS.find((level) => header.startsWith(level.header))?.name ?? kindNameOf(source)
+}

@@ -26,6 +26,49 @@ flowchart LR
 
 Hover Stock: it has a tooltip and opens another document. The connection to Ship leaves from the whole group, not from one object.
 
+## Architecture in levels (C4)
+
+```mermaid
+C4Context
+  Person(customer, "Customer", "Shops on the phone")
+  System(store, "Store", "Shows the products and takes the orders", $link="#store-containers")
+  System_Ext(payment, "Payment", "Charges the card")
+  Rel(customer, store, "Shops")
+  Rel(store, payment, "Charges", "HTTPS")
+```
+
+C4 shows a system from afar and then each part from the inside. Expand the drawing and click Store to go into it; the way back is at the top. When editing, an object's link creates the diagram of the next level.
+
+### Store: containers
+
+```mermaid
+C4Container
+  Person(customer, "Customer", "Shops on the phone")
+  System_Boundary(store, "Store") {
+    Container(site, "Site", "Vue", "Shows the products")
+    Container(orders, "Orders", "Node", "Checks and keeps each purchase", $link="#orders-components")
+    ContainerDb(data, "Data", "PostgreSQL", "Products and orders")
+  }
+  System_Ext(payment, "Payment", "Charges the card")
+  Rel(customer, site, "Shops")
+  Rel(site, orders, "Sends")
+  Rel(orders, data, "Saves")
+  Rel(orders, payment, "Charges", "HTTPS")
+```
+
+### Orders: components
+
+```mermaid
+C4Component
+  Container_Boundary(orders, "Orders") {
+    Component(cart, "Cart", "Express", "Adds up the items")
+    Component(billing, "Billing", "Express", "Talks to the payment system")
+  }
+  ContainerDb(data, "Data", "PostgreSQL", "Products and orders")
+  Rel(cart, billing, "Asks")
+  Rel(cart, data, "Saves")
+```
+
 ## Mind map
 
 ```mermaid

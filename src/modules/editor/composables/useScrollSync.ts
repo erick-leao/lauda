@@ -1,4 +1,6 @@
 // A rolagem: os dois lados andam juntos no modo Dividido, e o sumário acompanha o que está na tela.
+import { useDocumentsStore } from '@/modules/workspace'
+import { diagramFencesOf } from '../services/source-fences'
 import { useEditorStore } from '../stores/editor.store'
 import type { Pane } from '../types/editor.types'
 import type { EditorSurface } from './useEditorSurface'
@@ -14,6 +16,7 @@ const HEADER_LINE_FROM = 6
 
 export function useScrollSync(surface: EditorSurface) {
   const { visual, visualScroller, sourceColors, sourceScroller } = surface
+  const documents = useDocumentsStore()
   const editor = useEditorStore()
   let isSettling = false
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -75,5 +78,12 @@ export function useScrollSync(surface: EditorSurface) {
     editor.currentHeading = index
   }
 
-  return { setLeader, onScroll, goToHeading }
+  /** o diagrama nesta posição, nos dois lados */
+  function goToDiagram(index: number) {
+    if (visual.value) scrollTo(visualScroller.value, visual.value.querySelectorAll('.mm')[index])
+    const line = diagramFencesOf(documents.content)[index]?.from
+    if (sourceColors.value && line !== undefined) scrollTo(sourceScroller.value, sourceColors.value.children[line])
+  }
+
+  return { setLeader, onScroll, goToHeading, goToDiagram }
 }

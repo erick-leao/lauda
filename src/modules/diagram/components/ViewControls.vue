@@ -8,7 +8,7 @@ import { POSITION_MODES } from '../services/options'
 
 const { viewport, state, notices, positions, creation } = useDiagramParts()
 const { isRoomy, view } = viewport
-const { mode, isDrawnHorizontally } = positions
+const { mode, isInRows, isDrawnHorizontally } = positions
 
 const zoom = computed(() => Math.round(view.value.scale * 100) + '%')
 const modeLabel = computed(() => t('Posição dos objetos: {0}', POSITION_MODES[mode.value].name.toLowerCase()))
@@ -42,7 +42,7 @@ function togglePositions() {
         <AppIcon path="M1.5 6.5L5 3l3.5 3.5" :size="9" :box="10" :stroke="1.7" />
       </button>
       <button
-        v-if="mode === 'auto'"
+        v-if="mode === 'auto' && !isInRows"
         class="flex h-8.5 items-center gap-1.75 rounded-lg px-2.75 text-[13px] font-[550]"
         :aria-label="t('Trocar entre horizontal e vertical')"
         :title="t('Trocar entre horizontal e vertical')"

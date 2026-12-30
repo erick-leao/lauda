@@ -12,6 +12,20 @@ export function mixColors(color: string, base: string, amount: number) {
   return '#' + mixed.map((value) => value.toString(16).padStart(2, '0')).join('')
 }
 
+const FONT = "Inter, 'Segoe UI', system-ui, sans-serif"
+
+/** no C4 cada tipo de objeto tem a sua letra */
+function c4Fonts() {
+  const elements = ['system', 'container', 'component'].flatMap((name) => [name, `${name}_db`, `${name}_queue`])
+  const names = ['person', ...elements].flatMap((name) => [name, `external_${name}`])
+  return Object.fromEntries(
+    names.flatMap((name) => [
+      [`${name}FontFamily`, FONT],
+      [`${name}FontSize`, 15],
+    ]),
+  )
+}
+
 export function mermaidConfig(dark: boolean, accent: string): MermaidConfig {
   const card = dark ? '#2c2c2f' : '#ffffff'
   const ink = dark ? '#f2f2f5' : '#1d1d1f'
@@ -118,7 +132,7 @@ export function mermaidConfig(dark: boolean, accent: string): MermaidConfig {
     theme: 'base',
     look: 'classic',
     layout: 'dagre',
-    fontFamily: "Inter, 'Segoe UI', system-ui, sans-serif",
+    fontFamily: FONT,
     themeVariables,
     themeCSS: '.node text,.actor tspan,.actor{font-weight:550}.edgeLabel text,.messageText{font-weight:450}',
     flowchart: {
@@ -156,6 +170,7 @@ export function mermaidConfig(dark: boolean, accent: string): MermaidConfig {
       leftPadding: 110,
       gridLineStartPadding: 30,
     },
+    c4: { ...c4Fonts(), width: 200, c4ShapeMargin: 48, c4ShapePadding: 18 },
     timeline: { padding: 24, disableMulticolor: false },
   } as MermaidConfig
 }
