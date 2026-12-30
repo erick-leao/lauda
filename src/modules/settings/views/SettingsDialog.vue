@@ -11,6 +11,7 @@ import { useAppStore } from '@/stores/app.store'
 import AppearanceSection from '../components/AppearanceSection.vue'
 import DiagramSection from '../components/DiagramSection.vue'
 import GeneralSection from '../components/GeneralSection.vue'
+import MascotSection from '../components/MascotSection.vue'
 
 interface Section {
   name: string
@@ -19,11 +20,14 @@ interface Section {
 }
 
 const general: Section = { name: t('Geral'), icon: 'settings', content: GeneralSection }
+const mascot: Section = { name: t('Laudinho'), icon: 'mascot', content: MascotSection }
 const SECTIONS: Section[] = [
   // no VS Code o idioma fica nas configurações dele
   ...(isVsCode ? [] : [general]),
   { name: t('Aparência'), icon: 'appearance', content: AppearanceSection },
   { name: t('Diagramas'), icon: 'diagram', content: DiagramSection },
+  // na extensão ele ainda não aparece
+  ...(isVsCode ? [] : [mascot]),
 ]
 
 const app = useAppStore()
@@ -79,7 +83,7 @@ function moveFocus(e: KeyboardEvent) {
         <button
           v-for="item in SECTIONS"
           :key="item.name"
-          class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left font-medium max-[640px]:min-w-0 max-[640px]:flex-1 max-[640px]:justify-center"
+          class="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left font-medium max-[640px]:min-w-0 max-[640px]:flex-auto max-[640px]:justify-center max-[640px]:px-1.5 max-[640px]:text-[13px]"
           :class="{ on: item === section }"
           :aria-current="item === section || undefined"
           @click="section = item"

@@ -19,6 +19,7 @@ function confirm() {
   <div
     class="glass pointer-events-auto absolute bottom-[58px] box-border flex max-w-full items-center gap-1.5 rounded-2xl py-1.5 pr-1.5 pl-4"
     role="status"
+    data-seat="notice"
   >
     <span class="pr-2">{{ app.question?.text ?? app.notice }}</span>
     <button v-if="app.question" class="h-9 rounded-[9px] px-3 font-semibold text-act" @click="confirm">

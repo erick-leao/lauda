@@ -61,6 +61,12 @@ Claro e escuro, com três estilos de leitura.
 
 <img src="docs/pt/escuro.webp" alt="Tema escuro">
 
+### Laudinho
+
+O mascote que faz companhia enquanto você escreve. Você escolhe como ele é e onde fica, ou o desliga.
+
+<img src="docs/pt/laudinho.webp" alt="O Laudinho em cima da barra de formatação, falando em um balão">
+
 ## O que já faz
 
 - Edita o texto já formatado, direto no código ou com os dois lado a lado.
@@ -74,7 +80,8 @@ Claro e escuro, com três estilos de leitura.
 - Exporta para PDF com o visual da leitura: diagramas nítidos em qualquer zoom, texto que dá para copiar e quebras de página onde você marcou. Na versão de navegador, pela janela de impressão.
 - Tema claro e escuro e três estilos de leitura.
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial ou nas configurações.
-- Configurações em uma janela só, pela engrenagem ou com `Ctrl ,`: idioma, tema, leitura e a animação das linhas dos diagramas.
+- Configurações em uma janela só, pela engrenagem ou com `Ctrl ,`: idioma, tema, leitura, a animação das linhas dos diagramas e o Laudinho.
+- O Laudinho, o mascote, faz companhia em cima da barra de formatação: olha para o mouse e para o cursor, digita junto com você e apronta quando o Lauda fica parado. Pegue-o pela mão para deixá-lo em qualquer ponto da tela. Nas configurações você escolhe a versão, o tamanho, o lugar e o quanto ele se mexe e fala, ou o desliga.
 
 Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto. Veja [Privacidade](PRIVACY.md).
 
@@ -157,7 +164,8 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
 | `pdf` | Exportar o documento para PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | A busca na pasta inteira | `workspace`, `markdown` |
-| `settings` | A janela de configurações | `workspace` |
+| `mascot` | O Laudinho: o desenho, as cenas e o que ele diz | `pdf`, `editor`, `workspace` |
+| `settings` | A janela de configurações | `mascot`, `workspace` |
 | `home` | A tela inicial | `settings`, `workspace` |
 | `diagram` | O editor de diagramas | `mermaid` |
 

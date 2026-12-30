@@ -13,7 +13,7 @@ module.exports = () => require('./driver.js')('ajustes', async t => {
 
   let l = await linhas(); ok('as linhas animadas andam', igual(l, [[true, true, false], true]), l);
   await click('header button[aria-label="Configurações"]'); const m = await ex(() => { const r = document.querySelector('.ajustes').getBoundingClientRect(); return [r.x + r.width / 2 - innerWidth / 2, r.y + r.height / 2 - innerHeight / 2, [...document.querySelectorAll('.ajustes nav button')].map(b => b.textContent.trim())]; });
-  ok('a engrenagem abre as configurações no meio da tela, com os menus', Math.abs(m[0]) < 2 && Math.abs(m[1]) < 2 && igual(m[2], ['Geral', 'Aparência', 'Diagramas']), m); await foto('geral');
+  ok('a engrenagem abre as configurações no meio da tela, com os menus', Math.abs(m[0]) < 2 && Math.abs(m[1]) < 2 && igual(m[2], ['Geral', 'Aparência', 'Diagramas', 'Laudinho']), m); await foto('geral');
   await menu(3); await foto('diagramas'); await click('.ajustes [role=switch]'); l = await linhas(); ok('desligar para as linhas e a bolinha na hora', igual(l, [[false, false, false], false]), l); ok('e fica lembrado', await lembra('linhas') === false, await lembra('linhas'));
   await click('.ajustes [role=switch]'); l = await linhas(); ok('ligar de novo as faz andar', igual(l, [[true, true, false], true]), l);
 
@@ -21,7 +21,7 @@ module.exports = () => require('./driver.js')('ajustes', async t => {
   await click(`.ajustes [aria-label="Tema"] button:nth-child(${t0 === 'dark' ? 2 : 1})`);
 
   await key('Ctrl', 'k'); ok('os atalhos do documento esperam', await aberta() && !await ex(() => !!document.querySelector('.q')));
-  for (let i = 0; i < 14; i++) await key('Tab'); ok('o Tab não sai da janela', await ex(() => !!document.activeElement.closest('.ajustes')), await ex(() => document.activeElement.outerHTML.slice(0, 200)));
+  for (let i = 0; i < 16; i++) await key('Tab'); ok('o Tab não sai da janela', await ex(() => !!document.activeElement.closest('.ajustes')), await ex(() => document.activeElement.outerHTML.slice(0, 200)));
   await key('Esc'); ok('Esc fecha', !await aberta());
 
   // o clique depois da última letra põe o cursor no fim da linha; a tecla End não serve, porque no Mac ela não move o cursor
