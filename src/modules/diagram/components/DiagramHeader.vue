@@ -106,10 +106,14 @@ const buttons = computed((): HeaderButton[] => [
       >
         <AppIcon path="M11 4L6 9l5 5" :size="18" :box="18" :stroke="1.6" />
       </IconButton>
-      <template v-if="viewport.isRoomy.value">
-        <DiagramTrail v-if="trail.length" :trail="trail" :current="name" @back="$emit('back', $event)" />
-        <div v-else class="one-line px-1.5 font-semibold">{{ name }}</div>
-      </template>
+      <DiagramTrail
+        v-if="trail.length"
+        class="max-[760px]:hidden"
+        :trail="trail"
+        :current="name"
+        @back="$emit('back', $event)"
+      />
+      <div v-else-if="viewport.isRoomy.value" class="one-line px-1.5 font-semibold">{{ name }}</div>
     </div>
     <button
       v-if="canEdit"
@@ -119,7 +123,7 @@ const buttons = computed((): HeaderButton[] => [
       :title="t('Tipo de diagrama')"
       @click="toggleKinds"
     >
-      <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act" />
+      <AppIcon :path="history.kind.value.icon" :size="18" :box="24" :stroke="1.7" class="text-act max-[460px]:hidden" />
       <span>{{ kindName }}</span>
       <ChevronDownIcon :size="10" :stroke="1.6" />
     </button>

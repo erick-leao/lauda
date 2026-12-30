@@ -51,6 +51,10 @@ Arraste para ligar, troque formas, agrupe objetos. O resultado é código Mermai
 
 <img src="docs/pt/diagrama.webp" alt="Diagramas editados no próprio desenho">
 
+Nos diagramas C4, clique em um objeto para entrar nele. O caminho no alto traz de volta.
+
+<img src="docs/pt/c4.webp" alt="Os contêineres de um sistema em um diagrama C4, com o caminho até ele no alto">
+
 ### Tema escuro
 
 Claro e escuro, com três estilos de leitura.

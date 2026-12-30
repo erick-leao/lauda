@@ -3,10 +3,11 @@ const fs = require('fs'), path = require('path');
 const abre = require('./driver');
 
 const PLANO = '# Plano de voo\n\nUm parágrafo.\n\nVeja o [outro](outro.md), o [código](src/a.ts) e o [que falta](falta.md).\n\n![Desenho](imagens/ponto.png)\n\n## Segunda parte\n\nFim do texto.\n';
+const SISTEMA = '# Sistema\n\n```mermaid\nC4Context\n  System(loja, "Loja")\n  System(banco, "Banco", $link="outro.md")\n  Rel(loja, banco, "Cobra")\n```\n';
 const PONTO = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
 module.exports = async () => {
-  const v = await abre({ 'plano.md': PLANO, 'outro.md': '# Outro\n\nVolta ao [plano](plano.md#segunda-parte).\n', 'windows.md': '# Com CRLF\r\n\r\nLinha um.\r\n\r\nLinha dois.\r\n', 'src/a.ts': 'export const a = 1\n', 'imagens/ponto.png': PONTO });
+  const v = await abre({ 'plano.md': PLANO, 'sistema.md': SISTEMA, 'outro.md': '# Outro\n\nVolta ao [plano](plano.md#segunda-parte).\n', 'windows.md': '# Com CRLF\r\n\r\nLinha um.\r\n\r\nLinha dois.\r\n', 'src/a.ts': 'export const a = 1\n', 'imagens/ponto.png': PONTO });
   const { janela, ate, confere, igual, tecla, escreve, aba, suja } = v;
   try {
     let f = await v.abreNoLauda('plano.md');
@@ -65,6 +66,14 @@ module.exports = async () => {
       await v.noFim(f, 'Fim do texto'); await escreve(' Por salvar, com pressa.'); await botao('Open in the text editor').click();
       await janela.locator('.monaco-editor .view-line', { hasText: 'com pressa.' }).first().waitFor(); await v.espera(300); igual(await janela.locator('.tab').count(), antes); igual(await suja('plano.md'), true);
       await botao('Open in Lauda').click(); await (await v.lauda()).locator('.doc p', { hasText: 'com pressa.' }).waitFor(); igual(await janela.locator('.tab').count(), antes); igual(await suja('plano.md'), true);
+    });
+    await confere('um objeto do C4 ganha o próprio diagrama, no mesmo documento, e o link para outro abre a aba dele', async () => {
+      const g = await v.abreNoLauda('sistema.md'), objeto = nome => g.locator('.cv .node', { hasText: nome }).first(), trilha = g.locator('nav[aria-label="Path to this diagram"]');
+      await g.locator('.doc .mm').first().click(); await g.getByText('Edit', { exact: true }).first().click(); await v.espera(500); await objeto('Loja').click(); await g.locator('.cv [role=toolbar] button[aria-label="Link"]').click();
+      await g.getByText('Create a detail diagram').click(); await trilha.getByText('Loja: containers').waitFor(); await v.foto('vscode-c4');
+      await trilha.locator('button').first().click(); await objeto('Banco').waitFor(); await g.getByText('Done', { exact: true }).first().click(); await v.salva('sistema.md');
+      const texto = v.le('sistema.md'); igual(texto.startsWith(SISTEMA.replace('"Loja")', '"Loja", $link="#loja-containers")')), true); igual(/\n## Loja: containers\n\n```mermaid\nC4Container\n[^]*```\n$/.test(texto), true);
+      await g.locator('.doc .mm').first().click(); await v.espera(500); await objeto('Banco').click(); await ate('a aba do outro', () => aba('outro.md').first().getAttribute('class').then(c => /\bactive\b/.test(c)));
     });
   } catch (e) { console.log('  ✗ parou:', e.message); await v.foto('vscode-parou'); await v.fecha(); return v.ruins() + 1; }
   await v.fecha(); return v.ruins();

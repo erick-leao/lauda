@@ -51,6 +51,10 @@ Drag to connect, change shapes, group objects. The result is plain Mermaid code 
 
 <img src="docs/en/diagrama.webp" alt="Diagrams edited on the drawing itself">
 
+In C4 diagrams, click an object to go into it. The path at the top brings you back.
+
+<img src="docs/en/c4.webp" alt="The containers of a system in a C4 diagram, with the path that led there at the top">
+
 ### Dark theme
 
 Light and dark, with three reading styles.
