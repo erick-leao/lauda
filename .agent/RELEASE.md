@@ -7,7 +7,7 @@
 1. Troque o número em `package.json`, `src-tauri/tauri.conf.json` e `src-tauri/Cargo.toml`. Os arquivos de trava mudam junto: rode `npm install` e `cargo check --manifest-path src-tauri/Cargo.toml`.
 2. Com tudo na `main` e o "Testar" verde, rode o workflow **Lançar** à mão: ele monta os arquivos e não publica nada.
 3. O Erick cria o release com a tag `vX.Y.Z`, primeiro como pré-lançamento. A tag faz o **Lançar** montar tudo de novo e pôr os arquivos no release: `Lauda-windows.exe`, `Lauda-mac.dmg`, `Lauda-linux.AppImage`, `Lauda-linux.deb` e `Lauda-vscode.vsix`.
-4. Baixe e confira os arquivos. Depois o Erick tira a marca de pré-lançamento.
+4. Espere os cinco arquivos, baixe e confira. O do Mac pode demorar na fila do GitHub, e sem ele o link do README quebra, como na 0.2.0. Só depois o Erick tira a marca de pré-lançamento.
 
 - Os links do README usam `releases/latest`, que ignora pré-lançamentos. Não mude o nome dos arquivos.
 - Se a tag chegar antes do release, o workflow cria um rascunho.
@@ -30,7 +30,7 @@
 - Na loja, o publicador é o **LionTech** (`liontech`), o mesmo nome da Microsoft Store. Não troque o `publisher` nem o `name` do `package.json`: viraria outra extensão, sem os ajustes de quem já usa.
 - Para publicar, com o ok do Erick, rode o workflow **Extensão do VS Code** na `main` com "publicar" marcado. Sem marcar, ele só ensaia. Não há senha: a loja confia no arquivo `extensao.yml` deste repositório, por uma regra de Trusted Publishing na página do publicador. Se o arquivo mudar de nome, a regra muda junto.
 - Depois do envio, a loja verifica o pacote ("Verifying" na página do publicador). Na 0.1.0 levou uns 10 minutos, e até lá a página da extensão dava erro 404.
-- Suba a versão e o `vscode/CHANGELOG.md` antes: a loja não aceita a mesma versão duas vezes, nem um nome que outra extensão já usa.
+- Se a extensão mudou desde a última publicada, suba a versão dela e o `vscode/CHANGELOG.md` junto com a versão do app, porque o release também leva o `.vsix`. É obrigatório antes de publicar: a loja não aceita a mesma versão duas vezes, nem um nome que outra extensão já usa.
 - Quem usa Cursor, VSCodium e parecidos baixa do Open VSX, que é outro cadastro.
 
 ## Fotos do README
