@@ -5,7 +5,7 @@ Este guia diz o que o Lauda mostra e edita, e como escrever arquivos `.md` que a
 > [!NOTE]
 > Para usar, envie este arquivo à IA junto com o pedido. Por exemplo: "Siga o guia anexo e escreva um documento sobre o nosso processo de compras."
 
-O Lauda é um editor de Markdown para Windows, Mac e Linux. Ele abre uma pasta de arquivos `.md`, mostra o texto já formatado e deixa editar ali mesmo, no código ou nos dois lado a lado. Este arquivo segue as próprias regras, então o código dele também serve de exemplo. Vale para o Lauda 0.2.0, de dezembro de 2026.
+O Lauda é um editor de Markdown para Windows, Mac e Linux. Ele abre uma pasta de arquivos `.md`, mostra o texto já formatado e deixa editar ali mesmo, no código ou nos dois lado a lado. Este arquivo segue as próprias regras, então o código dele também serve de exemplo. Vale para o Lauda 0.3.0, de dezembro de 2026.
 
 ## Regras que mais importam
 
