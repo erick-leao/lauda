@@ -15,6 +15,7 @@ export function useFolderCommands() {
   const notebooks = useNotebooksStore()
 
   async function choose(choice: 'folder' | 'file' | 'new', title: string) {
+    app.isSettingsOpen = false
     const path = await workspaceService.choosePath(choice, title, t('Sem título') + '.md')
     if (path) await folder.open(path, { isNew: choice === 'new' })
   }
@@ -22,7 +23,13 @@ export function useFolderCommands() {
   const openFolder = () => choose('folder', t('Abrir pasta'))
   const openFile = () => choose('file', t('Abrir arquivo'))
 
+  function openZip() {
+    app.isSettingsOpen = false
+    return notebooks.chooseZip()
+  }
+
   function newDocument() {
+    app.isSettingsOpen = false
     if (folder.isOnDisk) {
       app.isHomeOpen = false
       app.sidebarChoice = true
@@ -33,5 +40,5 @@ export function useFolderCommands() {
     else choose('new', t('Novo documento'))
   }
 
-  return { openFolder, openFile, openZip: notebooks.chooseZip, newDocument }
+  return { openFolder, openFile, openZip, newDocument }
 }

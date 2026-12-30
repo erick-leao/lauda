@@ -73,7 +73,8 @@ Light and dark, with three reading styles.
 - C4 diagrams to show a system in levels: click an object to see it from the inside, from the context to the containers, the components and the classes, and use the path at the top to come back.
 - Exports to PDF with the look of the reading view: diagrams that stay sharp at any zoom, text you can copy, and page breaks where you put them. In the browser version, through the print window.
 - Light and dark themes and three reading styles.
-- In English and Portuguese. It follows the language of your computer, and you can change it on the home screen.
+- In English and Portuguese. It follows the language of your computer, and you can change it on the home screen or in the settings.
+- Settings in a single window, from the gear or with `Ctrl ,`: language, theme, reading, and the animation of diagram lines.
 
 Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text. See [Privacy](PRIVACY.md).
 
@@ -156,7 +157,8 @@ The interface is made with [Vue](https://vuejs.org) (Composition API), TypeScrip
 | `outline` | The panel with headings and links | `editor`, `workspace`, `markdown` |
 | `pdf` | Export the document to PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Search in the whole folder | `workspace`, `markdown` |
-| `home` | The home screen | `workspace` |
+| `settings` | The settings window | `workspace` |
+| `home` | The home screen | `settings`, `workspace` |
 | `diagram` | The diagram editor | `mermaid` |
 
 Inside a module, the screen and the logic are apart:

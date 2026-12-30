@@ -6,6 +6,7 @@ import AppHeader from '@/layouts/partials/AppHeader.vue'
 import { DiagramEditor } from '@/modules/diagram'
 import { EditorView, ModeSwitch, useDiagramTrail, useEditorStore } from '@/modules/editor'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
+import { SettingsDialog } from '@/modules/settings'
 import { useDocumentsStore, useVsCodeFolder } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import { swallow } from '@/utils/dom'
@@ -52,6 +53,7 @@ useWindowEvent('keydown', (e) => {
         @detail="addDetail"
         @close="closeDiagram"
       />
+      <SettingsDialog v-if="app.isSettingsOpen" />
     </template>
   </AppLayout>
 </template>

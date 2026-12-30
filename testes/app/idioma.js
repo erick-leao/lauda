@@ -26,6 +26,7 @@ module.exports = () => require('./driver.js')('idioma', async t => {
   await ex(() => { __app.setState({ home: false }); }); await w(300); await olha('visual'); await foto('3');
   const est = s => ex(s => { __app.setState(s); }, s);
   for (const pop of ['look', 'table', 'image', 'mm', 'more', 'lang', 'fx']) { await est({ pop }); await w(120); await olha('janela ' + pop); } await est({ pop: null });
+  for (const i of [0, 1, 2]) { await ex(i => { document.querySelector('header button[aria-label="Settings"]').click(); setTimeout(() => document.querySelectorAll('.ajustes nav button')[i].click(), 50); }, i); await w(200); await olha('configurações ' + i); await foto('configuracoes-' + i); await key('Esc'); }
   await ex(() => { document.querySelector('.doc td').scrollIntoView({ block: 'center' }); }); await w(150); await hover('.doc td'); await olha('tabela'); await hover('.tc.gr.col'); await w(300); await olha('coluna'); await hover('.doc td:nth-child(2)'); await hover('.tc.gr.row'); await w(300); await olha('linha');
   await ex(() => { __app.viz.querySelector('td').focus?.(); const s = getSelection(); __app.viz.focus(); s.collapse(__app.viz.querySelector('td').firstChild, 0); __app.sync(); __app.setState({ pop: 'table' }); }); await w(150); await olha('menu da tabela'); await est({ pop: null });
   await hover('.doc pre'); await w(200); await olha('código'); await est({ ask: 'other.md' }); await w(100); await olha('pergunta'); await est({ ask: null, sv: 'erro' }); await w(100); await olha('não salvo'); await est({ sv: 'ok' });

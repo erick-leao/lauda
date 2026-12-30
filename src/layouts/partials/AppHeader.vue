@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import AppIcon from '@/components/shared/AppIcon.vue'
 import IconButton from '@/components/shared/IconButton.vue'
+import SettingsButton from '@/components/shared/SettingsButton.vue'
 import ThemeIcon from '@/components/shared/ThemeIcon.vue'
 import { t } from '@/config/i18n'
 import { isVsCode } from '@/config/platform'
@@ -40,15 +41,15 @@ const app = useAppStore()
       class="flex items-center justify-end gap-0.5"
       :class="app.isWide ? 'min-w-fit flex-[1_1_0]' : 'min-w-0 flex-none'"
     >
-      <!-- numa janela apertada, o que também está num atalho dá lugar ao resto -->
+      <!-- numa janela apertada, o que também está num atalho ou nas configurações dá lugar ao resto -->
       <div
         class="hidden"
-        :class="app.isWide ? '@min-[720px]:contents' : '@min-[530px]:contents web:@min-[400px]:contents'"
+        :class="app.isWide ? '@min-[760px]:contents' : '@min-[570px]:contents web:@min-[440px]:contents'"
       >
         <slot name="actions" />
       </div>
       <button
-        class="pop h-9 w-10 rounded-lg text-center font-serif text-[19px]/[36px] font-medium"
+        class="pop h-9 w-10 rounded-lg text-center font-serif text-[19px]/[36px] font-medium max-[489px]:hidden mac:block web:block"
         :class="{ on: app.popover === 'look' }"
         :aria-label="t('Aparência da leitura')"
         :title="t('Aparência da leitura')"
@@ -57,14 +58,16 @@ const app = useAppStore()
       >
         Aa
       </button>
-      <IconButton
+      <div
         v-if="!isVsCode"
-        :label="t('Alternar tema claro e escuro')"
-        :title="t('Tema')"
-        @click="app.toggleTheme()"
+        class="hidden"
+        :class="app.isWide ? '@min-[650px]:contents web:contents' : '@min-[530px]:contents web:@min-[400px]:contents'"
       >
-        <ThemeIcon />
-      </IconButton>
+        <IconButton :label="t('Alternar tema claro e escuro')" :title="t('Tema')" @click="app.toggleTheme()">
+          <ThemeIcon />
+        </IconButton>
+      </div>
+      <SettingsButton />
       <IconButton
         v-if="app.isWide"
         :label="t('Mostrar ou ocultar sumário')"

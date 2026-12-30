@@ -25,7 +25,7 @@ export const usePdfStore = defineStore('pdf', () => {
   const folder = useFolderStore()
 
   const isExporting = ref(false)
-  const canExport = computed(() => !isExporting.value && !app.isHomeOpen && !app.openDiagram)
+  const canExport = computed(() => !isExporting.value && !app.isHomeOpen && !app.openDiagram && !app.isSettingsOpen)
 
   /** pergunta onde salvar e grava; no navegador, abre a janela de impressão */
   async function exportDocument() {

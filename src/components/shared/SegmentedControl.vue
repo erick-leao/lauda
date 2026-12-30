@@ -13,7 +13,7 @@ const selected = defineModel<T>({ required: true })
       v-for="option in options"
       :key="option.value"
       class="seg h-7.5 rounded-[7px] text-[13px] font-[550]"
-      :class="[isStretched ? 'flex-1' : 'px-3.5', { on: option.value === selected }]"
+      :class="[isStretched ? 'flex-1' : 'px-3.5 @max-[489px]:px-2.5', { on: option.value === selected }]"
       :aria-pressed="option.value === selected"
       @click="selected = option.value"
     >

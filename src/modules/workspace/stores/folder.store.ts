@@ -517,7 +517,7 @@ export const useFolderStore = defineStore('folder', () => {
   async function prepareReload() {
     await flush()
     if (pending.size) return false
-    preferences.set('volta', root.value ? { raiz: root.value, doc: documents.path } : undefined)
+    preferences.set('volta', root.value ? { raiz: root.value, doc: documents.path, inicio: app.isHomeOpen } : undefined)
     return true
   }
 
@@ -526,7 +526,7 @@ export const useFolderStore = defineStore('folder', () => {
     if (!before) return
     preferences.set('volta', undefined)
     await open(before.raiz, { select: before.doc })
-    if (root.value === before.raiz) app.isHomeOpen = true
+    if (root.value === before.raiz) app.isHomeOpen = before.inicio
   }
 
   // ---- pastas e imagens

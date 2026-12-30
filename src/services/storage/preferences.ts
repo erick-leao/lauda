@@ -17,9 +17,11 @@ interface Stored {
   idioma?: string
   theme?: Theme
   look?: { st: ReadingStyle; size: number; w: PageWidth }
+  /** as linhas animadas dos diagramas se mexem; sem escolha, sim */
+  linhas?: boolean
   rec?: StoredRecent[]
   /** o que reabrir depois que a troca de idioma recarrega a página */
-  volta?: { raiz: string; doc: string }
+  volta?: { raiz: string; doc: string; inicio: boolean }
 }
 
 const KEY = 'lauda'

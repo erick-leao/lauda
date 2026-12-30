@@ -1,4 +1,5 @@
 import { t } from '@/config/i18n'
+import { ICONS } from '@/config/icons'
 import { shortcutLabel } from '@/config/platform'
 import type { Tool } from '../types/editor.types'
 
@@ -52,7 +53,7 @@ export const TOOLBAR_ITEMS: ToolbarItem[] = [
   {
     tool: 'diagram',
     label: t('Diagrama Mermaid'),
-    icon: 'M7.5 3.5h5v4h-5zM3 12.5h5v4H3zM12 12.5h5v4h-5zM10 7.5V10M5.5 12.5V10h9v2.5',
+    icon: ICONS.diagram,
   },
   {
     tool: 'more',

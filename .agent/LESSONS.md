@@ -8,6 +8,7 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 
 - **Um elemento fora da página lê como vazio, e salvar dele apaga o arquivo.** Já aconteceu ao criar uma lista. Toda leitura do Visual passa por `readBack`, em `useVisualDocument.ts`, que confere `isConnected`.
 - **WebKit (Linux e Mac) e Chromium (Windows) fazem coisas diferentes no mesmo `execCommand`.** Títulos, citações e listas têm código próprio em `block-format.ts` e `lists.ts`. Teste nos dois motores.
+- **No WebKit, pôr o foco num botão tira o cursor do texto, e devolver o foco ao texto o põe no começo.** Guarde a seleção e reponha, como em `SettingsDialog.vue`.
 - **Comando de lista leva o cursor embora.** Envolva com `keepCaretInText` e arrume com `tidyLists`.
 - **O navegador joga fora os comentários escondidos ao juntar parágrafos.** Guarde e reponha com `holdComments`, em `hidden-comments.ts`.
 - **No Mac, o sistema troca `--` por travessão e as aspas retas por curvas.** `digitacao()`, em `mac.rs`, desliga isso.

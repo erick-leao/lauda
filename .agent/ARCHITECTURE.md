@@ -15,7 +15,8 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 | `outline` | Títulos, "Links para" e "Citado em" | `components/OutlinePanel.vue` | `editor`, `workspace`, `markdown` |
 | `pdf` | Exportar para PDF | `stores/pdf.store.ts` (do nome do arquivo ao aviso), `services/sheet.service.ts` (a folha), `domain/paper.ts` | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | Busca na pasta inteira | `services/search.service.ts` | `workspace`, `markdown` |
-| `home` | Tela inicial, recentes, idioma | `views/HomeView.vue` | `workspace` |
+| `settings` | A janela de configurações, com uma parte para cada assunto, e a troca de idioma | `views/SettingsDialog.vue` | `workspace` |
+| `home` | Tela inicial, recentes | `views/HomeView.vue` | `settings`, `workspace` |
 | `diagram` | Editor de diagramas em tela cheia | `composables/useDiagramEditor.ts` (monta as partes) | `mermaid` |
 
 ## O que é de todos (`src/`)
@@ -50,6 +51,8 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 **De um diagrama a outro.** O link de um objeto sai de `DiagramEditor.vue` como `follow` → `useDiagramTrail`, no módulo `editor`, acha com `diagram-places.ts` o diagrama que está no lugar apontado e troca o `openDiagram`, com o caminho percorrido em `trail`. "Criar diagrama de detalhe" monta o próximo nível do C4 em `mermaid/domain/detail.ts` e o põe no fim do documento, junto com o link, numa mudança só.
 
 **Exportar para PDF.** `pdf.store` pergunta o lugar → `layOutSheet` monta fora da tela uma cópia do documento, sempre no tema claro, com diagramas e imagens prontos → comando `exportar_pdf` → `pdf.rs` manda o motor da janela imprimir a página num arquivo ao lado, que só então toma o lugar do antigo. Na impressão, `paper.css` esconde o app e mostra só a folha. No navegador, o gêmeo do comando abre a janela de impressão. No VS Code não há PDF.
+
+**Uma configuração nova.** A escolha é um `ref` em `app.store.ts`, guardado por `preferences.ts` → uma linha (`SettingRow`) na parte dela, em `modules/settings/components/`. Um assunto novo é mais um item em `SECTIONS`, no `SettingsDialog.vue`. No VS Code, o que é dele (idioma, tema) não aparece ali.
 
 ## A extensão do VS Code
 

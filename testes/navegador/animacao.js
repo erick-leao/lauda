@@ -1,4 +1,5 @@
-// As linhas animadas dos diagramas andam, também com os efeitos de animação do sistema desligados.
+// As linhas animadas dos diagramas andam, também com os efeitos de animação do sistema desligados,
+// e só param se a pessoa pedir nas configurações.
 //   npm run montar && npx vite preview --port 8080
 //   node testes/navegador/animacao.js     LAUDA_URL troca o endereço; NAVEGADOR, o motor (chromium, firefox, webkit)
 const playwright = require('playwright');
@@ -25,12 +26,12 @@ function ok(nome, certo, visto) {
 }
 
 /** acompanha um desenho por um tempo e diz quais ligações se mexeram e se a bolinha andou */
-function observa(desenho) {
+function observa(desenho, quanto) {
   const linhas = [...desenho.querySelectorAll('path[data-edge]')];
   const bolinha = desenho.querySelector('.edge-step-dot');
   const passos = linhas.map(() => new Set()), lugares = new Set();
   return new Promise((pronto) => {
-    const fim = performance.now() + 4000;
+    const fim = performance.now() + quanto;
     (function olha() {
       linhas.forEach((linha, i) => passos[i].add(getComputedStyle(linha).strokeDashoffset));
       const { x, width } = bolinha.getBoundingClientRect();
@@ -59,13 +60,26 @@ function observa(desenho) {
       await (await escolha).setFiles({ name: 'desenhos.zip', mimeType: 'application/zip', buffer: arquivo });
       await pagina.waitForFunction(() => document.querySelectorAll('.doc svg.dgv').length === 2);
       const desenhos = pagina.locator('.doc svg.dgv');
-      const vistos = await Promise.all([0, 1].map((i) => desenhos.nth(i).evaluate(observa)));
+      const vistos = await Promise.all([0, 1].map((i) => desenhos.nth(i).evaluate(observa, 4000)));
       for (const [i, posicao] of ['automática', 'livre'].entries()) {
         const visto = vistos[i];
         ok(`${sistema}, posição ${posicao}: a linha lenta e a rápida andam, e as outras não`, visto.linhas.join() === 'true,true,false,false', visto);
         ok(`${sistema}, posição ${posicao}: a bolinha do passo a passo anda`, visto.bolinha, visto);
       }
-      await contexto.close();
+      if (reducedMotion === 'reduce') continue;
+      await pagina.keyboard.press('Control+,');
+      const janela = pagina.getByRole('dialog', { name: 'Configurações' });
+      await janela.getByRole('button', { name: 'Diagramas' }).click();
+      await janela.getByRole('switch', { name: 'Animar as linhas' }).click();
+      await pagina.keyboard.press('Escape');
+      await janela.waitFor({ state: 'detached' });
+      const parado = (visto) => !visto.linhas.includes(true) && !visto.bolinha;
+      const depois = await desenhos.first().evaluate(observa, 1500);
+      ok('desligadas nas configurações, param', parado(depois), depois);
+      await pagina.reload();
+      await pagina.waitForFunction(() => document.querySelectorAll('.doc svg.dgv').length === 2);
+      const recarregado = await desenhos.first().evaluate(observa, 1500);
+      ok('e continuam paradas ao recarregar', parado(recarregado), recarregado);
     }
   } catch (e) {
     ok('chegar ao fim', false, e.stack);
