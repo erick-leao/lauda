@@ -8,6 +8,7 @@ import { HomeView } from '@/modules/home'
 import { OutlinePanel, useOutlineStore } from '@/modules/outline'
 import { ExportPdfButton, usePdfShortcut } from '@/modules/pdf'
 import { SearchDialog, useSearchShortcut } from '@/modules/search'
+import { SettingsDialog, useSettingsShortcut } from '@/modules/settings'
 import {
   DocumentNavigation,
   FileSidebar,
@@ -32,6 +33,7 @@ useDesktopFolder()
 useBrowserFolder()
 useWorkspaceShortcuts()
 useSearchShortcut()
+useSettingsShortcut()
 usePdfShortcut()
 useMacMenu()
 
@@ -39,7 +41,8 @@ useWindowEvent('resize', () => {
   app.windowWidth = window.innerWidth
 })
 useWindowEvent('keydown', (e) => {
-  if (e.key === 'Escape' && !app.isHomeOpen && !app.openDiagram && app.dismiss()) swallow(e)
+  if (e.key !== 'Escape' || (!app.isSettingsOpen && (app.isHomeOpen || app.openDiagram))) return
+  if (app.dismiss()) swallow(e)
 })
 </script>
 
@@ -75,6 +78,7 @@ useWindowEvent('keydown', (e) => {
         @close="closeDiagram"
       />
       <HomeView v-if="app.isHomeOpen" />
+      <SettingsDialog v-if="app.isSettingsOpen" />
     </template>
   </AppLayout>
 </template>

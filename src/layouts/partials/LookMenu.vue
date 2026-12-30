@@ -1,34 +1,18 @@
 <script setup lang="ts">
-import { computed } from 'vue'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
+import TextSizeStepper from '@/components/shared/TextSizeStepper.vue'
+import { useLook } from '@/composables/useLook'
 import { t } from '@/config/i18n'
-import { BASE_TEXT_SIZE, TEXT_SIZES } from '@/config/theme'
-import type { PageWidth, ReadingLook, ReadingStyle } from '@/types/reading.types'
-import { clamp } from '@/utils/text'
+import { PAGE_WIDTH_OPTIONS, READING_STYLES } from '@/config/reading'
+import type { ReadingStyle } from '@/types/reading.types'
 
-const look = defineModel<ReadingLook>({ required: true })
+const { style, size, width } = useLook()
 
-const styles: { value: ReadingStyle; label: string; sample: string }[] = [
-  { value: 'editorial', label: t('Editorial'), sample: 'font-serif text-[30px] font-medium' },
-  { value: 'moderno', label: t('Moderno'), sample: 'font-sans text-[27px] font-bold' },
-  { value: 'livro', label: t('Livro'), sample: 'font-serif text-[30px] font-medium italic' },
-]
-const widths: { value: PageWidth; label: string }[] = [
-  { value: 'n', label: t('Estreita') },
-  { value: 'm', label: t('Média') },
-  { value: 'l', label: t('Larga') },
-]
-
-const sizeLabel = computed(() => Math.round((TEXT_SIZES[look.value.size] / BASE_TEXT_SIZE) * 100) + '%')
-const width = computed({
-  get: () => look.value.width,
-  set: (value) => change({ width: value }),
-})
-
-function change(part: Partial<ReadingLook>) {
-  look.value = { ...look.value, ...part }
+const SAMPLES: Record<ReadingStyle, string> = {
+  editorial: 'font-serif text-[30px] font-medium',
+  moderno: 'font-sans text-[27px] font-bold',
+  livro: 'font-serif text-[30px] font-medium italic',
 }
-const resize = (by: number) => change({ size: clamp(look.value.size + by, 0, TEXT_SIZES.length - 1) })
 </script>
 
 <template>
@@ -39,37 +23,21 @@ const resize = (by: number) => change({ size: clamp(look.value.size + by, 0, TEX
   >
     <div class="grid grid-cols-3 gap-1.5">
       <button
-        v-for="style in styles"
-        :key="style.value"
+        v-for="option in READING_STYLES"
+        :key="option.value"
         class="flex flex-col items-center gap-1 rounded-[11px] pt-2.5 pb-2.25 text-[13px] font-[550]"
-        :class="{ on: look.style === style.value }"
-        :aria-pressed="look.style === style.value"
-        @click="change({ style: style.value })"
+        :class="{ on: style === option.value }"
+        :aria-pressed="style === option.value"
+        @click="style = option.value"
       >
-        <span aria-hidden="true" class="h-9.5 leading-[38px]" :class="style.sample">Ag</span>
-        <span>{{ style.label }}</span>
+        <span aria-hidden="true" class="h-9.5 leading-[38px]" :class="SAMPLES[option.value]">Ag</span>
+        <span>{{ option.label }}</span>
       </button>
     </div>
     <div class="flex items-center justify-between border-t border-line pt-3">
       <span class="pl-1 font-medium">{{ t('Tamanho do texto') }}</span>
-      <div class="flex items-center gap-0.5">
-        <button
-          class="h-8.5 w-9 rounded-lg text-[13px] font-semibold"
-          :aria-label="t('Diminuir texto')"
-          @click="resize(-1)"
-        >
-          A
-        </button>
-        <span class="min-w-11 text-center text-[13px] text-sub tabular-nums" aria-live="polite">{{ sizeLabel }}</span>
-        <button
-          class="h-8.5 w-9 rounded-lg text-[19px] font-semibold"
-          :aria-label="t('Aumentar texto')"
-          @click="resize(1)"
-        >
-          A
-        </button>
-      </div>
+      <TextSizeStepper v-model="size" />
     </div>
-    <SegmentedControl v-model="width" :options="widths" :aria-label="t('Largura da página')" is-stretched />
+    <SegmentedControl v-model="width" :options="PAGE_WIDTH_OPTIONS" :aria-label="t('Largura da página')" is-stretched />
   </div>
 </template>

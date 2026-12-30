@@ -11,6 +11,8 @@ export function useLanguage() {
   async function changeLanguage(id: string) {
     if (id === language) return
     if (!(await folder.prepareReload())) {
+      // o aviso aparece embaixo do documento
+      app.isSettingsOpen = false
       app.notice = t('Ainda há mudanças que não consegui salvar. Não troquei de idioma para não perder nada.')
       return
     }

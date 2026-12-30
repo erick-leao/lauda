@@ -106,6 +106,13 @@
 .dgv path[data-edge].edge-pattern-dotted:not([class*='edge-animation']) {
   stroke-dasharray: 5 6;
 }
+/* a pessoa parou as linhas nas configurações */
+.still .dgv [class*='edge-animation'] {
+  animation: none !important;
+}
+.still .dgv :is(.edge-step-dot, .edge-step-highlight) {
+  display: none;
+}
 .dgv .cluster > rect {
   rx: 16px;
   ry: 16px;

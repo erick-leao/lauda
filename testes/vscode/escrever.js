@@ -66,6 +66,14 @@ module.exports = async () => {
       igual(v.le('plano.md').includes('\n## Segunda parte e meia\n'), true);
     });
 
+    await confere('as configurações abrem no meio da aba, sem o que é do VS Code, e valem na hora', async () => {
+      const animado = () => f.evaluate(() => { const a = document.createElementNS('http://www.w3.org/2000/svg', 'path'); a.setAttribute('class', 'edge-animation-fast'); document.querySelector('.doc svg.dgv').append(a); const s = getComputedStyle(a).animationName; a.remove(); return s; });
+      await f.getByRole('button', { name: 'Settings' }).click(); const j = f.getByRole('dialog', { name: 'Settings' }); await j.waitFor();
+      igual((await j.locator('nav button').allInnerTexts()).join(), 'Appearance,Diagrams'); await v.foto('vscode-configuracoes'); await j.getByRole('button', { name: 'Diagrams' }).click();
+      igual(await animado() !== 'none', true); await j.getByRole('switch').click(); igual(await animado(), 'none'); await j.getByRole('switch').click();
+      await tecla('Escape'); await j.waitFor({ state: 'detached' }); igual(await suja('plano.md'), false); await v.noFim(f, 'Fim do texto');
+    });
+
     await confere('no Dividido os dois ficam lado a lado, e o que se escreve no código aparece no texto', async () => {
       await f.getByText('Split', { exact: true }).first().click(); const campo = f.locator('.src textarea'); await campo.click();
       const [a, b] = [await campo.boundingBox(), await f.locator('.doc').boundingBox()]; igual(a.x + a.width <= b.x, true);

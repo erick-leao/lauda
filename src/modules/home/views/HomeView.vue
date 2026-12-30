@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import AppIcon from '@/components/shared/AppIcon.vue'
 import IconButton from '@/components/shared/IconButton.vue'
+import SettingsButton from '@/components/shared/SettingsButton.vue'
 import ThemeIcon from '@/components/shared/ThemeIcon.vue'
 import { useWindowEvent } from '@/composables/useWindowEvent'
 import { t } from '@/config/i18n'
 import { isBrowser } from '@/config/platform'
+import { LanguagePicker } from '@/modules/settings'
 import { useFolderStore } from '@/modules/workspace'
 import { useAppStore } from '@/stores/app.store'
 import HomeLogo from '../components/HomeLogo.vue'
-import LanguagePicker from '../components/LanguagePicker.vue'
 import RecentList from '../components/RecentList.vue'
 import { useHomeActions } from '../composables/useHomeActions'
 import { useRecents } from '../composables/useRecents'
@@ -37,6 +38,7 @@ useWindowEvent('keydown', (e) => {
       <IconButton :label="t('Alternar tema claro e escuro')" :title="t('Tema')" @click="app.toggleTheme()">
         <ThemeIcon />
       </IconButton>
+      <SettingsButton />
       <div class="w-31.5 flex-none mac:w-2.5 web:w-2.5" />
     </div>
     <div

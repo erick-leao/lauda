@@ -17,6 +17,7 @@ function closePopover(e: MouseEvent) {
 <template>
   <div
     class="app relative flex h-dvh min-h-[480px] overflow-hidden bg-page font-sans text-[14px]/[1.4] text-ink"
+    :class="{ still: !app.hasMovingLines }"
     :data-theme="app.theme"
     :style="{ '--ac': ACCENT }"
     @mousedown="closePopover"
@@ -32,7 +33,7 @@ function closePopover(e: MouseEvent) {
     </template>
     <main class="relative flex min-w-0 flex-1 flex-col">
       <slot name="header" />
-      <LookMenu v-if="app.popover === 'look'" v-model="app.look" />
+      <LookMenu v-if="app.popover === 'look'" />
       <div class="flex min-h-0 flex-1">
         <slot />
       </div>

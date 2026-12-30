@@ -73,7 +73,8 @@ Claro e escuro, com três estilos de leitura.
 - Diagramas C4 para mostrar um sistema em níveis: clique em um objeto para ver como ele é por dentro, do contexto aos contêineres, aos componentes e às classes, e volte pelo caminho que fica no alto.
 - Exporta para PDF com o visual da leitura: diagramas nítidos em qualquer zoom, texto que dá para copiar e quebras de página onde você marcou. Na versão de navegador, pela janela de impressão.
 - Tema claro e escuro e três estilos de leitura.
-- Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial.
+- Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial ou nas configurações.
+- Configurações em uma janela só, pela engrenagem ou com `Ctrl ,`: idioma, tema, leitura e a animação das linhas dos diagramas.
 
 Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto. Veja [Privacidade](PRIVACY.md).
 
@@ -156,7 +157,8 @@ A interface é feita com [Vue](https://vuejs.org) (Composition API), TypeScript 
 | `outline` | O painel com os títulos e os links | `editor`, `workspace`, `markdown` |
 | `pdf` | Exportar o documento para PDF | `editor`, `workspace`, `markdown`, `mermaid` |
 | `search` | A busca na pasta inteira | `workspace`, `markdown` |
-| `home` | A tela inicial | `workspace` |
+| `settings` | A janela de configurações | `workspace` |
+| `home` | A tela inicial | `settings`, `workspace` |
 | `diagram` | O editor de diagramas | `mermaid` |
 
 Dentro de um módulo, a tela e a lógica ficam separadas:

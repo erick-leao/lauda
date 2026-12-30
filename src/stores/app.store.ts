@@ -45,10 +45,14 @@ export const useAppStore = defineStore('app', () => {
   const look = ref<ReadingLook>(preferences.getLook() ?? DEFAULT_LOOK)
   watch(theme, (value) => preferences.set('theme', value), { immediate: true })
   watch(look, preferences.setLook)
+  /** as linhas animadas dos diagramas se mexem */
+  const hasMovingLines = ref(preferences.get('linhas') ?? true)
+  watch(hasMovingLines, (value) => preferences.set('linhas', value))
 
   const isHomeOpen = ref(true)
   const homeError = ref<string | null>(null)
   const isSearchOpen = ref(false)
+  const isSettingsOpen = ref(false)
   const openDiagram = shallowRef<OpenDiagram | null>(null)
   const popover = ref<Popover | null>(null)
   /** aviso embaixo do documento; a pergunta, se houver, aparece no lugar dele */
@@ -58,6 +62,13 @@ export const useAppStore = defineStore('app', () => {
   /** null: a pessoa ainda não escolheu, vale o que cabe na janela */
   const sidebarChoice = ref<boolean | null>(null)
   const isSidebarOpen = computed(() => sidebarChoice.value ?? isWide.value)
+
+  /** as configurações abrem por cima do que estiver na tela; o resto que flutua se fecha */
+  function openSettings() {
+    isSearchOpen.value = false
+    popover.value = null
+    isSettingsOpen.value = true
+  }
 
   function toggleTheme() {
     theme.value = theme.value === 'dark' ? 'light' : 'dark'
@@ -73,6 +84,7 @@ export const useAppStore = defineStore('app', () => {
 
   function goHome() {
     isHomeOpen.value = true
+    isSettingsOpen.value = false
     popover.value = null
     notice.value = null
     question.value = null
@@ -81,6 +93,10 @@ export const useAppStore = defineStore('app', () => {
 
   /** fecha o que está por cima do documento; diz se havia algo */
   function dismiss() {
+    if (isSettingsOpen.value) {
+      isSettingsOpen.value = false
+      return true
+    }
     if (isSearchOpen.value) {
       isSearchOpen.value = false
       return true
@@ -98,15 +114,18 @@ export const useAppStore = defineStore('app', () => {
     hasRoomForOutline,
     theme,
     look,
+    hasMovingLines,
     isHomeOpen,
     homeError,
     isSearchOpen,
+    isSettingsOpen,
     openDiagram,
     popover,
     notice,
     question,
     sidebarChoice,
     isSidebarOpen,
+    openSettings,
     toggleTheme,
     togglePopover,
     toggleSidebar,

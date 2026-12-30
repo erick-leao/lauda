@@ -41,6 +41,12 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
 - Links para outros documentos viram texto comum, porque quem recebe o PDF não tem os arquivos.
 - `Ctrl P` exporta, porque o programa ainda não imprime.
 
+## Configurações
+
+- **[E]** Uma engrenagem abre as configurações numa janela no meio da tela, como no VS Code: os menus de um lado e o conteúdo do menu aberto no centro. O que for preciso configurar daqui em diante entra ali. (2026-12-30)
+- Os botões rápidos do topo ("Aa" e tema) e o idioma da tela inicial continuam onde estavam. Numa janela estreita, os do topo dão lugar à engrenagem, que tem as mesmas escolhas.
+- Sem campo de busca enquanto forem poucas.
+
 ## Tabelas
 
 - **[E]** Ao inserir, uma grade para escolher linhas e colunas, como no Word. (2026-12-28)
@@ -63,6 +69,7 @@ Para não perguntar de novo nem desfazer sem querer. **[E]** é decisão do Eric
   - O Mermaid guarda o `$link`, mas não o abre; por isso o painel avisa que ele só funciona no Lauda.
   - Dois modos de posição, porque a grade do Mermaid não existe no C4: Automática, com o número de objetos por linha, que vale em todo lugar, e Livre.
 - A animação de uma ligação anda também com os efeitos de animação do sistema desligados (`prefers-reduced-motion`), porque está escrita no documento e, no Windows, muita gente os desliga só para ganhar velocidade. (2026-12-30) Os efeitos da própria interface continuam respeitando o ajuste.
+- **[E]** Nas configurações dá para parar as linhas animadas. (2026-12-30) Vale para todos os documentos; sem escolha, elas andam.
 - Cronograma, pizza e linha do tempo são editados só pelo código, com o desenho ao lado.
 
 ## Marca

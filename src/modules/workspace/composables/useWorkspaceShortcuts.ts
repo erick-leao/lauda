@@ -19,14 +19,14 @@ export function useWorkspaceShortcuts() {
 
   useWindowEvent('keydown', (e) => {
     const step = historyStepOf(e)
-    if (!step || app.isHomeOpen || app.openDiagram) return
+    if (!step || app.isHomeOpen || app.openDiagram || app.isSettingsOpen) return
     e.preventDefault()
     documents.step(step)
   })
 
   // F2 renomeia o documento aberto; com o foco em outra linha da lista, é ela que responde
   useWindowEvent('keydown', (e) => {
-    if (e.key !== 'F2' || app.isHomeOpen || app.openDiagram || app.isSearchOpen) return
+    if (e.key !== 'F2' || app.isHomeOpen || app.openDiagram || app.isSearchOpen || app.isSettingsOpen) return
     e.preventDefault()
     app.sidebarChoice = true
     documents.startRenamingCurrent()

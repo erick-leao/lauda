@@ -326,6 +326,29 @@ describe('apagar', () => {
   })
 })
 
+describe('trocar de idioma', () => {
+  /** a página carrega de novo: os stores começam do zero, e o que foi lembrado fica */
+  const reload = async () => {
+    setActivePinia(createPinia())
+    const folder = useFolderStore()
+    await folder.restoreAfterReload()
+    return { folder, documents: useDocumentsStore(), app: useAppStore() }
+  }
+
+  it.each([
+    ['no documento', false],
+    ['na tela inicial', true],
+  ])('quem estava %s volta para lá', async (_, isHomeOpen) => {
+    const { folder, documents, app } = await openFolder()
+    documents.open('b.md')
+    app.isHomeOpen = isHomeOpen
+    expect(await folder.prepareReload()).toBe(true)
+    const after = await reload()
+    expect(after.documents.path).toBe('b.md')
+    expect(after.app.isHomeOpen).toBe(isHomeOpen)
+  })
+})
+
 describe('abrir', () => {
   it('avisa e tira dos recentes a pasta que não está mais lá', async () => {
     const { folder, app } = await openFolder()
