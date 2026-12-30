@@ -1,9 +1,9 @@
 // As configurações: abrem no meio da tela pela engrenagem ou pelo atalho, valem na hora, ficam lembradas e não deixam o teclado escapar para trás.
-const fs = require('fs'), os = require('os'), path = require('path'), idioma = require('./trocar-idioma.js');
+const fs = require('fs'), os = require('os'), path = require('path'), idioma = require('./trocar-idioma.js'), ate = require('./ate.js');
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = () => fs.readFileSync(path.join(D, 'index.md'), 'utf8');
 const O = '# Linhas\n\nTexto.\n\n```mermaid\nflowchart LR\n  A e1@--> B\n  B e2@--> C\n  C e3@--> D\n  e1@{ animation: slow }\n  e2@{ animation: fast }\n  e3@{ step: 1 }\n```\n';
 module.exports = () => require('./driver.js')('ajustes', async t => {
-  const { ex, w, ate, ptr, at, dn, up, click, type, key, foto, ok } = t;
+  const { ex, w, ptr, at, dn, up, click, type, key, foto, ok } = t;
   fs.writeFileSync(path.join(D, 'index.md'), O); await ex(d => { __app.abrir(d); }, D); await w(2500);
   const aberta = () => ex(() => !!document.querySelector('.ajustes')), menu = async n => { await click(`.ajustes nav button:nth-of-type(${n})`); await w(100); };
   const lembra = k => ex(k => JSON.parse(localStorage.getItem('lauda') || '{}')[k], k), tema = () => ex(() => document.querySelector('.app').dataset.theme);

@@ -1,11 +1,11 @@
 // Abrir, salvar, conflito com mudança de fora, imagens e recentes, em uma pasta de verdade.
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), ate = require('./ate.js');
 const T = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), D = path.join(T, 'Caderno de teste'), V = path.join(T, 'Sem documentos'), rd = p => fs.readFileSync(path.join(D, p), 'utf8');
 fs.mkdirSync(D + '/Notas/imagens', { recursive: true }); fs.mkdirSync(D + '/Vazia'); fs.mkdirSync(V);
 const O='# Lista\r\n\r\n* um\r\n* dois\r\n\r\nTexto com __força__ e\r\nquebra de linha.\r\n\r\n|a|b|\r\n|-|-|\r\n|1|2|\r\n\r\nÚltimo parágrafo\r\n';
 fs.writeFileSync(D+'/Início.md','# Início\n\nVeja [a lista](Notas/lista.md).\n');fs.writeFileSync(D+'/Notas/lista.md',O);fs.copyFileSync(path.join(__dirname,'../../src-tauri/icons/icon.png'),D+'/Notas/imagens/ícone 1.png');fs.writeFileSync(D+'/Notas/foto.md','# Foto\n\n![x](imagens/%C3%ADcone%201.png)\n');fs.writeFileSync(D+'/velho.md',Buffer.from([0x23,0x20,0x61,0xe7,0xe3,0x6f,0x0a]));
 module.exports = () => require('./driver.js')('arquivos', async t => {
-  const { ex, w, ate, click, type, key, foto, ok } = t;
+  const { ex, w, click, type, key, foto, ok } = t;
 const st=()=>ex(()=>({home:__app.state.home,erro:__app.state.erro,note:__app.state.note,cur:__app.path(),docs:__app.state.docs.map(d=>d.p),sv:__app.state.sv,dirs:__app.state.dirs,raiz:__app.raiz}));
 const go=p=>ex(p=>{__app.open(__app.state.docs.findIndex(d=>d.p===p))},p);const end=()=>ex(()=>{const v=__app.viz;v.focus();const p=[...v.querySelectorAll(':scope>p')].filter(p=>p.textContent.trim()).pop();getSelection().selectAllChildren(p);getSelection().collapseToEnd()});
 let s=await st();

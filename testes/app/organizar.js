@@ -1,12 +1,12 @@
 // Renomear, mover e apagar pela lista, em uma pasta de verdade: o disco muda, os links acompanham e nada passa por cima de nada.
-const fs = require('fs'), os = require('os'), path = require('path');
+const fs = require('fs'), os = require('os'), path = require('path'), ate = require('./ate.js');
 const D = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'lauda-'))), rd = p => fs.readFileSync(path.join(D, p), 'utf8'), tem = p => fs.existsSync(path.join(D, p));
 const grava = (p, m) => { fs.mkdirSync(path.dirname(path.join(D, p)), { recursive: true }); fs.writeFileSync(path.join(D, p), m); };
 grava('index.md', '# Começo\r\n\r\nVeja [o plano](Viagens/Plano.md), [[Plano|de novo]] e [a mala](Viagens/Plano/Mala.md).\r\n');
 grava('Viagens/Plano.md', '# Plano\n\n![x](imagens/%C3%ADcone.png)\n\n[Começo](../index.md)\n\n' + 'Linha.\n\n'.repeat(60)); grava('Viagens/Plano/Mala.md', '# Mala\n\n[Plano](../Plano.md)\n');
 grava('Viagens/Outro.md', '# Outro\n'); grava('Notas/a.md', '# a\n'); grava('Notas/dados.csv', '1;2'); grava('Notas/b.md', '# b\n'); fs.mkdirSync(path.join(D, 'Viagens/imagens')); fs.copyFileSync(path.join(__dirname, '../../src-tauri/icons/icon.png'), path.join(D, 'Viagens/imagens/ícone.png'));
 module.exports = () => require('./driver.js')('organizar', async t => {
-  const { ex, w, ate, ptr, at, dn, up, click, type, key, foto, ok } = t;
+  const { ex, w, ptr, at, dn, up, click, type, key, foto, ok } = t;
   const st = () => ex(() => ({ cur: __app.path(), docs: __app.state.docs.map(d => d.p).join('|'), note: __app.state.note, dirs: __app.state.dirs, aviso: document.querySelector('[role=status].glass.absolute')?.innerText ?? '' }));
   const linha = async (n, q = '') => { await ex((n, q) => { document.querySelectorAll('[data-alvo]').forEach(e => e.removeAttribute('data-alvo')); const r = [...document.querySelectorAll('nav .rw')].find(r => r.querySelector('.nm').textContent.trim() === n); if (!r) throw new Error('sem a linha ' + n); (q ? r.querySelector(q) : r).dataset.alvo = 1; }, n, q); return '[data-alvo]'; };
   const meio = async (n, q) => { const s = await linha(n, q); return ex(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, s); };
