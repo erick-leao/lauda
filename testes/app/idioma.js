@@ -15,6 +15,8 @@ module.exports = () => require('./driver.js')('idioma', async t => {
     });
     lidos += r[0]; r[1].forEach(x => sobras.add(onde + ': ' + x));
   };
+  // no Windows e no Mac, os recentes dos outros testes ainda estão na tela inicial, e o nome de um arquivo pode ser igual a um texto do app
+  await ex(() => { const v = JSON.parse(localStorage.getItem('lauda') || '{}'); delete v.rec; localStorage.setItem('lauda', JSON.stringify(v)); });
   await idioma(ex, null); const [quer, veio] = await ex(() => [(navigator.languages || [navigator.language]).map(l => l.slice(0, 2)).find(l => l === 'pt' || l === 'en') || 'en', IDIOMA]); ok('segue o idioma do computador', quer === veio, [quer, veio]);
   await idioma(ex, 'pt'); ok('português', await ex(() => document.documentElement.lang === 'pt-BR' && document.querySelector('.home p').textContent === 'Editor de Markdown'));
   await ex(d => { __app.abrir(d); }, D); await w(700); await ex(() => { __app.open(__app.state.docs.findIndex(d => d.p === 'notes/one.md')); }); await w(400); await ex(() => { __app.renderVals().goHome(); }); await w(300); await foto('1');
