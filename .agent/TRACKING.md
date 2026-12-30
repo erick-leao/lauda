@@ -31,7 +31,7 @@ Ao resolver um destes, atualize também o [guia para IAs](../docs/guia-para-ias.
 
 ## Pronto
 
-- **Depois da 0.2.0:** diagramas C4 editados no desenho, com posições livres e links de um nível para o outro (#16); as linhas animadas dos diagramas andam também com os efeitos de animação do sistema desligados (#18).
+- **Depois da 0.2.0:** diagramas C4 editados no desenho, com posições livres e links de um nível para o outro (#16); as linhas animadas dos diagramas andam também com os efeitos de animação do sistema desligados (#18); no Windows e no Linux, o botão de maximizar muda de ícone quando a janela está maximizada (#19).
 - **0.2.0 (2026-12-29):** versão de navegador com Docker e ZIP (#5), com a imagem pública no GitHub; pacote da Microsoft Store (#6); renomear, mover e apagar na lista de arquivos, com os links acompanhando (#8); extensão do VS Code, conferida pelo Erick no Windows (#10); exportar para PDF (#9).
 - **0.1.0 (2026-12-29):** editor Visual, Código e Dividido; pasta com links, busca, sumário e "citado em"; salvar sozinho com as duas versões em caso de conflito; tabelas, imagens, tarefas, avisos, notas, fórmulas; editor de diagramas Mermaid; temas e estilos de leitura; português e inglês; Windows, Mac e Linux.
 - **Extensão do VS Code 0.1.0 (2026-12-29):** na loja do VS Code, pelo publicador LionTech (#11). Tem versão própria.

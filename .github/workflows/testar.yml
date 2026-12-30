@@ -35,7 +35,7 @@ jobs:
           key: ${{ matrix.os }}-${{ hashFiles('src-tauri/Cargo.lock') }}
       - name: Bibliotecas do Linux
         if: matrix.nome == 'linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev webkit2gtk-driver xvfb
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libwebkit2gtk-4.1-dev librsvg2-dev webkit2gtk-driver xvfb openbox
       - run: npm ci
       - run: npm run teste
       - name: Testes dos arquivos
