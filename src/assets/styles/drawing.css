@@ -176,14 +176,6 @@
   font-weight: 550;
   overflow-wrap: anywhere;
 }
-@media (prefers-reduced-motion: reduce) {
-  .dgv path[data-edge] {
-    animation: none !important;
-  }
-  .dgv :is(.edge-step-dot, .edge-step-highlight) {
-    display: none;
-  }
-}
 .dgv .edgeLabel rect,
 .dgv .edgeLabel .labelBkg {
   fill: var(--card) !important;
