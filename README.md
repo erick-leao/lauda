@@ -82,6 +82,7 @@ The mascot that keeps you company while you write. You choose how he looks and w
 - In English and Portuguese. It follows the language of your computer, and you can change it on the home screen or in the settings.
 - Settings in a single window, from the gear or with `Ctrl ,`: language, theme, reading, the animation of diagram lines, and Laudinho.
 - Laudinho, the mascot, keeps you company on top of the format bar: he follows the mouse and the cursor, types along with you, and gets up to something when Lauda sits idle. Grab his hand to leave him anywhere on the screen. In the settings you choose the version, the size, the place and how much he moves and talks, or turn him off.
+- Now and then, when you come back from a break, Laudinho takes off his hat and shows what is in it: an invitation to [support Lauda](docs/support.md). It happens every three months at most, goes away with the first key you type, and can be turned off in the settings.
 
 Your documents stay in your folder, as plain `.md` files. Lauda sends nothing to the internet; it only downloads images that a document itself points to on the web, to show them in the text. See [Privacy](PRIVACY.md).
 
@@ -190,6 +191,10 @@ The texts in the code are in Portuguese, and each file in `src/config/i18n` maps
 ## Libraries
 
 [Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org), [Tailwind CSS](https://tailwindcss.com) and [zip.js](https://gildas-lormeau.github.io/zip.js/). Fonts: Newsreader, Inter, JetBrains Mono and STIX Two Math. Their licenses are in [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+
+## Support
+
+Lauda is free for everyone. If it helps you, see [how to support it](docs/support.md): on GitHub Sponsors, with Pix, or without spending anything.
 
 ## License
 

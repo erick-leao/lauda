@@ -6,6 +6,7 @@ import { Character } from '../services/character'
 import { useMascotStore } from '../stores/mascot.store'
 import { useAttention } from './useAttention'
 import { useGrip } from './useGrip'
+import { useHat } from './useHat'
 import { usePlacement } from './usePlacement'
 import { usePresence } from './usePresence'
 import { useRest } from './useRest'
@@ -32,7 +33,8 @@ export function useMascot() {
   const presence = usePresence()
   const placement = usePlacement(svg, character, presence)
   const speech = useSpeech(character, placement, presence)
-  const rest = useRest({ character, placement, presence, speech })
+  const hat = useHat(placement)
+  const rest = useRest({ character, placement, presence, speech, hat })
   const attention = useAttention({ svg, character, placement, presence, speech, rest })
   const grip = useGrip({ svg, character, placement, presence, speech, rest, attention })
   const { later } = useTimers()
@@ -88,5 +90,5 @@ export function useMascot() {
     later('flash', FLASH, flash)
   }
 
-  return { svg, placement, speech, grip, attention }
+  return { svg, placement, speech, grip, attention, hat }
 }

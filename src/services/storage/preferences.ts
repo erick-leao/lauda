@@ -21,6 +21,8 @@ interface Stored {
   /** as linhas animadas dos diagramas se mexem; sem escolha, sim */
   linhas?: boolean
   laudinho?: MascotSettings
+  /** o chapéu do Laudinho: desde quando ele acompanha a pessoa, e quando ela viu o chapéu pela última vez */
+  chapeu?: { desde: number; visto?: number }
   rec?: StoredRecent[]
   /** o que reabrir depois que a troca de idioma recarrega a página */
   volta?: { raiz: string; doc: string; inicio: boolean }

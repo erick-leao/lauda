@@ -3,8 +3,9 @@ import { onScopeDispose, watch } from 'vue'
 import { useWindowEvent } from '@/composables/useWindowEvent'
 import type { Character } from '../services/character'
 import { SCENES } from '../services/scenes'
-import { Stage, type Scene } from '../services/stage'
+import { Stage, type Gesture, type Scene } from '../services/stage'
 import { useMascotStore } from '../stores/mascot.store'
+import type { Hat } from './useHat'
 import type { Placement } from './usePlacement'
 import type { Presence } from './usePresence'
 import type { Speech } from './useSpeech'
@@ -25,9 +26,10 @@ interface Parts {
   placement: Placement
   presence: Presence
   speech: Speech
+  hat: Hat
 }
 
-export function useRest({ character, placement, presence, speech }: Parts) {
+export function useRest({ character, placement, presence, speech, hat }: Parts) {
   const mascot = useMascotStore()
   const { later, stop } = useTimers()
   const stage = new Stage(character)
@@ -37,8 +39,8 @@ export function useRest({ character, placement, presence, speech }: Parts) {
   let isAway = false
   let sceneCount = 0
   let recent: Scene[] = []
-  /** a cena que está acontecendo; uma que a pessoa pediu não para com o mouse */
-  let current: { scene: Scene; isRequested: boolean } | null = null
+  /** a cena que está acontecendo, e os gestos que não a param */
+  let current: { scene: Scene; endures: Gesture[] } | null = null
 
   const delays = () => (isAway ? AWAY : IDLE)
 
@@ -65,34 +67,52 @@ export function useRest({ character, placement, presence, speech }: Parts) {
     return scene
   }
 
-  async function act({ isRequested = false } = {}) {
-    // minimizado ou com algo por cima, ninguém veria
-    if (document.hidden || placement.isCovered.value || !presence.isReady) return nap()
-    const scene = pickScene()
-    current = { scene, isRequested }
+  /** minimizado ou com algo por cima, ninguém o veria */
+  const isSeen = () => !document.hidden && !placement.isCovered.value && presence.isReady
+
+  /** diz se a cena chegou ao fim */
+  async function perform(scene: Scene, endures: Gesture[] = []) {
+    current = { scene, endures }
     speech.close()
     character.rouse()
     Object.assign(presence, { isAsleep: false, isReading: false, isPerforming: true })
     const isFinished = await stage.play(scene)
-    if (!isFinished) return
+    if (!isFinished) return false
     current = null
     presence.isPerforming = false
-    if (isRequested) return expectNap()
+    return true
+  }
+
+  async function act() {
+    if (!isSeen()) return nap()
+    if (!(await perform(pickScene()))) return
     sceneCount++
     nap()
   }
 
-  /** a pessoa fez alguma coisa; um gesto leve, como mexer o mouse, não para a cena que ela pediu */
-  function wake({ isLight = false } = {}) {
+  /** uma cena para quem está olhando: a que a pessoa pediu, ou a do chapéu */
+  async function actFor(scene: Scene, endures = scene.endures) {
+    if (!isSeen() || presence.isHeld) return
+    end()
+    if (await perform(scene, endures)) expectNap()
+  }
+
+  /** a pessoa fez alguma coisa */
+  function wake(gesture: Gesture = 'use') {
+    const pause = performance.now() - lastUse
     lastUse = performance.now()
+    // quem volta escrevendo ou rolando o texto não quer ver nada
+    if (gesture === 'use') stop('caught')
     if (!presence.isAsleep && !presence.isPerforming) return
-    if (isLight && current?.isRequested) return
+    if (current?.endures.includes(gesture)) return
     const { isAsleep } = presence
-    const caught = isLight && current?.scene.caught
+    const caught = current?.scene.caught
     end()
     expectNap()
-    if (caught) later('caught', 350, () => speech.sayThis(caught))
-    else if (isAsleep && isLight && Math.random() < 0.35) later('caught', 500, () => speech.say('back', 20 * SECOND))
+    if (gesture !== 'move') return
+    if (hat.isDue(pause)) later('caught', 700, () => actFor(hat.busking))
+    else if (caught) later('caught', 350, () => speech.sayThis(caught))
+    else if (isAsleep && Math.random() < 0.35) later('caught', 500, () => speech.say('back', 20 * SECOND))
   }
 
   /** para o que estiver acontecendo, sem dizer nada */
@@ -104,12 +124,6 @@ export function useRest({ character, placement, presence, speech }: Parts) {
     Object.assign(presence, { isAsleep: false, isPerforming: false })
   }
 
-  function showNow() {
-    end()
-    stop('caught')
-    act({ isRequested: true })
-  }
-
   useWindowEvent('blur', () => {
     isAway = true
     lastUse = performance.now()
@@ -117,12 +131,19 @@ export function useRest({ character, placement, presence, speech }: Parts) {
   })
   useWindowEvent('focus', () => {
     isAway = false
-    wake({ isLight: true })
+    wake('move')
+    if (!hat.owesThanks.value) return
+    hat.owesThanks.value = false
+    later('caught', 600, () => actFor(hat.thanking))
   })
+  // as configurações se fecham antes
   watch(
     () => mascot.sceneRequests,
-    // as configurações se fecham antes
-    () => later('request', 400, showNow),
+    () => later('request', 400, () => actFor(pickScene(), ['move'])),
+  )
+  watch(
+    () => mascot.hatRequests,
+    () => later('request', 400, () => actFor(hat.busking)),
   )
   watch(placement.isCovered, (isCovered) => {
     if (isCovered && presence.isPerforming) wake()

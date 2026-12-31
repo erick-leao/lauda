@@ -7,7 +7,7 @@ module.exports = () => require('./driver.js')('mascote', async t => {
   fs.writeFileSync(path.join(D, 'index.md'), O);
   // em medidas da janela: o meio dele, onde ele pisa, a mão direita, o alto da barra e o que o balão mostra
   const olha = () => ex(() => {
-    const s = document.querySelector('.mascot'), barra = document.querySelector('[data-seat=bar]').getBoundingClientRect(); if (!s) return null;
+    const s = document.querySelector('.mascot-layer .mascot'), barra = document.querySelector('[data-seat=bar]').getBoundingClientRect(); if (!s) return null;
     const r = s.getBoundingClientRect(), e = r.width / 140, m = s.querySelectorAll('.hands circle')[1].getBoundingClientRect(), b = document.querySelector('.balloon span');
     return { x: r.x + 70 * e, pes: r.y + 177 * e, mao: [m.x + m.width / 2, m.y + m.height / 2], barra: barra.y, fala: b ? b.textContent : '' };
   });
@@ -31,7 +31,14 @@ module.exports = () => require('./driver.js')('mascote', async t => {
   await key('Ctrl', ','); await click('.ajustes nav button:nth-of-type(4)'); await foto('ajustes');
   await click('.ajustes [aria-label="Lugar"] button:nth-child(1)'); await w(900); v = await olha(); ok('o lugar escolhido nas configurações o leva de volta à barra', perto(v.pes, v.barra), v);
   await click('.ajustes [aria-label="Versão"] button:nth-child(2)'); await w(1300); ok('a outra versão vale na hora e fica lembrada', await lembra('version') === 'sheet', await lembra('version')); await foto('folha');
-  await click('.ajustes [role=switch]'); await w(200); ok('desligado, some', await olha() === null && await lembra('isVisible') === false); await click('.ajustes [role=switch]');
+  ok('no pé do menu, ele fica ao lado do apoio', await ex(() => { const j = document.querySelector('.ajustes').getBoundingClientRect(), b = document.querySelector('.ajustes .support').getBoundingClientRect(), s = document.querySelector('.ajustes .mascot').getBoundingClientRect(); return s.right < b.x + 4 && b.bottom < j.bottom && b.bottom > j.bottom - 40; }));
+  await click('.ajustes [role=switch]'); await w(200); ok('desligado, some, também do pé do menu', await ex(() => !document.querySelector('.mascot') && !!document.querySelector('.ajustes .support')) && await lembra('isVisible') === false); await click('.ajustes [role=switch]');
   await click('.ajustes [aria-label="Versão"] button:nth-child(1)'); await key('Esc'); ok('ligado, volta', await ate(async () => !!(v = await olha()) && perto(v.pes, v.barra)), v);
+
+  // o chapéu, pedido pelo pé do menu
+  const aba = () => ex(() => { const a = document.querySelector('.mascot-layer .hat-brim'); if (!a) return null; const r = a.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }), placa = () => ex(() => (document.querySelector('.rabbit-sign') || {}).textContent || '');
+  await w(2500); await key('Ctrl', ','); await click('.ajustes [aria-label^="Ver o que tem no chapéu"]'); let c = null; ok('um clique nele, no pé do menu, mostra o chapéu', await ate(async () => !!(c = await aba())), await olha());
+  await w(2500); c = await aba(); await foto('chapeu'); await ptr([at(...c), dn, up]); ok('o clique no chapéu mostra a placa do coelho', await ate(async () => /cenoura/.test(await placa())), await placa()); await w(500); await foto('coelho');
+  await ptr([at(300, 200), dn, up]); await w(700); ok('um clique fora dela recusa', !await placa(), await placa());
 });
 if (require.main === module) module.exports().then(r => process.exit(r ? 1 : 0));

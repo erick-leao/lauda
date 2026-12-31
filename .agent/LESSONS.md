@@ -64,6 +64,7 @@ Leia a parte em que você vai mexer. Cada linha diz a armadilha e o que fazer.
 
 - **No Playwright, `clock.fastForward` dá um quadro só por salto,** e uma animação que anda por quadro fica no meio do caminho. Antes de conferir que algo parou, use `clock.runFor` por alguns segundos.
 - **O TypeScript fica na 6.x:** o `vue-tsc` 3.4.5 não roda com a 7 (conferido em 2026-12-29).
+- **As máquinas do Windows e do Mac no CI têm os efeitos de animação desligados**, e nelas o Laudinho começa no movimento Suave. Um teste do app não pode contar com cenas nem pulos sozinhos. No Linux, reproduza com `gtk-enable-animations=0` em `gtk-3.0/settings.ini`, numa pasta apontada por `XDG_CONFIG_HOME`.
 - **O repositório usa SHA-256 no Git.** Clone a partir dele; um `git init` comum cria um repositório que não consegue enviar. No CI, use `actions/checkout@v7`.
 - **Não há WebDriver para a janela do Mac.** Os testes usam o app montado com `--features teste`, que nunca vai para as pessoas.
 - **No Mac, a tecla End não leva o cursor ao fim da linha.** Num teste, clique depois da última letra.

@@ -63,7 +63,7 @@ export function useGrip({ svg, character, placement, presence, speech, rest, att
   }
 
   function pet() {
-    rest.wake()
+    rest.wake('click')
     presence.isReading = false
     character.smile(1400)
     character.hop()

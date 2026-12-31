@@ -8,11 +8,11 @@ const T = L === 'en'
 const D = path.join(BASE, T.nome); fs.cpSync(path.join(RAIZ, 'src/assets/example', L), D, { recursive: true }); // o mesmo caderno de exemplo que vem no app
 fs.mkdirSync(path.dirname(path.join(D, T.imagem))); fs.copyFileSync(path.join(RAIZ, 'src/assets/example/tram-28.svg'), path.join(D, T.imagem));
 process.env.FOTOS = process.env.FOTOS || path.join(BASE, 'fotos'); process.env.GDK_SCALE = '2';
-const CORTE = { imagem: 192, tabela: 114, laudinho: 410 }; // onde começa, na altura da janela, o recorte das fotos só do texto
+const CORTE = { imagem: 192, tabela: 114, laudinho: 410, chapeu: 410 }; // onde começa, na altura da janela, o recorte das fotos só do texto
 (async () => {
   const tela = process.env.DISPLAY = ':' + (300 + Math.floor(Math.random() * 90)), xv = spawn('Xvfb', [tela, '-screen', '0', '2800x1800x24'], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 1200));
   const ruim = await require('../testes/app/driver.js')(L, async t => {
-    const { ex, w, hover, click, ptr, at, foto, ok } = t, est = s => ex(s => { __app.setState(s); }, s);
+    const { ex, w, hover, click, ptr, at, key, foto, ok } = t, est = s => ex(s => { __app.setState(s); }, s);
     const abre = async p => { await ex(p => { __app.open(__app.state.docs.findIndex(d => d.p === p)); }, p); await w(900); };
     const parte = async (txt, f) => { // rola até o título e recorta a partir dele
       const topo = () => ex(txt => [...document.querySelectorAll('.doc h2')].find(x => x.textContent.trim() === txt).getBoundingClientRect().top, txt);
@@ -22,7 +22,10 @@ const CORTE = { imagem: 192, tabela: 114, laudinho: 410 }; // onde começa, na a
     await abre(T.viagem); await foto('geral'); await est({ theme: 'dark' }); await w(1200); await foto('escuro'); await est({ theme: 'light', side: false, out: false }); await w(900); await foto('imagem');
     await parte(T.antes, 'tarefas'); await parte(T.chuva, 'desenho');
     // só nesta o Laudinho aparece: nas outras, ele mudaria a cada vez que elas são tiradas
-    await ex(() => { __app.vb.scrollTop = 0; }); await est({ laudinho: { isVisible: true, size: 'large' } }); await require('../testes/app/ate.js')(() => ex(() => !!document.querySelector('.balloon.is-done'))); await foto('laudinho'); await est({ laudinho: { isVisible: false } });
+    await ex(() => { __app.vb.scrollTop = 0; }); await est({ laudinho: { isVisible: true, size: 'large' } }); await require('../testes/app/ate.js')(() => ex(() => !!document.querySelector('.balloon.is-done'))); await foto('laudinho');
+    // o chapéu, pelo pé do menu das configurações, até o coelho sair com a placa
+    await w(5000); await key('Ctrl', ','); await click('.ajustes .mascot'); await w(6000); const [ax, ay] = await ex(() => { const r = document.querySelector('.hat-brim').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+    await ptr([at(ax, ay), t.dn, t.up]); await w(2200); await foto('chapeu'); await est({ laudinho: { isVisible: false } });
     await abre(T.levar); await hover('.doc tbody tr:nth-child(2) td:nth-child(2)'); await hover('.tc.gr.col'); await w(500); await foto('tabela');
     await abre(T.guia); await parte(T.bloco, 'codigo'); await est({ mode: 'dividido' }); await w(700); await ex(() => { __app.vb.scrollTop = 0; __app.cb.scrollTop = 0; }); await w(500); await foto('dividido'); await est({ mode: 'visual' });
     await abre(T.mais); await parte(T.texto, 'formulas'); await abre(T.fluxo); await ex(() => { __app.openDg(0); }); await w(7000); await foto('diagrama');

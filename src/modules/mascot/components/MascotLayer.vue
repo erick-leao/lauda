@@ -3,14 +3,16 @@
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { useMascot } from '../composables/useMascot'
 import { useMascotStore } from '../stores/mascot.store'
+import RabbitSign from './RabbitSign.vue'
 import SpeechBalloon from './SpeechBalloon.vue'
 
 const mascot = useMascotStore()
-const { svg, placement, speech, grip, attention } = useMascot()
+const { svg, placement, speech, grip, attention, hat } = useMascot()
 const { head } = placement
 const { balloon } = speech
 const { isHolding } = grip
 const { isPassable } = attention
+const { sign } = hat
 const layer = useTemplateRef('layer')
 onMounted(() => layer.value!.append(svg))
 
@@ -38,6 +40,15 @@ const isOnList = computed(() => mascot.settings.spot.place === 'list')
         :typed="balloon.typed"
         :head="head"
         @close="speech.close"
+      />
+    </Transition>
+    <Transition name="rabbit-sign">
+      <RabbitSign
+        v-if="sign.kind"
+        :kind="sign.kind"
+        :spot="sign.spot"
+        @accept="hat.accept"
+        @reading="sign.isReading = $event"
       />
     </Transition>
   </div>

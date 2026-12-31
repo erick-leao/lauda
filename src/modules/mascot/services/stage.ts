@@ -6,9 +6,14 @@ import { mix, round } from '../domain/shapes'
 import type { Point } from '../types/mascot.types'
 import type { Character } from './character'
 
+/** o que a pessoa faz perto dele: mexer o mouse, clicar, ou qualquer outra coisa, como escrever */
+export type Gesture = 'move' | 'click' | 'use'
+
 export interface Scene {
   /** o que ele diz se alguém volta no meio dela */
-  caught: string
+  caught?: string
+  /** os gestos que não param a cena */
+  endures?: Gesture[]
   play: (show: Show) => Promise<void>
 }
 
@@ -33,7 +38,7 @@ interface Place {
 
 interface TextOptions {
   size: number
-  tone?: 'soft' | 'heart'
+  tone?: 'soft' | 'heart' | 'gold'
   anchor?: 'start' | 'middle'
   isBehind?: boolean
 }
@@ -97,6 +102,25 @@ export class Prop implements Place {
   /** voa para longe, enquanto a cena segue */
   throwAway(to: Point, duration: number, height: number, spin = 0) {
     this.show.aside(this.toss(to, duration, height, spin).then(() => this.leave(80)))
+  }
+
+  /** dá para clicar nela, num retângulo em volta do ponto dela. Devolve o que desfaz isso */
+  onClick(label: string, [x, y, width, height]: [number, number, number, number], run: () => void) {
+    const area = document.createElementNS(NAMESPACE, 'rect')
+    for (const [name, value] of Object.entries({ x, y, width, height })) area.setAttribute(name, String(value))
+    area.setAttribute('class', 'area')
+    const title = document.createElementNS(NAMESPACE, 'title')
+    title.textContent = label
+    this.node.append(area, title)
+    this.node.classList.add('is-clickable')
+    // o clique é da coisa, e não de quem pega o Laudinho pela mão
+    area.addEventListener('pointerdown', (e) => e.stopPropagation())
+    area.addEventListener('click', run)
+    return () => {
+      area.remove()
+      title.remove()
+      this.node.classList.remove('is-clickable')
+    }
   }
 
   leave(duration = 220) {
@@ -204,6 +228,28 @@ export class Show {
     const sign = this.text(mark, 50 + this.buddy.x, y, { size: 38 }).put({ scaleX: 0, scaleY: 0 })
     this.aside(sign.move({ scaleX: 1, scaleY: 1, y: y - 6 }, 260, settling))
     this.aside(this.wait(duration).then(() => sign.leave()))
+  }
+
+  /** uma nota de música que sobe e só some no fim */
+  music(sign: string, [x, y]: Point, [toX, toY]: Point, size = 44) {
+    const note = this.text(sign, x, y, { size }).put({ scaleX: 0.4, scaleY: 0.4 })
+    const rise = this.tween(1300, (part, time) => {
+      const scale = Math.min(1, 0.4 + time * 3)
+      note.put({
+        x: mix(x, toX, part) + Math.sin(time * 9) * 4,
+        y: mix(y, toY, part),
+        turn: Math.sin(time * 7) * 12,
+        scaleX: scale,
+        scaleY: scale,
+        opacity: Math.min(1, (1 - time) * 3),
+      })
+    })
+    this.aside(rise.then(() => note.leave(10)))
+  }
+
+  /** espera até valer, ou até o tempo acabar */
+  async until(isTrue: () => boolean, longest: number) {
+    for (let time = 0; time < longest && !isTrue(); time += 60) await this.wait(60)
   }
 
   /** o chão treme com algo que caiu */

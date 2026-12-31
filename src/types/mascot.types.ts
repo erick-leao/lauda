@@ -19,4 +19,6 @@ export interface MascotSettings {
   /** sem escolha, vale o ajuste de animação do sistema */
   movement?: MascotMovement
   canTalk: boolean
+  /** de vez em quando, mostra o chapéu, que leva à página de apoio */
+  canInvite: boolean
 }

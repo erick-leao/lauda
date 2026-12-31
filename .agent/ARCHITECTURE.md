@@ -57,6 +57,8 @@ Da base para o topo. Cada um só usa os da última coluna, sempre pelo `index.ts
 
 **Uma cena nova.** Um arquivo em `services/scenes/`, posto em `SCENES`: um roteiro com `await`, que usa só o que está em `Show` (`stage.ts`), para poder parar em qualquer ponto, e `caught`, o que ele diz se alguém volta no meio. O `scenes.spec.ts` a confere sozinho.
 
+**O chapéu e o apoio.** `useRest`, na volta de uma pausa, pergunta a `useHat` se está na hora (`domain/invitation.ts`) e chama a cena `busking`, de `services/hat/`. Ela continua com o mouse mexendo (`endures`) e para com uma tecla. O clique no chapéu abre a placa, `RabbitSign.vue`, que é da página e não do desenho; o botão dela chama `useSupportPage`, que abre no navegador o endereço de `config/links.ts`. Na volta, a cena é `thanking`. O canto do pé das configurações é `SupportCorner.vue`, com o `MascotWhistler`; um clique nele pede o chapéu por `showHat`, no `mascot.store`.
+
 **Uma configuração nova.** A escolha é um `ref` em `app.store.ts`, ou no store do módulo quando só ele a usa, como a do Laudinho, guardado por `preferences.ts` → uma linha (`SettingRow`) na parte dela, em `modules/settings/components/`. Um assunto novo é mais um item em `SECTIONS`, no `SettingsDialog.vue`. No VS Code, o que é dele (idioma, tema) não aparece ali.
 
 ## A extensão do VS Code

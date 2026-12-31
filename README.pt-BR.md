@@ -82,6 +82,7 @@ O mascote que faz companhia enquanto você escreve. Você escolhe como ele é e 
 - Em português e inglês. Segue o idioma do computador, e dá para trocar na tela inicial ou nas configurações.
 - Configurações em uma janela só, pela engrenagem ou com `Ctrl ,`: idioma, tema, leitura, a animação das linhas dos diagramas e o Laudinho.
 - O Laudinho, o mascote, faz companhia em cima da barra de formatação: olha para o mouse e para o cursor, digita junto com você e apronta quando o Lauda fica parado. Pegue-o pela mão para deixá-lo em qualquer ponto da tela. Nas configurações você escolhe a versão, o tamanho, o lugar e o quanto ele se mexe e fala, ou o desliga.
+- De tempos em tempos, na volta de uma pausa, o Laudinho tira o chapéu e mostra o que tem dentro: um convite para [apoiar o Lauda](docs/apoiar.md). Acontece no máximo a cada três meses, some na primeira letra que você digita e dá para desligar nas configurações.
 
 Os documentos ficam na sua pasta, em `.md` comum. O Lauda não envia nada para a internet; só imagens que o próprio documento aponta na web são baixadas para aparecer no texto. Veja [Privacidade](PRIVACY.md).
 
@@ -190,6 +191,10 @@ Os textos no código estão em português, e cada arquivo de `src/config/i18n` l
 ## Bibliotecas
 
 [Tauri](https://tauri.app), [Mermaid](https://mermaid.js.org), [KaTeX](https://katex.org), [Vue](https://vuejs.org), [Pinia](https://pinia.vuejs.org), [Tailwind CSS](https://tailwindcss.com) e [zip.js](https://gildas-lormeau.github.io/zip.js/). Fontes Newsreader, Inter, JetBrains Mono e STIX Two Math. As licenças estão em [LICENCAS-DE-TERCEIROS.md](LICENCAS-DE-TERCEIROS.md).
+
+## Apoie
+
+O Lauda é grátis para todo mundo. Se ele ajuda você, veja [como apoiar](docs/apoiar.md): pelo GitHub Sponsors, por Pix ou sem gastar nada.
 
 ## Licença
 
