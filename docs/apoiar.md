@@ -12,7 +12,23 @@ O Lauda é grátis e continua assim: ninguém precisa pagar para usar, e quem ap
 
 ## Pix
 
-A chave Pix ainda vai entrar aqui.
+Aponte o app do seu banco para o código e escolha o valor:
+
+<img src="pix.svg" width="220" alt="Código QR do Pix para apoiar o Lauda">
+
+No celular, copie a chave aleatória:
+
+```text
+b63934a2-3a59-47a3-9b13-0e525beb475f
+```
+
+Ou use o Pix Copia e Cola:
+
+```text
+00020126580014br.gov.bcb.pix0136b63934a2-3a59-47a3-9b13-0e525beb475f5204000053039865802BR5910ERICK LEAO6006BRASIL62070503***63047E28
+```
+
+Antes de confirmar, veja se o nome de quem recebe é o do Erick Leão, que faz o Lauda.
 
 ## Sem gastar nada
 

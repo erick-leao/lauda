@@ -16,7 +16,7 @@ Nada no momento.
 - Abrir `.md` direto do sistema no Windows (fora da loja) e no Linux. No Mac e no pacote da loja já funciona.
 - No Mac, as configurações também na barra de menus, como "Ajustes…". A engrenagem e o `⌘,` já funcionam.
 - Laudinho: decidir se ele vai também para a extensão do VS Code.
-- Apoio: pôr a chave Pix, com o código QR, em `docs/apoiar.md` e `docs/support.md`, e conferir se o GitHub Sponsors já está aberto. As duas coisas dependem do Erick. Ao enviar a próxima versão à Microsoft Store, contar que o app tem um botão de doação que abre o navegador.
+- Apoio: a apresentação e os valores sugeridos na página do GitHub Sponsors, que já está no ar. Ao enviar a próxima versão à Microsoft Store, contar que o app tem um botão de doação que abre o navegador.
 - Assinatura digital no Mac, que hoje mostra aviso de desenvolvedor desconhecido. A da Apple é paga.
 
 ## Limites conhecidos

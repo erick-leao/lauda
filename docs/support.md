@@ -12,7 +12,17 @@ Lauda is free and stays free: nobody has to pay to use it, and those who give ge
 
 ## Pix
 
-Pix is a way to pay from a Brazilian bank account. The key will be added here.
+Only for people with a Brazilian bank account. Scan the code with your bank's app and choose the amount:
+
+<img src="pix.svg" width="220" alt="Pix QR code to support Lauda">
+
+Or copy the key:
+
+```text
+b63934a2-3a59-47a3-9b13-0e525beb475f
+```
+
+Before confirming, check that the name of the recipient is Erick Leão, who makes Lauda.
 
 ## Without spending anything
 
